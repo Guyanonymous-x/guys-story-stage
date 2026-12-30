@@ -179,20 +179,32 @@ test("every kind has its own short tune, the same each time", function () {
   tune.forEach(function (note) { assert.ok(isFinite(note) && note > 0); });
 });
 
-test("the word bank prints as columns: two letter sheets or one tabloid sheet", function () {
+test("the word bank prints as posters: two letter sheets or one tabloid sheet", function () {
   var wall = SM.ui.wall;
   var letter = wall.printHtml("all", "letter");
-  assert.ok(letter.indexOf("column-count:7") > 0, "letter uses seven columns");
+  assert.strictEqual((letter.match(/class="printPage"/g) || []).length, 2, "two letter sheets");
   assert.ok(letter.indexOf("<li>police officer</li>") > 0, "a two-word noun is there whole");
   ["Things", "Doing", "Looks", "Feelings", "How", "Where", "Small"].forEach(function (name) {
-    assert.ok(letter.indexOf("<h2>" + name + "</h2>") > 0, name + " heading");
+    assert.ok(letter.indexOf(">" + name + "<span>") > 0, name + " panel");
   });
+  var firstSheet = letter.slice(0, letter.indexOf("class=\"printPage\"", 10));
+  assert.ok(firstSheet.indexOf(">Things<span>") > 0 && firstSheet.indexOf(">Doing<span>") < 0, "Things alone on sheet one");
   var all = wall.groups("all", "").reduce(function (sum, group) { return sum + group.words.length; }, 0);
   assert.strictEqual((letter.match(/<li>/g) || []).length, all, "every word of the wall is printed once");
+  // the long lists are sorted into areas: animals together, people together, moving apart from talking
+  ["People", "Animals", "Food and drink", "Vehicles", "Places and buildings", "Moving", "Talking and sounds", "Colours", "Sizes"].forEach(function (area) {
+    assert.ok(letter.indexOf(">" + area + "</li>") > 0, area + " area");
+  });
+  var things = wall.areasOf(wall.groups("all", "").filter(function (g) { return g.name === "Things"; })[0]);
+  var animals = things.filter(function (a) { return a.name === "Animals"; })[0];
+  assert.ok(animals && animals.words.indexOf("dog") >= 0 && animals.words.indexOf("octopus") >= 0 && animals.words.indexOf("boy") < 0, "animals together");
+  var allAreaWords = things.reduce(function (sum, a) { return sum + a.words.length; }, 0);
+  assert.strictEqual(allAreaWords, wall.groups("all", "").filter(function (g) { return g.name === "Things"; })[0].words.length, "no thing lost in the sorting");
   var tabloid = wall.printHtml("K-2", "tabloid");
-  assert.ok(tabloid.indexOf("column-count:9") > 0, "tabloid uses nine columns");
+  assert.strictEqual((tabloid.match(/class="printPage"/g) || []).length, 1, "one tabloid sheet");
+  assert.ok(tabloid.indexOf("width:17in;height:11in") > 0, "tabloid landscape");
   assert.ok(tabloid.indexOf("Kindergarten to grade 2") > 0);
   assert.ok((tabloid.match(/<li>/g) || []).length < all, "the K-2 band prints fewer words");
-  assert.strictEqual(wall.pageStyle("letter"), "@page { size: letter; margin: 0.5in; }");
-  assert.strictEqual(wall.pageStyle("tabloid"), "@page { size: 11in 17in; margin: 0.5in; }");
+  assert.strictEqual(wall.pageStyle("letter"), "@page { size: 11in 8.5in; margin: 0; }");
+  assert.strictEqual(wall.pageStyle("tabloid"), "@page { size: 17in 11in; margin: 0; }");
 });

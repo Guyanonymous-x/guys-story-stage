@@ -202,6 +202,19 @@
     allWords: function () { return Object.keys(index).concat(Object.keys(synonyms)); },
     grades: data.grades || null,
     negations: data.negations || null,
+    rude: data.rude || [],
+    // "s**t": the first and last letters stay, the rest are stars
+    maskRude: function (word) {
+      var plain = String(word).toLowerCase().replace(/[^a-z]/g, "");
+      var list = data.rude || [];
+      // the word itself, or it with a plain ending (shits, shitty, fucked): never a word that only contains one (hello, class)
+      var stems = [plain, plain.replace(/(ing|ed|er|es|s|y)$/, ""), plain.replace(/(ies)$/, "y")];
+      var hit = stems.some(function (stem) { return list.indexOf(stem) >= 0; });
+      if (!hit) return word;
+      var raw = String(word);
+      if (raw.length <= 2) return raw[0] + "*";
+      return raw[0] + new Array(raw.length - 1).join("*") + raw[raw.length - 1];
+    },
     // the word wall groups (the full data file's wall when it is loaded)
     wall: data.wall || {
       Things: Object.keys(nouns),

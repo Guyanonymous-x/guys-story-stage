@@ -1,13 +1,20 @@
 # Changelog
 
-All notable changes to Guyanonymous' Story Machine. Newest first. Versions
+All notable changes to Guy's Story Stage (Guyanonymous' Story Machine). Newest first. Versions
 follow major.minor.patch. A released version has a matching folder under
 Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.0.0 - 2026-12-30
+
+The first release: the full version 1 of docs/04 phases 2-4. Live page:
+https://guyanonymous-x.github.io/guys-story-stage/
+
 ### Added
-- 2026-12-30: Version 1 build (docs/04 phases 2-4), not yet released.
+- 2026-12-30: Version 1 build.
   - The app is now Guy's Story Stage (D29).
   - Full vocabulary: 274 nouns, 145 verbs, and the sizes, feelings,
     shades, patterns, states, amounts, adverbs, prepositions, pronouns
@@ -44,11 +51,40 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   - Hair never covers the eyes (D30); the child who is neither boy nor
     girl (D31); garments that change (D32); random natural skin tones,
     kept with the story (D33).
+  - The word wall folds away: a Hide button on the wall, and a Words
+    button in the header to bring it back; the stage and the story then
+    fill the window. Remembered between visits.
+  - Licence: Guy's Story Stage Personal and Classroom Licence 1.0, the
+    same terms as Guy's Atelier (free for personal use and a teacher's
+    own class; organisations and commercial use need a paid licence;
+    what children make is theirs).
+  - Published: https://github.com/Guyanonymous-x/guys-story-stage, with
+    the live page at https://guyanonymous-x.github.io/guys-story-stage/
+    and the release zip, notes and printable word list attached to the
+    v1.0.0 release.
   - Print the word bank: a Print button on the word wall prints every
-    word of the current grade band in columns on two letter sheets
-    (8.5 x 11) or one tabloid sheet (11 x 17).
+    word of the current grade band as landscape posters, one tinted
+    panel per group, Things on the first letter sheet and the other six
+    groups on the second, or everything on one tabloid sheet. The long
+    lists are sorted into areas (people, animals, monsters and magic,
+    food and drink, toys and things, clothes, vehicles, places and
+    buildings, plants, sky and weather; moving, with others, talking
+    and sounds, faces, changing, weather; sizes, colours, light and
+    dark, patterns, states). The words shrink only as far as each panel
+    needs to fit.
+  - A clear sans-serif font for children (Century Gothic, Trebuchet MS,
+    Verdana, Segoe UI, Arial, in that order) on the page and the posters.
+  - Swear words and words for private parts are starred in the program's
+    messages ("I read 's**t' as 'ship'."); the child's own text is never
+    changed.
+  - Clothes drawn as worn: the shirt stops at the waist, the hips and
+    legs below take the pants or shorts colour, and skirts and dresses
+    hang over the legs so the legs show only below the hem.
+  - The scene shrinks to fit: when a giant, a grown tree or something
+    held overhead would pass the top of the window, the whole stage
+    scales down about the ground line, and eases back afterwards.
   - Tests: data, animals, sprites, ui, parser, world, world_v1 and the
-    everything suite (every noun through every verb): 94 tests.
+    everything suite (every noun through every verb): 95 tests.
 - 2026-12-30: Phase 1, version 0.1.0 of the program in src/. Open
   src/index.html in a browser (or serve the src folder).
   - The stage: a side-on paper-cutout scene on a canvas. Every piece has

@@ -7,7 +7,7 @@
   var KEY = "guyanonymous_story_machine_settings";
   var DEFAULTS = {
     strict: false, band: "all", readAloud: false, voiceInput: false, sound: true,
-    bigText: false, highContrast: false, cartoonGulp: false, packs: ["core"]
+    bigText: false, highContrast: false, cartoonGulp: false, wallHidden: false, packs: ["core"]
   };
   var listeners = [];
   var app = null;

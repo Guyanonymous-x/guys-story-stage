@@ -119,6 +119,17 @@
     seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, "a dozen": 12
   };
 
+  // Words the program never says back in full: swear words and words for
+  // private parts, slang and proper (Dave, 2026-12-30: "it should read
+  // I read 's**t' as 'ship'"). The child's own text is never changed;
+  // only the program's messages mask them.
+  data.rude = ("shit shite shitty crap crappy fuck fucking fucker fucked motherfucker damn dammit goddamn hell bitch bitchy " +
+    "bastard asshole arsehole ass arse butt butthole bum bugger bollocks bloody wanker wank twat cunt piss pissed pissing " +
+    "dick dickhead cock prick penis wiener willy weenie pecker dong knob balls ballsack testicles nuts scrotum " +
+    "vagina vulva pussy cooch coochie fanny clit clitoris boobs boobies tits titties breasts nipples " +
+    "sex sexy horny porn slut whore hoe skank retard retarded spaz nigger nigga fag faggot dyke tranny kike chink spic wetback " +
+    "pee poop poo turd fart puke barf").split(" ");
+
   data.negations = {
     not: 1, "don't": 1, "doesn't": 1, "didn't": 1, "can't": 1, never: 1,
     "do not": 1, "does not": 1, "did not": 1

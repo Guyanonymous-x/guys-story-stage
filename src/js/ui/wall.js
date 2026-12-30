@@ -108,37 +108,153 @@
   }
 
   // ---------- printing the word bank ----------
-  // Two letter sheets (8.5 x 11) or one tabloid sheet (11 x 17), in columns,
-  // for the wall of a classroom or the fridge at home.
+  // Landscape posters in the style of Guy's Atelier: tinted panels, one
+  // per group, with the words in columns. Two letter sheets (Things on the
+  // first, the other groups on the second) or one tabloid sheet with both
+  // halves side by side (Dave, 2026-12-30).
   var PAPER = {
-    letter: { size: "letter", columns: 7, font: "8.5pt", margin: "0.5in", name: "two letter sheets" },
-    tabloid: { size: "11in 17in", columns: 9, font: "9pt", margin: "0.5in", name: "one tabloid sheet" }
+    letter: { size: "11in 8.5in", wide: 11, tall: 8.5, name: "two letter sheets" },
+    tabloid: { size: "17in 11in", wide: 17, tall: 11, name: "one tabloid sheet" }
   };
+  var MARGIN_IN = 0.35;
   var BAND_NAMES = { all: "All words", "K-2": "Kindergarten to grade 2", "3-5": "Grades 3 to 5" };
+  // paper tint and heading ink for each group
+  var TINTS = { Things: ["#dceefb", "#1c4f7a"], Doing: ["#ffe7c8", "#8a4a00"], Looks: ["#e4f4cf", "#2f6b14"],
+                Feelings: ["#fde0e8", "#9b2a4e"], How: ["#efe2fb", "#5a2d8a"], Where: ["#fff4c2", "#7a5d00"], Small: ["#e9e9e9", "#444444"] };
 
   function escapeHtml(text) {
     return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  // the sheet as HTML: a title line, then every group in order with its words
-  function printHtml(band, paper) {
-    var sheet = PAPER[paper] || PAPER.letter;
-    var found = groups(band, "");
-    var total = found.reduce(function (sum, group) { return sum + group.words.length; }, 0);
-    var html = "<div class=\"printHead\"><h1>Guy's Story Stage: the word bank</h1>" +
-      "<p>" + escapeHtml(BAND_NAMES[band] || band) + ", " + total + " words. Type a sentence with them and watch it happen.</p></div>" +
-      "<div class=\"printColumns\" style=\"column-count:" + sheet.columns + ";font-size:" + sheet.font + "\">";
-    found.forEach(function (group) {
-      html += "<section class=\"printGroup\"><h2>" + escapeHtml(group.name) + "</h2><ul>";
-      group.words.forEach(function (word) { html += "<li>" + escapeHtml(word) + "</li>"; });
-      html += "</ul></section>";
+  // The long lists are sorted into areas on the print-out: animals together,
+  // people together, moving words apart from talking words, and so on
+  // (Dave, 2026-12-30).
+  var PLANTS = { tree: 1, bush: 1, flower: 1, garden: 1, grass: 1, log: 1, seed: 1 };
+  var TALKING = { say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, call: 1, roar: 1, bark: 1, meow: 1, moo: 1, read: 1 };
+  var CHANGING = { grow: 1, shrink: 1, appear: 1, disappear: 1, "turn into": 1, change: 1, melt: 1, freeze: 1, glow: 1, explode: 1, zot: 1 };
+  var AREA_ORDER = {
+    Things: ["People", "Animals", "Monsters and magic", "Food and drink", "Toys and things", "Clothes", "Vehicles", "Places and buildings", "Plants", "Sky and weather"],
+    Doing: ["Doing things", "Moving", "With others", "Talking and sounds", "Faces", "Changing", "Weather"],
+    Looks: ["Sizes", "Colours", "Light and dark", "Patterns", "States"],
+    Small: ["Little words", "Numbers and amounts"]
+  };
+  function areaOf(groupName, word) {
+    var L = SM.lexicon, data = L.data || {};
+    if (groupName === "Things") {
+      var d = L.nouns[word] || {};
+      if (d.monster) return "Monsters and magic";
+      if (d.person) return "People";
+      if (d.animal) return "Animals";
+      if (d.edible || d.drinkable) return "Food and drink";
+      if (d.wearable) return "Clothes";
+      if (d.family === "vehicle") return "Vehicles";
+      if (d.family === "sky" || d.weather) return "Sky and weather";
+      if (PLANTS[word]) return "Plants";
+      if (d.family === "scenery") return "Places and buildings";
+      return "Toys and things";
+    }
+    if (groupName === "Doing") {
+      var v = L.verbs[word] || {};
+      if (v.kind === "move") return "Moving";
+      if (v.kind === "scene") return "Weather";
+      if (TALKING[word] || v.sound) return "Talking and sounds";
+      if (CHANGING[word]) return "Changing";
+      if (v.face && !v.social) return "Faces";
+      if (v.social || v.recipient) return "With others";
+      return "Doing things";
+    }
+    if (groupName === "Looks") {
+      if (data.sizes && data.sizes[word] !== undefined) return "Sizes";
+      if (data.shades && data.shades[word]) return "Light and dark";
+      if (data.patterns && data.patterns[word] !== undefined) return "Patterns";
+      if (data.states && data.states[word] !== undefined) return "States";
+      if ((data.colourWords || []).indexOf(word) >= 0) return "Colours";
+      return "Sizes";
+    }
+    if (groupName === "Small") {
+      if ((data.numbers && data.numbers[word] !== undefined) || (data.amounts && data.amounts[word] !== undefined)) return "Numbers and amounts";
+      return "Little words";
+    }
+    return null;
+  }
+  // [{ name, words }] in the area order; a group with no areas is one block without a name
+  function areasOf(group) {
+    var order = AREA_ORDER[group.name];
+    if (!order) return [{ name: null, words: group.words }];
+    var byArea = {};
+    group.words.forEach(function (word) {
+      var area = areaOf(group.name, word) || order[0];
+      (byArea[area] = byArea[area] || []).push(word);
     });
-    return html + "</div>";
+    return order.filter(function (name) { return byArea[name]; }).map(function (name) { return { name: name, words: byArea[name] }; });
+  }
+
+  function panel(group, columns, extra) {
+    var tint = TINTS[group.name] || ["#eeeeee", "#333333"];
+    var html = "<section class=\"printPanel" + (extra ? " " + extra : "") + "\" data-columns=\"" + columns + "\" style=\"background:" + tint[0] + ";color:#111111\">" +
+      "<h2 style=\"color:" + tint[1] + ";border-color:" + tint[1] + "\">" + escapeHtml(group.name) +
+      "<span>" + group.words.length + " words</span></h2><ul style=\"column-count:" + columns + "\">";
+    var areas = areasOf(group);
+    areas.forEach(function (area) {
+      if (area.name && areas.length > 1) html += "<li class=\"area\" style=\"color:" + tint[1] + ";border-color:" + tint[1] + "\">" + escapeHtml(area.name) + "</li>";
+      area.words.forEach(function (word) { html += "<li>" + escapeHtml(word) + "</li>"; });
+    });
+    return html + "</ul></section>";
+  }
+
+  function titleBar(band, total, note) {
+    return "<div class=\"printTitle\"><h1>Guy's Story Stage</h1><p>The word bank: " + escapeHtml(BAND_NAMES[band] || band) + ", " + total +
+      " words. Type a sentence with them and watch it happen. " + escapeHtml(note || "") + "</p></div>";
+  }
+
+  // the six smaller groups as a block of tall panels, Feelings under How
+  function restBlock(byName) {
+    function get(name) { return byName[name] || { name: name, words: [] }; }
+    return "<div class=\"printRest\">" + panel(get("Doing"), 4, "tall") + panel(get("Looks"), 2, "tall") +
+      "<div class=\"printStack\">" + panel(get("How"), 2, "half") + panel(get("Feelings"), 1, "half short") + "</div>" +
+      panel(get("Where"), 1, "tall") + panel(get("Small"), 2, "tall") + "</div>";
+  }
+
+  function page(paper, inner) {
+    var sheet = PAPER[paper] || PAPER.letter;
+    return "<div class=\"printPage\" style=\"width:" + sheet.wide + "in;height:" + sheet.tall + "in;padding:" + MARGIN_IN + "in\">" + inner + "</div>";
+  }
+
+  // the sheets as HTML
+  function printHtml(band, paper) {
+    var found = groups(band, "");
+    var byName = {};
+    found.forEach(function (group) { byName[group.name] = group; });
+    var things = byName.Things || { name: "Things", words: [] };
+    var total = found.reduce(function (sum, group) { return sum + group.words.length; }, 0);
+    if (paper === "tabloid") {
+      return page("tabloid", titleBar(band, total, "") +
+        "<div class=\"printBody tabloid\">" + panel(things, 5, "things") + restBlock(byName) + "</div>");
+    }
+    return page("letter", titleBar(band, total, "Sheet 1 of 2: things.") + "<div class=\"printBody\">" + panel(things, 7, "things") + "</div>") +
+      page("letter", titleBar(band, total, "Sheet 2 of 2: doing words, looks, feelings, how, where and the small words.") +
+        "<div class=\"printBody\">" + restBlock(byName) + "</div>");
+  }
+
+  // Shrink each panel's words until they fit their box. Runs on screen,
+  // in a hidden copy at the paper's real size, before the print dialog.
+  function fitPanels(holder) {
+    var panels = holder.querySelectorAll(".printPanel");
+    Array.prototype.forEach.call(panels, function (box) {
+      var list = box.querySelector("ul");
+      var size = 11;
+      list.style.fontSize = size + "pt";
+      var guard = 0;
+      while (guard++ < 14 && size > 5.5 && (list.scrollHeight > list.clientHeight + 1 || list.scrollWidth > list.clientWidth + 1)) {
+        size -= 0.5;
+        list.style.fontSize = size + "pt";
+      }
+    });
   }
 
   function pageStyle(paper) {
     var sheet = PAPER[paper] || PAPER.letter;
-    return "@page { size: " + sheet.size + "; margin: " + sheet.margin + "; }";
+    return "@page { size: " + sheet.size + "; margin: 0; }";
   }
 
   function printWall(paper) {
@@ -151,6 +267,9 @@
       document.body.appendChild(holder);
     }
     holder.innerHTML = printHtml(band, paper);
+    holder.classList.add("measuring");
+    fitPanels(holder);
+    holder.classList.remove("measuring");
     var style = document.getElementById("printWallPage");
     if (!style) {
       style = document.createElement("style");
@@ -194,7 +313,18 @@
     printDialog.open();
   }
 
+  // On a wide screen the wall can fold away so the stage and the story
+  // take the whole width (Dave, 2026-12-30). The choice is remembered.
+  function setHidden(hidden) {
+    document.body.classList.toggle("wallHidden", hidden);
+    if (SM.ui.settings && SM.settings && SM.settings.wallHidden !== hidden) SM.ui.settings.set("wallHidden", hidden);
+    if (toggle) toggle.setAttribute("aria-expanded", hidden ? "false" : "true");
+    if (app && app.renderer && app.renderer.resize) app.renderer.resize();
+    globalThis.dispatchEvent(new Event("resize"));
+  }
+
   function setOpen(open) {
+    if (!drawerMode()) { setHidden(!open); if (open) search.focus(); return; }
     document.body.classList.toggle("wallOpen", open);
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
     if (open) search.focus();
@@ -220,6 +350,8 @@
     printBtn.className = "wallPrint";
     var shut = SM.ui.button("Close", top, function () { setOpen(false); toggle.focus(); }, "Close the words");
     shut.className = "wallClose";
+    var hide = SM.ui.button("Hide", top, function () { setHidden(true); toggle.focus(); }, "Hide the words so the stage and the story fill the window");
+    hide.className = "wallHide";
     wall.appendChild(top);
     list = document.createElement("div");
     wall.appendChild(list);
@@ -241,8 +373,9 @@
       }
     });
     if (SM.ui.settings) SM.ui.settings.onChange(function (values, key) { if (key === "band") render(); });
+    if (SM.settings && SM.settings.wallHidden) setHidden(true);
     render();
   }
 
-  SM.ui.wall = { start: start, groups: groups, gradeOf: gradeOf, printHtml: printHtml, pageStyle: pageStyle, printWall: printWall, PAPER: PAPER };
+  SM.ui.wall = { start: start, groups: groups, gradeOf: gradeOf, printHtml: printHtml, pageStyle: pageStyle, printWall: printWall, PAPER: PAPER, setHidden: setHidden, fitPanels: fitPanels, areasOf: areasOf };
 })();

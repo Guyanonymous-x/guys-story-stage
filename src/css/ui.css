@@ -61,7 +61,14 @@ header { flex-wrap: wrap; gap: 8px; }
 .wallGroup button.wallHead[aria-expanded="false"]:before { content: "\25B8  "; }
 .wallGroup button.wallWord { font-size: 16px; }
 
+/* the wall folded away on a wide screen: one column, and a Words button in the header brings it back */
+@media (min-width: 900px) {
+  body.wallHidden main { grid-template-columns: minmax(0, 1fr); }
+  body.wallHidden .wall { display: none; }
+  body.wallHidden .wallToggle { display: inline-block; }
+}
 @media (max-width: 899px) {
+  .wallHide { display: none; }
   main { grid-template-columns: minmax(0, 1fr); padding: 10px; }
   header { padding: 8px 10px; }
   .wallToggle, .wallClose { display: inline-block; }
@@ -102,20 +109,35 @@ body.highContrast .modeButton[aria-pressed="true"] { color: #ffffff; }
 body.highContrast button:focus-visible, body.highContrast input:focus-visible,
 body.highContrast select:focus-visible { outline: 4px solid #b30000; }
 
-/* the word bank print sheet lives in the page but shows only when printing */
+/* the word bank print sheets live in the page but show only when printing
+   (and, for a moment, off screen while the words are sized to fit) */
 #printWall { display: none; }
+#printWall.measuring { display: block; position: absolute; left: -200in; top: 0; }
 .wallPrint { flex: 0 0 auto; }
-@media print {
-  body.printingWall > *:not(#printWall) { display: none !important; }
-  body.printingWall #printWall { display: block; color: #000000; background: #ffffff; font-family: "Segoe UI", Arial, sans-serif; }
-  #printWall .printHead h1 { font-size: 16pt; margin: 0 0 2pt 0; }
-  #printWall .printHead p { font-size: 9pt; margin: 0 0 8pt 0; }
-  #printWall .printColumns { column-gap: 0.18in; column-fill: auto; }
-  #printWall .printGroup { break-inside: auto; margin: 0 0 6pt 0; }
-  #printWall .printGroup h2 { font-size: 1.15em; margin: 0 0 2pt 0; break-after: avoid; border-bottom: 1px solid #000000; }
-  #printWall .printGroup ul { list-style: none; margin: 0; padding: 0; }
-  #printWall .printGroup li { line-height: 1.25; break-inside: avoid; }
-}
+#printWall, #printWall * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+#printWall .printPage { background: #fbf7ec; color: #111111; font-family: "Century Gothic", "Trebuchet MS", Verdana, "Segoe UI", Arial, sans-serif; display: flex; flex-direction: column;
+  overflow: hidden; break-after: page; page-break-after: always; }
+#printWall .printPage:last-child { break-after: auto; page-break-after: auto; }
+#printWall .printTitle { display: flex; align-items: baseline; gap: 0.2in; flex: 0 0 auto; margin: 0 0 0.12in 0; }
+#printWall .printTitle h1 { font-size: 22pt; margin: 0; letter-spacing: -0.01em; color: #1c4f7a; white-space: nowrap; }
+#printWall .printTitle p { font-size: 9.5pt; margin: 0; color: #333333; }
+#printWall .printBody { flex: 1 1 auto; min-height: 0; display: flex; gap: 0.15in; }
+#printWall .printBody.tabloid > .things { flex: 0 0 38%; }
+#printWall .printBody.tabloid > .printRest { flex: 1 1 auto; }
+#printWall .printBody > .printPanel, #printWall .printBody > .printRest { flex: 1 1 auto; min-height: 0; }
+#printWall .printRest { display: grid; grid-template-columns: 4fr 2fr 2fr 1.5fr 2.5fr; gap: 0.15in; min-height: 0; }
+#printWall .printStack { display: flex; flex-direction: column; gap: 0.15in; min-height: 0; }
+#printWall .printStack > .half { flex: 1 1 0; }
+#printWall .printStack > .short { flex: 0 0 auto; }
+#printWall .printStack > .printStack { flex: 1 1 0; }
+#printWall .printPanel { border-radius: 0.14in; padding: 0.08in 0.14in 0.1in 0.14in; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+#printWall .printPanel h2 { font-size: 14pt; margin: 0 0 0.05in 0; padding: 0 0 0.03in 0; border-bottom: 2px solid; flex: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; }
+#printWall .printPanel h2 span { font-size: 8pt; font-weight: normal; white-space: nowrap; }
+#printWall .printPanel ul { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 0; column-gap: 0.14in; column-fill: auto; font-size: 11pt; line-height: 1.28; overflow: hidden; }
+#printWall .printPanel.short ul { column-fill: balance; flex: 0 0 auto; }
+#printWall .printPanel li { break-inside: avoid; padding-right: 0.05in; }
+#printWall .printPanel li.area { font-weight: bold; font-size: 1.05em; margin: 0.07in 0 0.02in 0; padding-bottom: 0.01in; border-bottom: 1px solid; break-after: avoid; }
+#printWall .printPanel li.area:first-child { margin-top: 0; }
 
 /* printing: the story, large */
 @media print {

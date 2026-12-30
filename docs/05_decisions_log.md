@@ -172,6 +172,49 @@ bottom of each day. Nothing here is undone without a newer entry.
   "Watch a story" asks before clearing a story; a GIF is saved at half
   size and at most 1200 frames; a video has no sound; the computer's
   turn in Take turns never picks a hurtful, removing or two-object verb.
+- D36. Published on GitHub as Guyanonymous-x/guys-story-stage, public,
+  with the live page served from main (2026-12-30: "make a github
+  repository for it for me, and push and release it there, with a live
+  page, and full documentation, changelog, etc."; name and visibility
+  chosen by Dave by dialog). Releases follow RELEASE_RULES.md; the zip is
+  now named Guys_Story_Stage_v<version>.zip.
+- D37. Licence: the same licence as Guy's Atelier (2026-12-30: "give it
+  the same license I've given the atelier"), written out as Guy's Story
+  Stage Personal and Classroom Licence 1.0 in LICENSE.md, replacing the
+  PolyForm Noncommercial licence of the first draft.
+- D38. The word wall can be hidden on a wide screen so the stage and the
+  typing lines take the window (2026-12-30: "add a way to minimize the
+  word bank on the right"). Hide on the wall, Words in the header; the
+  choice is kept between visits.
+- D39. The word bank prints on two letter sheets or one tabloid sheet
+  (2026-12-30: "Add a way to print the wrod banks on 2 8.5x11 or 1
+  tabloid sheet."), in the grade band chosen in Settings. Landscape
+  posters in the Atelier's style, one tinted panel per group, Things on
+  the first letter sheet and the rest on the second (2026-12-30: "these
+  need to be better organized by category, and more the poster style
+  (landscape orientation) used by the atelier. Things on one page, the
+  rest on another?"). The long lists are sorted into areas: people,
+  animals, food, clothes, vehicles, places, plants, sky; moving apart
+  from talking ("put animals together in their own area, for example").
+- D40. A clear sans-serif font for children on the page and the posters:
+  Century Gothic, then Trebuchet MS, Verdana, Segoe UI, Arial
+  (2026-12-30: "use a child-friendly font (to comic sans, not one that's
+  weird, just one that's clear to read, and sans serif)").
+- D41. Swear words and words for private parts are starred in the
+  program's own messages, "I read 's**t' as 'ship'."; the child's text is
+  never changed (2026-12-30: "instead of saying I read 'shit' as
+  'ship'., it should read I read 's**t' as 'ship'.").
+- D42. Clothes are drawn as worn: the shirt stops at the waist, below it
+  the hips and legs take the colour of the pants or shorts, and a skirt
+  or dress hangs over the legs, which show only below the hem
+  (2026-12-30: "shirts should stop at teh wist. below that are the pants
+  or shorts ... legs also show up outside skirts and dresses, not
+  underneath.").
+- D43. When anything on stage would pass the top of the window (a giant,
+  a grown tree, a house held overhead) the whole scene shrinks about the
+  ground line until it fits, and eases back when it no longer needs to
+  (2026-12-30: "reduce the size of the images and scene so that
+  everything fits in the window.").
 
 ## Standing rules carried in from Dave's global rules
 

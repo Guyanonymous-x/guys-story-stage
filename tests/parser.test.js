@@ -226,3 +226,16 @@ test("the sun and a cloud spawn in the sky", function () {
   var r = parse("The sun and a cloud.");
   assert.deepStrictEqual(kinds(r), ["sun", "cloud"]);
 });
+
+test("rude words are starred in the program's messages, never in the story", function () {
+  var mask = SM.lexicon.maskRude;
+  assert.strictEqual(mask("shit"), "s**t");
+  assert.strictEqual(mask("Shit"), "S**t");
+  assert.strictEqual(mask("penis"), "p***s");
+  assert.strictEqual(mask("ship"), "ship");
+  assert.strictEqual(mask("hello"), "hello");
+  var c = ctx(); c.strict = ["the", "boy", "jumps"];
+  var r = parse("The shit boy jumps.", c);
+  assert.ok(r.notes.join(" ").indexOf("s**t") >= 0, "the strict note stars it: " + r.notes.join(" "));
+  assert.ok(r.notes.join(" ").indexOf("shit") < 0);
+});

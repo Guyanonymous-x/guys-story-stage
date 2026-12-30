@@ -1,6 +1,6 @@
 # Release rules
 
-How a release of Guyanonymous' Story Machine is made. Read before any
+How a release of Guy's Story Stage (Guyanonymous' Story Machine) is made. Read before any
 release. Nothing is released until Dave says release.
 
 - R1. Releases live in Releases/<version>/ inside this working folder:
@@ -8,9 +8,9 @@ release. Nothing is released until Dave says release.
   the version without the patch number unless a patch is released on its
   own (Releases/v1.0.1).
 - R2. Each release folder holds:
-  - Guyanonymous_Story_Machine_v<version>.zip: the web page and assets,
+  - Guys_Story_Stage_v<version>.zip: the web page and assets,
     ready to unzip and open, or to put on a web server.
-  - README_Guyanonymous_Story_Machine.txt: for parents and teachers, how
+  - README_Guys_Story_Stage.txt: for parents and teachers, how
     to open it, what it does, the settings, the licence line.
   - CHANGELOG.txt: the changelog up to this version.
   - word_list_v<version>.pdf: the printable vocabulary by grade.
@@ -26,5 +26,8 @@ release. Nothing is released until Dave says release.
   Dave's yes for that exact action, each time. No force pushes, no
   resets of main.
 - R6. The release commit message is "Release v<version>" and the commit
-  is tagged v<version>.
+  is tagged v<version>. The same tag is a GitHub release on
+  https://github.com/Guyanonymous-x/guys-story-stage with the zip and the
+  release notes attached, and the live page at
+  https://guyanonymous-x.github.io/guys-story-stage/ is served from main.
 - R7. Plain characters only in every release file. No AI or Claude marks.

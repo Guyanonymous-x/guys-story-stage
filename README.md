@@ -1,54 +1,124 @@
 # Guy's Story Stage
 
-The modern Story Machine, by Guyanonymous. A modern version of Spinnaker's The Story Machine (1982). A child types a
-story, and the story is acted out on a stage above the text as they type.
-"The boy" makes a boy appear. "The boy walks to the tree and eats an apple."
-makes him walk over and eat it.
+The modern Story Machine, by Guyanonymous. A child types a story and it is
+acted out on a stage above the text, as they type, in the spirit of
+Spinnaker's The Story Machine (1982). "The boy" makes a boy appear. "The
+boy walks to the tree and eats an apple." makes him walk over and eat it.
 
-Aimed at children from kindergarten to grade 5, for family, classroom and
-public use.
+Try it now: https://guyanonymous-x.github.io/guys-story-stage/
 
-Status: version 0.1.0, phase 1. The stage, the first fifteen nouns and
-nineteen verbs, jointed rigs, the tier 1 parser. Open src/index.html in a
-browser to try it. See CHANGELOG.md.
+For children from kindergarten to grade 5, at home, in class and in
+public settings. Version 1.0.0, released 2026-12-30. See CHANGELOG.md.
 
 ## What it does
 
-- Type a sentence; the things you name appear on the stage at once, and
-  the sentence is acted out when you type the period.
-- A large built-in vocabulary (about 530 core words plus synonyms), every
-  word of which does something on the stage: see docs/02_vocabulary_v1.md.
-- Characters are jointed paper cutouts: arms, legs and heads bend and move.
-- Anything can act. A rock can dance, a fence can hug a store.
-- Nobody gets hurt: eating a person or animal gets OUCH and a blink, as in
-  1982. A parent or teacher setting controls how strict that is.
-- Write your own story, take turns with the computer, watch the finished
-  story back, and save it.
+- Type a sentence. The things you name appear on the stage at once, and
+  the sentence is acted out when you type the period (or press Enter or
+  Go).
+- 274 things (people, animals, monsters, plants, food, toys, vehicles,
+  buildings, weather), 145 doing words, and the colours, sizes, feelings,
+  patterns, states, amounts, places and how-words that go with them,
+  about 670 words on the word wall plus 977 everyday synonyms
+  (docs/02_vocabulary_v1.md). Every word does something on the stage.
+- Anything can do anything the grammar allows. A rock can dance, a fence
+  can hug a house, a tree can pick up a boy. Characters are jointed paper
+  cutouts; animals, birds, fish, bugs, an octopus and a spider have rigs
+  of their own.
+- Nobody gets hurt. Eating, biting, kicking or zapping a person or animal
+  gets "OUCH!" or "That is not nice." and a blink, as in 1982, or the
+  creature holds up a hand and stops it first. Fights are pillow fights
+  only. Explosions are confetti and nothing is lost.
+- Children can make characters like themselves. Every person gets a skin
+  tone from the natural range at random, with hair to match, and the
+  child can name any tone, hair colour, garment or colour of garment.
+  There is a child who is neither boy nor girl ("the kid", "the child",
+  "they"), and "I" and "me" put the child's own character on the stage.
+- Characters can be named: "Sally is a white girl with red hair. Sally is
+  wearing a blue shirt and green shorts. She is dancing."
+- Three ways to play: write your own, take turns with the computer, or
+  watch a story the computer makes. Edit or delete any line and the
+  story replays. Play the whole story again. Save it as a picture, a
+  GIF, a video or a picture book PDF. Read it aloud. Print the word bank
+  on two letter sheets or one tabloid sheet.
+- Settings for parents and teachers: strict mode (only the words on the
+  wall), grade band, read-aloud, microphone, sounds, big text, high
+  contrast, and whether the cartoon gulp is allowed.
+- Stories stay in the browser between visits. Nothing is sent anywhere.
+
+## Sentences it understands
+
+Some examples; the stage shows what it made of each one.
+
+- The dog runs to the house. The cat sleeps under the tree.
+- A big red monster and a little girl dance.
+- The boy picks up the ball and throws it to the girl.
+- The horse carries the boy to the river. The boy rides the horse home.
+- The dog chases the cat. The cat hides behind the box.
+- The girl with a kite skips to the beach and flies the kite.
+- It rains. It is night. The wind blows. The sun shines.
+- When the dog barks, the cat jumps. The boy jumps again.
+- The frog turns into a prince. The witch makes the boy tiny.
+- The farmer plants a seed and waters it. The tree grows.
+- The boy says I like cake. The lion roars. The duck sings to the frog.
+- The kids play tag. The boy and the girl race. They high five.
+- Dog, run! Jump! Again.
+- The boy's shirt is blue. The boy wears a dress. The girl takes off her
+  hat. The man puts on a red coat.
+
+Misspellings are corrected and shown ("elefant" plays as elephant);
+unknown words are listed, never silently dropped. Anything in quotes is
+said in a speech bubble.
 
 ## Try it
 
-Open src/index.html in any modern browser, or serve the src folder
-(for example `python -m http.server 8765 --directory src` and open
-http://localhost:8765). Type a sentence and end it with a period.
-Run the tests with `node tests/run.js`.
+- Online: https://guyanonymous-x.github.io/guys-story-stage/
+- Offline: download the zip from the latest release
+  (https://github.com/Guyanonymous-x/guys-story-stage/releases), unzip it
+  and open index.html in any modern browser. Or open src/index.html from
+  a copy of this repository. Or serve the src folder, for example
+  `python -m http.server 8765 --directory src` and open
+  http://localhost:8765.
+- Run the tests with `node tests/run.js` (Node 18 or newer, no packages).
+
+Works in current Chrome, Edge, Firefox and Safari on a PC, Mac,
+Chromebook, tablet or phone. Read-aloud and the microphone depend on what
+the browser offers; the microphone is off until a parent or teacher turns
+it on in Settings, because some browsers send the sound to their maker to
+turn it into words.
 
 ## How it is built
 
-Version 1 is a closed vocabulary (every word hand-finished) built so that
-an open layer (a language model for any sentence, pictures drawn on
-demand) can be added later without rewriting. See docs/03_design.md.
+A web page: HTML, CSS and JavaScript with no framework, no build step
+and no server. Version 1 is a closed vocabulary, every word hand
+finished, built so that an open layer (a language model for any
+sentence, pictures drawn on demand) can be added later without
+rewriting. The command format in docs/03_design.md is the contract
+between the language and the stage; docs/08_v1_contract.md is the build
+contract between the parts.
 
-It is a web page: HTML, CSS and JavaScript with no build step and no
-server, so it runs in any browser on a PC, Chromebook, tablet or phone,
-and can be used offline once loaded.
+- src/index.html: the page.
+- src/js/data/: nouns, verbs and the other words, with grades, synonyms
+  and the word wall.
+- src/js/parser/: the lexicon and the tier 1 parser (sentence to
+  commands).
+- src/js/engine/world.js: the world: things, rules, and every verb's
+  behaviour over time.
+- src/js/stage/: rigs, poses, animal rigs, drawing helpers, sprites and
+  the renderer.
+- src/js/ui/: the word wall, settings, speech, sound, exporters (picture,
+  GIF, video, PDF) and the modes.
+- src/js/app.js: the page logic: typing, committing, editing, replay,
+  saving.
+- tests/: one file per part, plus "everything": every noun through every
+  verb, alone and with an object, must play out and finish.
 
 ## Folders
 
-- docs/            research, vocabulary, design, plan, decisions, tooling
-- src/             the program (web page, engine, parser, rigs)
-- assets/          sprites, rigs, sounds, backdrops
-- tools/           scripts used to make or check assets (never shipped)
-- tests/           parser and engine tests
+- docs/            research, vocabulary, design, plan, decisions, tooling, contract
+- src/             the program
+- assets/          art references
+- tools/           scripts used to make or check things (never shipped)
+- tests/           the tests
 - Releases/        one folder per released version: Releases/v1, v1.1 ...
 - CHANGELOG.md     every version, newest first
 - RELEASE_RULES.md how a release is made
@@ -56,13 +126,35 @@ and can be used offline once loaded.
 ## Documents
 
 1. docs/01_research_the_1982_original.md  what the original was and did
-2. docs/02_vocabulary_v1.md               the proposed functional vocabulary
+2. docs/02_vocabulary_v1.md               the vocabulary, by grade
 3. docs/03_design.md                      how the program is put together
-4. docs/04_plan_and_phases.md             the build plan
-5. docs/05_decisions_log.md               dated decisions, in Dave's words
-6. docs/06_tooling.md                     Forge Neo, ArtCraft, Blender, rules
+4. docs/04_plan_and_phases.md             the build plan and the word packs to come
+5. docs/05_decisions_log.md               dated decisions, in the author's words
+6. docs/06_tooling.md                     tools used for art and rigs
+7. docs/07_children_interests_k6.md       what children K-6 like to read and write about
+8. docs/08_v1_contract.md                 the build contract between the parts
+
+## What comes next
+
+Word packs in the order children asked for them (docs/04): animals,
+fantasy, adventure, building worlds, friends and school, superheroes,
+dinosaurs, sports, mystery, science, space, scary, crafting, vehicles,
+our planet. Then a build mode, and the open layer.
 
 ## Licence
 
-PolyForm Noncommercial 1.0.0, see LICENSE.md. Stories and pictures children
-make with the program are theirs.
+Guy's Story Stage is free for personal and family use and for a
+teacher's own class. Schools, school boards and districts, governments,
+companies and other organisations that make it available, and anyone
+using it commercially, need a paid licence: ask through this GitHub
+page. You may share copies, changed or not, free of charge and not for
+profit. The stories, pictures, videos and picture books children make
+with it are theirs to use as they like. The full terms are in
+LICENSE.md. Copyright (c) 2026 DRBPiercey.
+
+## Credits and third-party licences
+
+No third-party code or art is included. The fonts are the system's own.
+The Story Machine (1982) was made by DesignWare for Spinnaker Software;
+this program is a new work in its spirit and shares nothing with it but
+the idea.

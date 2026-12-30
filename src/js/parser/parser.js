@@ -1151,7 +1151,7 @@
       if (t.corrected) self.corrections.push(t.corrected);
     });
     if (!this.partial && leftover.length && !this.unknown.length) {
-      this.notes.push("I did not understand: " + leftover.join(" "));
+      this.notes.push("I did not understand: " + leftover.map(L.maskRude).join(" "));
     }
     // strict mode: only the allowed words play
     var strict = this.ctx.strict;
@@ -1164,7 +1164,7 @@
         if (!allowed[w] && !allowed[t.raw.toLowerCase()] && !(t.via && allowed[t.via])) self.strictMissing.push(t.raw);
       });
       if (this.strictMissing.length) {
-        this.notes.unshift("Not on the word wall: " + this.strictMissing.join(", "));
+        this.notes.unshift("Not on the word wall: " + this.strictMissing.map(L.maskRude).join(", "));
         this.actions = [];
         this.spawns = [];
       }

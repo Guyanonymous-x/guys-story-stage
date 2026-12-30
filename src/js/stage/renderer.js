@@ -61,11 +61,16 @@
     var hair = col.hair || "#6b4a2b";
     var monster = !!e.def.monster;
     var upperArmCol = coat || shirt || (dress && !skirt ? dress : null) || skin;
-    var thighCol = pants || (dress ? skin : skin);
+    var thighCol = pants || skin;
     var shinCol = (pants && !shorts) ? pants : skin;
-    var torsoCol = coat || (skirt ? (shirt || skin) : (shirt || dress || skin));
+    // the shirt (or the bodice of a dress) stops at the waist; the hips
+    // below it are the pants, or the top of the skirt
+    var torsoCol = coat || shirt || (dress && !skirt ? dress : null) || skin;
+    var hipsCol = pants || dress || skin;
     var dk = C.darker;
     var armW = 11 * u, legW = 13 * u;
+    var waist = { x: J.shoulder.x + (J.pelvis.x - J.shoulder.x) * 0.7, y: J.shoulder.y + (J.pelvis.y - J.shoulder.y) * 0.7 };
+    var halfBody = (monster ? 18 : 13.5) * u;
 
     // back arm
     limb(ctx, J.shoulder, J.elbowB, armW, dk(upperArmCol));
@@ -74,19 +79,24 @@
     limb(ctx, J.hipB, J.kneeB, legW, dk(thighCol));
     limb(ctx, J.kneeB, J.ankleB, legW, dk(shinCol));
     if (shoes) disc(ctx, J.ankleB.x + 2 * u, J.ankleB.y + 2 * u, 6 * u, dk(shoes));
-    // torso
-    limb(ctx, J.pelvis, J.shoulder, (monster ? 36 : 27) * u, torsoCol);
-    if (dress && !skirt) {
-      var sx = J.shoulder, px = J.pelvis;
+    // torso down to the waist, then the hips in the colour of what is worn below
+    limb(ctx, waist, J.shoulder, (monster ? 36 : 27) * u, torsoCol);
+    poly(ctx, [
+      { x: waist.x - halfBody, y: waist.y }, { x: waist.x + halfBody, y: waist.y },
+      { x: J.pelvis.x + halfBody, y: J.pelvis.y + 7 * u }, { x: J.pelvis.x - halfBody, y: J.pelvis.y + 7 * u }
+    ], hipsCol);
+    // front leg
+    limb(ctx, J.hipF, J.kneeF, legW, thighCol);
+    limb(ctx, J.kneeF, J.ankleF, legW, shinCol);
+    if (shoes) disc(ctx, J.ankleF.x + 2 * u, J.ankleF.y + 2 * u, 6 * u, shoes);
+    // a skirt, or the skirt of a dress, hangs over the legs to just above
+    // the knee: the legs show below the hem, never through it
+    if (dress) {
+      var hemY = J.pelvis.y + (Math.max(J.kneeF.y, J.kneeB.y) - J.pelvis.y) * 0.8;
+      var topY = skirt ? waist.y : waist.y - 2 * u;
       poly(ctx, [
-        { x: sx.x - 9 * u, y: sx.y + 10 * u }, { x: sx.x + 9 * u, y: sx.y + 10 * u },
-        { x: px.x + 19 * u, y: px.y + 16 * u }, { x: px.x - 19 * u, y: px.y + 16 * u }
-      ], dress);
-    } else if (dress && skirt) {
-      var pk = J.pelvis;
-      poly(ctx, [
-        { x: pk.x - 13 * u, y: pk.y - 10 * u }, { x: pk.x + 13 * u, y: pk.y - 10 * u },
-        { x: pk.x + 20 * u, y: pk.y + 14 * u }, { x: pk.x - 20 * u, y: pk.y + 14 * u }
+        { x: waist.x - halfBody - 0.5 * u, y: topY }, { x: waist.x + halfBody + 0.5 * u, y: topY },
+        { x: J.pelvis.x + 21 * u, y: hemY }, { x: J.pelvis.x - 21 * u, y: hemY }
       ], dress);
     }
     if (coat) {
@@ -103,10 +113,6 @@
       limb(ctx, { x: ns.x - 12 * u, y: ns.y - 4 * u }, { x: ns.x + 12 * u, y: ns.y - 4 * u }, 9 * u, scarf);
       limb(ctx, { x: ns.x + 6 * u, y: ns.y - 2 * u }, { x: ns.x + 10 * u, y: ns.y + 22 * u }, 7 * u, scarf);
     }
-    // front leg
-    limb(ctx, J.hipF, J.kneeF, legW, thighCol);
-    limb(ctx, J.kneeF, J.ankleF, legW, shinCol);
-    if (shoes) disc(ctx, J.ankleF.x + 2 * u, J.ankleF.y + 2 * u, 6 * u, shoes);
     // head
     var hc = J.headC, r = J.headR * (monster ? 1.15 : 1);
     // hair behind the head: long at the back for girls and women, a short
@@ -366,7 +372,7 @@
 
   Renderer.prototype.bubble = function (ctx, x, y, text, age, size) {
     var px = size === "big" ? 22 : size === "small" ? 12 : 16;
-    ctx.font = (size === "small" ? "italic " : "bold ") + px + "px 'Segoe UI', Arial, sans-serif";
+    ctx.font = (size === "small" ? "italic " : "bold ") + px + "px 'Century Gothic', 'Trebuchet MS', Verdana, 'Segoe UI', Arial, sans-serif";
     var w = ctx.measureText(text).width + 20, h = px + 14;
     if (size === "thought") { h += 6; }
     var pop = Math.min(1, age / 0.2);
@@ -392,6 +398,26 @@
     if (world.night) { ctx.fillStyle = "rgba(20,30,80,0.45)"; ctx.fillRect(0, 0, W, H); this.stars(ctx, time); }
 
     var alive = world.entities.filter(function (e) { return e.alive && !e.hidden; });
+    // When something would pass the top of the window (a giant, a grown
+    // tree, a house held overhead), the whole scene shrinks about the
+    // ground line until it fits, and eases back when it no longer needs to.
+    var top = G;
+    alive.forEach(function (e) {
+      if (e.family === "sky") return;
+      var yTop = self.baseY(world, e) + (e.y || 0) - world.height(e);
+      if (yTop < top) top = yTop;
+    });
+    var margin = world.bubbles.length ? 60 : 24;
+    var target = top < margin ? (G - margin) / (G - top) : 1;
+    target = Math.max(0.25, Math.min(1, target));
+    if (this.zoom === undefined) this.zoom = target;
+    var dt = this.lastTime !== undefined ? Math.max(0, Math.min(0.1, time - this.lastTime)) : 0;
+    this.lastTime = time;
+    this.zoom += (target - this.zoom) * Math.min(1, dt * 5);
+    if (Math.abs(target - this.zoom) < 0.002) this.zoom = target;
+    ctx.save();
+    ctx.translate(W / 2, G); ctx.scale(this.zoom, this.zoom); ctx.translate(-W / 2, -G);
+    this.worldTransform = [this.zoom, 0, 0, this.zoom, W / 2 - this.zoom * W / 2, G - this.zoom * G];
     var order = { sky: 0, scenery: 1, prop: 2, vehicle: 2, quadruped: 3, biped: 3, bird: 3, swimmer: 3, crawler: 3, octopus: 3, spider: 3 };
     function rank(e) {
       if (e.heldBy) return e.overhead ? 5 : 4;
@@ -405,7 +431,6 @@
       return a.lastTouched - b.lastTouched;
     });
     sorted.forEach(function (e) { self.entity(ctx, world, e, time); });
-    this.weather(ctx, world);
 
     // particles
     world.particles.forEach(function (p) {
@@ -415,7 +440,7 @@
         var pc = PARTICLE_COLOURS[p.kind];
         var colour = pc === "rainbow" ? "hsl(" + Math.floor((p.hue || 0) * 360) + ",85%,55%)" : pc;
         if (p.kind === "note") {
-          ctx.fillStyle = colour; ctx.font = "bold 16px 'Segoe UI', Arial, sans-serif"; ctx.fillText(p.hue > 0.5 ? "\u266A" : "\u266B", p.x, p.y);
+          ctx.fillStyle = colour; ctx.font = "bold 16px 'Century Gothic', 'Trebuchet MS', Verdana, 'Segoe UI', Arial, sans-serif"; ctx.fillText(p.hue > 0.5 ? "\u266A" : "\u266B", p.x, p.y);
         } else if (p.kind === "confetti") {
           ctx.fillStyle = colour; ctx.fillRect(p.x - 3, p.y - 2, 6, 4);
         } else if (p.kind === "spark") {
@@ -441,6 +466,8 @@
       var y = self.baseY(world, e) - (e.family === "sky" ? world.height(e) * 0.5 : world.height(e)) - 14 + (e.y || 0);
       self.bubble(ctx, e.x, y, b.text, time - b.born, b.size);
     });
+    ctx.restore();
+    this.weather(ctx, world);
   };
 
   Renderer.prototype.entity = function (ctx, world, e, time) {
@@ -506,11 +533,12 @@
     ctx.globalAlpha = 1;
     // sleeping z's
     if (e.pose === "sleep") {
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      var wt = this.worldTransform || [1, 0, 0, 1, 0, 0];
+      ctx.setTransform(wt[0], wt[1], wt[2], wt[3], wt[4], wt[5]);
       ctx.translate(e.x, baseY);
       var zx = limbed ? 30 * e.scale : SM.rigs.propWidth(e.kind) * e.scale * 0.6;
       var zy = limbed ? 30 * e.scale : Math.min(40, world.height(e) * 0.5);
-      ctx.fillStyle = "#5c6bc0"; ctx.font = "bold 14px 'Segoe UI', Arial, sans-serif";
+      ctx.fillStyle = "#5c6bc0"; ctx.font = "bold 14px 'Century Gothic', 'Trebuchet MS', Verdana, 'Segoe UI', Arial, sans-serif";
       for (var i = 0; i < 3; i++) {
         var ph = (time * 0.8 + i * 0.33) % 1;
         ctx.globalAlpha = 1 - ph;

@@ -1,77 +1,61 @@
-Required Notice: Copyright (c) 2026 Guyanonymous-x (https://github.com/Guyanonymous-x)
+# Guy's Story Stage Personal and Classroom Licence, version 1.0
 
-The stories, pictures, videos and picture books that children and teachers make with Guyanonymous' Story Machine are theirs, for any use. The license below covers only the program itself, its artwork, its vocabulary files and its documentation.
+## 1. Acceptance
 
-# PolyForm Noncommercial License 1.0.0
+To get any permission under this licence, you must agree to all of it. If you do not follow it, you have no permission to use the app.
 
-<https://polyformproject.org/licenses/noncommercial/1.0.0>
+## 2. Free uses
 
-## Acceptance
+You may use Guy's Story Stage ("the app") free of charge for these purposes, and no others:
 
-In order to get any license under these terms, you must agree to them as both strict obligations and conditions to all your licenses.
+1. **Personal use.** Your own study, learning, hobbies, play, private entertainment and family use, as long as you are not doing it to make money.
+2. **A teacher's own class.** If you are an individual teacher, tutor, home-schooling parent or instructor, you may use the app yourself to prepare and teach your own classes and students, and give your students the pages, pictures, videos and picture books you print or export from it. This is free whether or not you are paid to teach.
 
-## Copyright License
+## 3. Uses that need a paid licence
 
-The licensor grants you a copyright license for the software to do everything you might do with the software that would otherwise infringe the licensor's copyright in it for any permitted purpose.  However, you may only distribute the software according to [Distribution License](#distribution-license) and make changes or new works based on the software according to [Changes and New Works License](#changes-and-new-works-license).
+You need a separate written licence from the licensor for any other use. In particular, these are **not** free:
 
-## Distribution License
+1. **Organisations making the app available.** A school, school district or board, college, university, library, government, government agency, company, charity or any other organisation putting the app on its computers, network, website or learning platform, or otherwise providing it to its staff, students or the public. (A teacher using their own copy for their own class under section 2.2 is not this.)
+2. **Commercial use.** Using the app in a business, or to make products or services you sell, except as section 5 allows for what you make.
+3. **Selling or bundling the app.** Selling, renting or charging for the app itself, or including it in another product.
 
-The licensor grants you an additional copyright license to distribute copies of the software.  Your license to distribute covers distributing the software with changes and new works permitted by [Changes and New Works License](#changes-and-new-works-license).
+To ask for a licence, contact the licensor through the app's GitHub page: https://github.com/Guyanonymous-x/guys-story-stage.
 
-## Notices
+## 4. Sharing and changes
 
-You must ensure that anyone who gets a copy of any part of the software from you also gets a copy of these terms or the URL for them above, as well as copies of any plain-text lines beginning with `Required Notice:` that the licensor provided with the software.  For example:
+1. You may give copies of the app to other people, free of charge, for the free uses in section 2, as long as this licence goes with every copy. An organisation may not do this; see section 3.1.
+2. You may change the app, and you may share your changed version on the same terms as section 4.1: free of charge, not for profit, with this licence. Mark it clearly as changed, so no one takes it for the licensor's own version. Sharing or selling a changed version for profit needs a paid licence (section 3).
+3. You may not remove or hide the licensor's name, this licence, or any third-party notice in the app or on its pages.
 
-> Required Notice: Copyright Yoyodyne, Inc. (http://example.com)
+## 5. What you make is yours
 
-## Changes and New Works License
+The stories, pictures, videos, picture books and printed pages that children, families and teachers make with the app are theirs to use as they like, commercially or not, including those made under a paid licence.
 
-The licensor grants you an additional copyright license to make changes and new works based on the software for any permitted purpose.
+## 6. Parts that belong to others
 
-## Patent License
+Some parts of the app may come from others and keep their own licences, listed in the README's "Credits and third-party licences". This licence does not restrict anything those licences allow for those parts.
 
-The licensor grants you a patent license for the software that covers patent claims the licensor can license, or becomes able to license, that you would infringe by using the software.
+## 7. Fair dealing
 
-## Noncommercial Purposes
+Nothing in this licence takes away rights you have under copyright law anyway, such as fair dealing or fair use.
 
-Any noncommercial purpose is a permitted purpose.
+## 8. No other rights
 
-## Personal Uses
+You may not pass this licence on to anyone else or grant others permissions under it. You get only the permissions written here.
 
-Personal use for research, experiment, and testing for the benefit of public knowledge, personal study, private entertainment, hobby projects, amateur pursuits, or religious observance, without any anticipated commercial application, is use for a permitted purpose.
+## 9. Breaking the licence
 
-## Noncommercial Organizations
+If you break this licence and the licensor tells you so in writing, you keep your permissions only if you fully comply, and put right what you did, within 32 days of being told. Otherwise your permissions end.
 
-Use by any charitable organization, educational institution, public research organization, public safety or health organization, environmental protection organization, or government institution is use for a permitted purpose regardless of the source of funding or obligations resulting from the funding.
+## 10. No warranty, no liability
 
-## Fair Use
+The app is provided as it is, without any warranty or promise of any kind. As far as the law allows, the licensor is not responsible for any loss or damage of any kind that comes from using it.
 
-You may have "fair use" rights for the software under the law. These terms do not limit them.
+## 11. Definitions
 
-## No Other Rights
+- **The licensor** is DRBPiercey, the author of Guy's Story Stage ("Guyanonymous").
+- **The app** is Guy's Story Stage, in any version or form, with its vocabulary, artwork, sounds and documentation, apart from any third-party parts in section 6.
+- **You** are the person using the app under this licence.
+- **Use** means anything you do with the app, including running, copying, printing from or showing it.
 
-These terms do not allow you to sublicense or transfer any of your licenses to anyone else, or prevent the licensor from granting licenses to anyone else.  These terms do not imply any other licenses.
-
-## Patent Defense
-
-If you make any written claim that the software infringes or contributes to infringement of any patent, your patent license for the software granted under these terms ends immediately. If your company makes such a claim, your patent license ends immediately for work on behalf of your company.
-
-## Violations
-
-The first time you are notified in writing that you have violated any of these terms, or done anything with the software not covered by your licenses, your licenses can nonetheless continue if you come into full compliance with these terms, and take practical steps to correct past violations, within 32 days of receiving notice.  Otherwise, all your licenses end immediately.
-
-## No Liability
-
-***As far as the law allows, the software comes as is, without any warranty or condition, and the licensor will not be liable to you for any damages arising out of these terms or the use or nature of the software, under any kind of legal claim.***
-
-## Definitions
-
-The **licensor** is the individual or entity offering these terms, and the **software** is the software the licensor makes available under these terms.
-
-**You** refers to the individual or entity agreeing to these terms.
-
-**Your company** is any legal entity, sole proprietorship, or other kind of organization that you work for, plus all organizations that have control over, are under the control of, or are under common control with that organization.  **Control** means ownership of substantially all the assets of an entity, or the power to direct its management and policies by vote, contract, or otherwise.  Control can be direct or indirect.
-
-**Your licenses** are all the licenses granted to you for the software under these terms.
-
-**Use** means anything you do with the software requiring one of your licenses.
+Copyright (c) 2026 DRBPiercey. All rights reserved except as this licence allows.
