@@ -275,6 +275,8 @@
     }
     if (e.pose === "sit" || e.pose === "sleep") this.setPose(e, "stand");
     if (e.onTop) e.onTop = null;
+    // a thing being carried wriggles free before it goes anywhere
+    if (e.heldBy) this.release(e);
     var fixedSide = null;
     return {
       e: e,
@@ -310,6 +312,17 @@
         return false;
       }
     };
+  };
+
+  // Let go of a carried thing: it lands on the ground beside its carrier.
+  World.prototype.release = function (e) {
+    var holder = this.get(e.heldBy);
+    if (holder && holder.held === e.id) holder.held = null;
+    e.heldBy = null;
+    e.overhead = false;
+    e.heldY = undefined;
+    if (holder) e.x = Math.max(30, Math.min(W - 30, holder.x + holder.facing * (this.halfWidth(holder) + this.halfWidth(e) + 6)));
+    e.y = 0;
   };
 
   World.prototype.needsApproach = function (e, target) {
@@ -389,7 +402,15 @@
           self.setPose(e, "bend");
           break;
         case "put down":
-          if (!e.held) { done = true; break; }
+          // put down X only works when X is what it is holding
+          if (target && target !== e && e.held !== target.id) {
+            if (target.heldBy === e.id) break;
+            if (e.heldBy === target.id) self.bubble(e, "I am not holding the " + target.kind + "!", 1.8);
+            else if (e.held) self.bubble(e, "I am holding the " + self.get(e.held).kind + ".", 1.8);
+            else self.bubble(e, "I am not holding the " + target.kind + ".", 1.8);
+            done = true; break;
+          }
+          if (!e.held) { self.bubble(e, "My hands are empty.", 1.6); done = true; break; }
           self.setPose(e, "bend");
           break;
         default: done = true;
@@ -464,7 +485,7 @@
           case "put down":
             if (el > 0.4) {
               var held = self.get(e.held);
-              if (held) { held.heldBy = null; held.overhead = false; held.x = Math.max(30, Math.min(W - 30, e.x + e.facing * (self.halfWidth(e) + self.halfWidth(held) + 6))); held.y = 0; }
+              if (held) self.release(held);
               e.held = null;
               self.setPose(e, "stand");
               return true;
@@ -497,6 +518,12 @@
         e.x = hp.x;
         e.heldY = hp.y;
         e.facing = holder.facing;
+      }
+      // things on top ride along with whatever they sit on
+      if (e.onTop) {
+        var base = self.get(e.onTop);
+        if (!base || base.heldBy === e.id || base.onTop === e.id) e.onTop = null;
+        else { e.x = base.x; e.facing = base.pose === "walk" || base.pose === "run" || base.pose === "hop" ? base.facing : e.facing; }
       }
       if (e.kind === "cloud") { e.x += dt * 6; if (e.x > W + 60) e.x = -60; }
     });

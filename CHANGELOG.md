@@ -50,6 +50,19 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   lifted overhead. People, animals and the monster are creatures: nobody
   eats them, they say OUCH. Things walk up and stand under sky things.
   Tests: every noun through every verb (tests/everything.test.js).
+- 2026-12-30: Things sitting on top ride along when their base moves
+  (they used to be left in the air); they drop to the ground if the base
+  is eaten or carried off.
+- 2026-12-30: Each story line has edit and x controls. Editing puts the
+  line back in the box (Enter or Go sends it, Escape cancels); taking a
+  line out or changing it parses every line again in order and plays the
+  story from the start, so the stage always matches the text.
+- 2026-12-30: A thing being carried that is told to move wriggles free
+  first, lands beside its carrier, then goes (it used to run for ever on
+  the carrier's head).
+- 2026-12-30: "put down X" only works when X is what the thing is holding;
+  otherwise it says so ("I am not holding the boy!", "My hands are empty.")
+  rather than doing nothing.
 - 2026-12-30: Two or more sentences typed or pasted at once become
   separate story lines.
 - 2026-12-30: kiss is out; hug is in. The hugger walks up, both turn to

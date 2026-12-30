@@ -18,6 +18,7 @@
   var provisional = {};
   var idCounter = 0;
   var currentSentence = -1;
+  var editing = -1; // index of the story line being edited, or -1
 
   function parserContext() {
     return {
@@ -54,7 +55,9 @@
 
   function onInput() {
     var text = input.value;
-    if (/[.!?]\s*$/.test(text) && text.trim().length > 1) { commit(text); return; }
+    // while editing a line, the period does not send it: Enter or Go does
+    if (editing < 0 && /[.!?]\s*$/.test(text) && text.trim().length > 1) { commit(text); return; }
+    if (editing >= 0) return;
     var res = SM.parser.parse(text, parserContext(), { partial: true });
     applySpawns(res);
     showHint(res);
@@ -62,11 +65,69 @@
 
   function commit(text) {
     text = text.trim();
-    if (!text) return;
+    if (!text) { if (editing >= 0) cancelEdit(); return; }
+    if (editing >= 0) {
+      // replace the line being edited, then play the story again from the start
+      if (!/[.!?]$/.test(text)) text += ".";
+      var texts = story.map(function (s) { return s.text; });
+      texts[editing] = text;
+      editing = -1;
+      input.value = "";
+      rebuild(texts);
+      return;
+    }
     // two or more sentences typed or pasted at once become separate lines
     var pieces = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
     if (pieces.length > 1) { pieces.forEach(function (p) { commitOne(p.trim()); }); return; }
     commitOne(text);
+  }
+
+  // Parse every line again in order (later lines depend on earlier ones),
+  // then replay the whole story on the stage.
+  function rebuild(texts) {
+    world.reset();
+    world.onSentence = function (i) { currentSentence = i; renderStory(); };
+    provisional = {};
+    idCounter = 0;
+    story = [];
+    var lastRes = null;
+    texts.forEach(function (t) {
+      var res = SM.parser.parse(t, parserContext(), {});
+      res.spawns.forEach(function (c) { world.apply(c); });
+      world.enqueue(res.actions);
+      for (var i = 0; i < 60 * 40 && world.busy(); i++) world.update(1 / 60);
+      story.push({ text: t, spawns: res.spawns, actions: res.actions, notes: res.notes, corrections: res.corrections, unknown: res.unknown });
+      lastRes = res;
+    });
+    currentSentence = -1;
+    if (lastRes) showHint(lastRes); else hint.textContent = "";
+    replay();
+    renderStory();
+    save();
+  }
+
+  function startEdit(i) {
+    editing = i;
+    input.value = story[i].text;
+    renderStory();
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+
+  function cancelEdit() {
+    editing = -1;
+    input.value = "";
+    renderStory();
+  }
+
+  function deleteLine(i) {
+    var texts = story.map(function (s) { return s.text; });
+    texts.splice(i, 1);
+    if (editing === i) editing = -1;
+    else if (editing > i) editing -= 1;
+    input.value = editing >= 0 ? input.value : "";
+    rebuild(texts);
+    input.focus();
   }
 
   function commitOne(text) {
@@ -88,11 +149,24 @@
     storyList.innerHTML = "";
     story.forEach(function (s, i) {
       var li = document.createElement("li");
-      li.textContent = s.text;
+      var span = document.createElement("span");
+      span.className = "text";
+      span.textContent = s.text;
+      li.appendChild(span);
+      var edit = document.createElement("button");
+      edit.type = "button"; edit.className = "small"; edit.textContent = "edit"; edit.title = "Change this line";
+      edit.addEventListener("click", function () { startEdit(i); });
+      li.appendChild(edit);
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "small"; del.textContent = "x"; del.title = "Take this line out";
+      del.setAttribute("aria-label", "Take out line " + (i + 1));
+      del.addEventListener("click", function () { deleteLine(i); });
+      li.appendChild(del);
       if (i === currentSentence) li.className = "current";
+      if (i === editing) li.className += " editing";
       storyList.appendChild(li);
     });
-    storyList.scrollTop = storyList.scrollHeight;
+    if (editing < 0) storyList.scrollTop = storyList.scrollHeight;
   }
 
   world.onSentence = function (i) { currentSentence = i; renderStory(); };
@@ -109,6 +183,7 @@
   function newStory() {
     story = [];
     currentSentence = -1;
+    editing = -1;
     world.reset();
     world.onSentence = function (i) { currentSentence = i; renderStory(); };
     provisional = {};
@@ -178,6 +253,7 @@
   input.addEventListener("input", onInput);
   input.addEventListener("keydown", function (ev) {
     if (ev.key === "Enter") { ev.preventDefault(); commit(input.value); }
+    if (ev.key === "Escape" && editing >= 0) { ev.preventDefault(); cancelEdit(); }
   });
   document.getElementById("go").addEventListener("click", function () { commit(input.value); input.focus(); });
   document.getElementById("replay").addEventListener("click", function () { replay(); input.focus(); });
@@ -194,6 +270,7 @@
   // for checking the stage from the console: step the world by hand
   SM.app = {
     world: world, renderer: renderer, commit: commit, newStory: newStory,
+    startEdit: startEdit, deleteLine: deleteLine, lines: function () { return story.map(function (s) { return s.text; }); },
     step: function (seconds) {
       var steps = Math.ceil(seconds * 60);
       for (var i = 0; i < steps; i++) world.update(1 / 60);

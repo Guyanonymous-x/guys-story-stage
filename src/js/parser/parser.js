@@ -544,7 +544,8 @@
           if (!target) { self.notes.push("What does it " + vp.verb + "? Say what."); return; }
           items.push({ type: "act", id: id, verb: vp.verb, target: target, speed: manner.speed, face: manner.face });
         } else {
-          items.push({ type: "act", id: id, verb: vp.verb, target: dest ? dest.target : null,
+          // an object is optional here (put down the ball, sit on the box)
+          items.push({ type: "act", id: id, verb: vp.verb, target: objIds[0] || (dest ? dest.target : null),
                        prep: dest ? dest.prep : null, speed: manner.speed, face: manner.face });
         }
       } else if (def.kind === "be") {

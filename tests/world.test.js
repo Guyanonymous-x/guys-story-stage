@@ -125,6 +125,69 @@ test("world: jump goes up and comes back down", function () {
   assert.strictEqual(cat.y, 0);
 });
 
+test("world: a carried thing told to move wriggles free first and then goes", function () {
+  var w = new SM.World();
+  sentence(w, "The boy picks up the tree.");
+  run(w, 12);
+  var boy = w.entities[0], tree = w.entities[1];
+  assert.strictEqual(boy.held, tree.id);
+  sentence(w, "The tree runs.");
+  run(w, 12);
+  assert.ok(!w.busy(), "the run finished");
+  assert.strictEqual(tree.heldBy, null);
+  assert.strictEqual(boy.held, null);
+  assert.ok(Math.abs(tree.x - boy.x) > w.halfWidth(boy) + w.halfWidth(tree), "the tree ran away from the boy");
+  assert.strictEqual(tree.pose, "stand");
+  // and the carrier can still act afterwards
+  sentence(w, "He jumps.");
+  run(w, 3);
+  assert.ok(!w.busy());
+});
+
+test("world: put down names a thing; the tree cannot put down the boy who is carrying it", function () {
+  var w = new SM.World();
+  sentence(w, "The boy picks up the tree.");
+  run(w, 12);
+  var boy = w.entities[0], tree = w.entities[1];
+  var res = sentence(w, "The tree puts down the boy.");
+  assert.strictEqual(res.actions[0].target, boy.id, "the object is kept");
+  var said = false;
+  for (var i = 0; i < 300; i++) { w.update(1 / 60); if (w.bubbles.length) said = true; }
+  assert.ok(said, "the tree says it is not holding the boy");
+  assert.ok(!w.busy());
+  assert.strictEqual(boy.held, tree.id, "the boy still holds the tree");
+  sentence(w, "The boy puts down the tree.");
+  run(w, 3);
+  assert.strictEqual(boy.held, null);
+  assert.strictEqual(tree.heldBy, null);
+  sentence(w, "The boy puts down the tree.");
+  var said2 = false;
+  for (var j = 0; j < 200; j++) { w.update(1 / 60); if (w.bubbles.length) said2 = true; }
+  assert.ok(said2, "putting down a thing not held gets a word, not a freeze");
+  assert.ok(!w.busy());
+});
+
+test("world: a thing sitting on top rides along when its base moves", function () {
+  var w = new SM.World();
+  sentence(w, "The boy sits on the box.");
+  run(w, 10);
+  var boy = w.entities[0], box = w.entities[1];
+  assert.strictEqual(boy.onTop, box.id);
+  assert.strictEqual(boy.pose, "sit");
+  sentence(w, "The box runs to the tree.");
+  run(w, 12);
+  assert.ok(!w.busy());
+  assert.strictEqual(boy.onTop, box.id, "still on the box");
+  assert.ok(Math.abs(boy.x - box.x) < 1, "the boy rode along, gap " + Math.abs(boy.x - box.x));
+  assert.strictEqual(boy.pose, "sit");
+  var tree = w.entities[2];
+  assert.ok(Math.abs(box.x - tree.x) < w.halfWidth(box) + w.halfWidth(tree) + 8, "the box reached the tree");
+  // the rider can still get off by itself
+  sentence(w, "The boy walks to the tree.");
+  run(w, 6);
+  assert.strictEqual(boy.onTop, null);
+});
+
 test("world: a held thing follows the hand while walking", function () {
   var w = new SM.World();
   sentence(w, "The boy picks up the apple.");

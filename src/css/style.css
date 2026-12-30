@@ -20,7 +20,13 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; pa
 canvas { width: 100%; height: auto; display: block; border-radius: 14px; border: 2px solid var(--edge); background: #e8f4fb; }
 .story { margin-top: 12px; background: #fff; border: 2px solid var(--edge); border-radius: 14px; padding: 10px 14px; }
 #storyList { margin: 0 0 8px 0; padding-left: 26px; max-height: 150px; overflow-y: auto; font-size: 19px; line-height: 1.5; }
-#storyList li.current { background: #fff6cc; border-radius: 6px; }
+#storyList li { padding: 1px 6px; border-radius: 6px; }
+#storyList li .text { margin-right: 8px; }
+#storyList li button.small { font-size: 12px; line-height: 1; padding: 3px 8px; margin-left: 4px; background: #fff;
+  color: var(--soft); border: 1.5px solid var(--edge); border-radius: 8px; vertical-align: middle; }
+#storyList li button.small:hover { color: var(--accent); border-color: var(--accent); background: #fff; }
+#storyList li.current { background: #fff6cc; }
+#storyList li.editing { outline: 2px solid var(--accent); background: #eef5ff; }
 .hint { min-height: 22px; color: #b5651d; font-size: 15px; padding: 2px 0 6px 0; }
 .inputRow { display: flex; gap: 8px; }
 #sentence { flex: 1; font-size: 22px; padding: 10px 14px; border: 2px solid var(--edge); border-radius: 10px; outline: none; }

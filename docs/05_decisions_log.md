@@ -91,6 +91,22 @@ bottom of each day. Nothing here is undone without a newer entry.
   each other and wrap their arms round, hearts rise; cuddle, embrace and
   squeeze mean hug. The count in the "Being with others" group stays at
   ten with high five added to the list for later.
+- D23. "have a way to delete or edit a line you've already typed." Each
+  story line gets edit and x controls. Because lines build on each other
+  (he, she, the dog), changing or removing one parses the whole story
+  again in order and replays it from the start.
+- D24. Carried things that act: "if the boy picks up the tree. and then I
+  say the tree runs. it never stops running on the boy's head." A carried
+  thing told to move wriggles free first and then goes. "the tree puts
+  down the boy": put down names a thing, so it only works when that thing
+  is held; otherwise the actor says so. Dave on the pick-up chain: "I
+  appreciate that I can have a monster pick up a boy. and then a girl pick
+  up the monster - and she picks up the monster who is still picking up
+  the boy. that's good logic." Kept.
+- D25. "if something is holding something, or has it on top, when that
+  something runs or moves, the things it is holding or are on top of it
+  should move with it." Held things already followed the hand; things on
+  top now follow their base too, the whole stack moves together.
 
 ## Standing rules carried in from Dave's global rules
 
