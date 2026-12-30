@@ -102,6 +102,21 @@ body.highContrast .modeButton[aria-pressed="true"] { color: #ffffff; }
 body.highContrast button:focus-visible, body.highContrast input:focus-visible,
 body.highContrast select:focus-visible { outline: 4px solid #b30000; }
 
+/* the word bank print sheet lives in the page but shows only when printing */
+#printWall { display: none; }
+.wallPrint { flex: 0 0 auto; }
+@media print {
+  body.printingWall > *:not(#printWall) { display: none !important; }
+  body.printingWall #printWall { display: block; color: #000000; background: #ffffff; font-family: "Segoe UI", Arial, sans-serif; }
+  #printWall .printHead h1 { font-size: 16pt; margin: 0 0 2pt 0; }
+  #printWall .printHead p { font-size: 9pt; margin: 0 0 8pt 0; }
+  #printWall .printColumns { column-gap: 0.18in; column-fill: auto; }
+  #printWall .printGroup { break-inside: auto; margin: 0 0 6pt 0; }
+  #printWall .printGroup h2 { font-size: 1.15em; margin: 0 0 2pt 0; break-after: avoid; border-bottom: 1px solid #000000; }
+  #printWall .printGroup ul { list-style: none; margin: 0; padding: 0; }
+  #printWall .printGroup li { line-height: 1.25; break-inside: avoid; }
+}
+
 /* printing: the story, large */
 @media print {
   header .tools, canvas, .wall, .uiBar, .uiDialog, .uiBackdrop, .inputRow, .hint, #nameRow,

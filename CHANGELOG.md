@@ -44,8 +44,11 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   - Hair never covers the eyes (D30); the child who is neither boy nor
     girl (D31); garments that change (D32); random natural skin tones,
     kept with the story (D33).
+  - Print the word bank: a Print button on the word wall prints every
+    word of the current grade band in columns on two letter sheets
+    (8.5 x 11) or one tabloid sheet (11 x 17).
   - Tests: data, animals, sprites, ui, parser, world, world_v1 and the
-    everything suite (every noun through every verb): 93 tests.
+    everything suite (every noun through every verb): 94 tests.
 - 2026-12-30: Phase 1, version 0.1.0 of the program in src/. Open
   src/index.html in a browser (or serve the src folder).
   - The stage: a side-on paper-cutout scene on a canvas. Every piece has

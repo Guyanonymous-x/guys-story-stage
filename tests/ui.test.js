@@ -178,3 +178,21 @@ test("every kind has its own short tune, the same each time", function () {
   assert.notDeepStrictEqual(SM.ui.sound.phrase("cat"), tune);
   tune.forEach(function (note) { assert.ok(isFinite(note) && note > 0); });
 });
+
+test("the word bank prints as columns: two letter sheets or one tabloid sheet", function () {
+  var wall = SM.ui.wall;
+  var letter = wall.printHtml("all", "letter");
+  assert.ok(letter.indexOf("column-count:7") > 0, "letter uses seven columns");
+  assert.ok(letter.indexOf("<li>police officer</li>") > 0, "a two-word noun is there whole");
+  ["Things", "Doing", "Looks", "Feelings", "How", "Where", "Small"].forEach(function (name) {
+    assert.ok(letter.indexOf("<h2>" + name + "</h2>") > 0, name + " heading");
+  });
+  var all = wall.groups("all", "").reduce(function (sum, group) { return sum + group.words.length; }, 0);
+  assert.strictEqual((letter.match(/<li>/g) || []).length, all, "every word of the wall is printed once");
+  var tabloid = wall.printHtml("K-2", "tabloid");
+  assert.ok(tabloid.indexOf("column-count:9") > 0, "tabloid uses nine columns");
+  assert.ok(tabloid.indexOf("Kindergarten to grade 2") > 0);
+  assert.ok((tabloid.match(/<li>/g) || []).length < all, "the K-2 band prints fewer words");
+  assert.strictEqual(wall.pageStyle("letter"), "@page { size: letter; margin: 0.5in; }");
+  assert.strictEqual(wall.pageStyle("tabloid"), "@page { size: 11in 17in; margin: 0.5in; }");
+});
