@@ -7,7 +7,7 @@
   var nouns = {
     boy:    { family: "biped", person: true, gender: "m", defaults: { skin: "skin2", hair: "brown", shirt: "red", pants: "blue", shoes: "navy" } },
     girl:   { family: "biped", person: true, gender: "f", defaults: { skin: "skin2", hair: "brown", dress: "yellow", shoes: "red" } },
-    monster: { family: "biped", monster: true, gender: "n", heightMul: 1.15, defaults: { skin: "purple", hair: "purple", shirt: null, pants: null, shoes: null } },
+    monster: { family: "biped", monster: true, gender: "n", heightMul: 1.15, defaults: { skin: "teal", hair: "teal", shirt: null, pants: null, shoes: null } },
     dog:    { family: "quadruped", animal: true, gender: "n", defaults: { fur: "brown" } },
     cat:    { family: "quadruped", animal: true, gender: "n", defaults: { fur: "grey" } },
     apple:  { family: "prop", shape: "apple", edible: true, size: 0.55, defaults: { body: "red" } },
@@ -70,7 +70,7 @@
   var shades = { light: 1, dark: 1, pale: 1, bright: 1, deep: 1, dull: 1 };
   var colourWords = ["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown",
                      "black", "white", "grey", "gray", "gold", "tan", "blonde", "blond",
-                     "ginger", "auburn"];
+                     "ginger", "auburn", "teal", "lime", "silver"];
 
   var adverbs = {
     quickly: { speed: 1.8 }, fast: { speed: 1.8 }, slowly: { speed: 0.5 },
@@ -119,6 +119,7 @@
     quick: "quickly", rapidly: "quickly", speedily: "quickly", slow: "slowly",
     cheerful: "happy", joyful: "happy", gloomy: "sad", upset: "sad",
     gray: "grey", crimson: "red", scarlet: "red", navy: "blue", violet: "purple",
+    turquoise: "teal", aqua: "teal", cyan: "teal",
     lilac: "purple", golden: "gold"
   };
 

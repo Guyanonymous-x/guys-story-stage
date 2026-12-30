@@ -364,7 +364,6 @@ Nouns (sample):
   car      <- auto, automobile
   rock     <- stone, boulder (-> big rock), pebble (-> little rock)
   monster  <- beast, creature
-  monster  <- beast, creature
 
 Adjectives and adverbs (sample):
   big      <- large, giant, enormous (-> huge), gigantic (-> huge)

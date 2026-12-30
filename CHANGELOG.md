@@ -40,6 +40,9 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   - Story list, word wall, Watch the story (replay), New story, saving in
     the browser between visits.
   - Tests: 34 parser and world tests, run with node tests/run.js.
+- 2026-12-30: The monster's default colour is teal green, so it shares
+  nothing with the 1982 bumpus (a squat purple blob). New colour words
+  teal, lime, silver, with turquoise, aqua and cyan as synonyms of teal.
 - 2026-12-30: docs/07_children_interests_k6.md: research on the themes
   and interests of children from kindergarten to grade 6, grade by grade,
   with a ranked list of eighteen candidate vocabulary packs and about

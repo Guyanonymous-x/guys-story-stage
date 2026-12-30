@@ -56,6 +56,17 @@ bottom of each day. Nothing here is undone without a newer entry.
 - D16. The look: "I don't like the sticker look (I know it's preliminary).
   Instead of the white outline, use a thin black outline, and produce light
   shadows for each layered part of the characters, objects, etc."
+- D17. The monster: "make sure the monster doesn't copy the bumpus look",
+  "I just don't want to clone it's description/look." The 1982 Commodore
+  64 bumpus is a squat purple shaggy blob with a fringe of small legs.
+  Ours is a tall two-legged horned cyclops, and its default colour is teal
+  green rather than purple so that nothing of the old look carries over.
+  Children can still type "a purple monster" and get one.
+- D18. "The goal is for every object, person, creature to be able to do
+  all the things the grammar allows." Every noun gets every verb: a rock
+  can dance, a house can eat an apple, a flower can pick up a ball. Props
+  and scenery get their own ways of walking, jumping, bending, holding
+  and showing a face, and tests walk every noun through every verb.
 
 ## Standing rules carried in from Dave's global rules
 

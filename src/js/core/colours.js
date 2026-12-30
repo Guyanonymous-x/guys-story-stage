@@ -8,7 +8,8 @@
     red: "#e0453a", orange: "#f28c28", yellow: "#f5d033", green: "#4caf50",
     blue: "#2f80ed", purple: "#8e4bb8", pink: "#ef6fa0", brown: "#8d6748",
     black: "#3a3a3a", white: "#f7f6f1", grey: "#9b9b9b", gold: "#d4a93a",
-    tan: "#d6b48a", navy: "#2e3f73", cream: "#f3ead3", skyblue: "#bfe3f7"
+    tan: "#d6b48a", navy: "#2e3f73", cream: "#f3ead3", skyblue: "#bfe3f7",
+    teal: "#2a9d8f", lime: "#9ccc3c", silver: "#c0c4cc"
   };
 
   var naturalHair = {
