@@ -7,6 +7,39 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 ## Unreleased
 
 ### Added
+- 2026-12-30: Phase 1, version 0.1.0 of the program in src/. Open
+  src/index.html in a browser (or serve the src folder).
+  - The stage: a side-on paper-cutout scene on a canvas. Every piece has
+    a thin dark outline and its own light drop shadow, so layered parts
+    read as stacked paper; ground shadows, sky, hills and a wooden stage
+    front.
+  - Fifteen nouns: boy, girl, monster, dog, cat, apple, ball, box, rock,
+    flower, tree, house, fence, sun, cloud. Things appear as soon as the
+    word is typed, before the sentence is finished.
+  - Verbs: walk, run, hop, go, come, jump, dance, sit, stand, sleep, wake,
+    eat, kiss, pick up, put down, wave, is, are, has. Actions play when the
+    period is typed.
+  - Jointed paper-doll rigs for two-legged and four-legged characters,
+    with walk, run, hop, sit, sleep, jump, dance, eat, kiss, bend and wave
+    poses, soft blending between poses, and held things that follow the
+    hand.
+  - World rules: walk to a thing before acting on it, eat removes a thing
+    but people and animals only say OUCH, pick up and put down, sit on,
+    size words, feelings on faces, plural groups, the four-legged and
+    two-legged rigs do every verb.
+  - Adjectives bind to parts: a boy in a green shirt, a green boy, a girl
+    with blonde hair, the girl's blue dress; light, dark, pale, bright,
+    deep and dull shade the colour they precede; natural hair and skin
+    palettes.
+  - Synonyms (puppy, sprint, munch ...), verb forms (ran, ate, hopping,
+    danced), plurals, and near-spelling correction shown as a soft hint
+    while the child's text is left as typed.
+  - Pronouns he, she, it, they, her; group subjects (the boy and the dog);
+    two clauses (the boy walks and the dog runs); adverbs quickly, slowly,
+    happily, again.
+  - Story list, word wall, Watch the story (replay), New story, saving in
+    the browser between visits.
+  - Tests: 34 parser and world tests, run with node tests/run.js.
 - 2026-12-30: Repository created. Research on the 1982 original, the
   proposed functional vocabulary (version 1), three art style test renders
   (flat cutout, retro pixel, painted storybook), design document, build
@@ -20,5 +53,9 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   designed so an open layer can be added later. Adjectives bind to the
   right part (a green boy in a shirt vs a boy in a green shirt), close
   synonyms work, light and dark shade words work per part.
+- Vocabulary packs planned for future versions, each adding its own
+  nouns, verbs and rigs on top of the core: dinosaurs, other animals and
+  creatures, playground games, superheroes, space, Minecraft-style
+  building, fantasy, mystery, adventure, cooperation, crafting, science.
 - Still open: where the language model for the later open layer runs
   (cloud or local).

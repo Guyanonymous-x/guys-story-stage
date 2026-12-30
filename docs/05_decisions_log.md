@@ -34,6 +34,29 @@ bottom of each day. Nothing here is undone without a newer entry.
 - D10. Other tools: "you can use the artcraft apps" "on my system" "or even
   blender on my system".
 
+- D11. Vocabulary packs: "planend for future versions - vocabularly packs
+  - dinosaur, other animals and creatures, playground games, superhero,
+  space, minecraft, fantasy, mystery, adventure, cooperation, crafting",
+  then "vocab pack to add: science". Each pack is its own word table and
+  art set that drops in on top of the core (docs/04_plan_and_phases.md).
+- D12. Research: "have an agent research the most popular themes and
+  interests of children from k-6 (e.g., grade 2's often love dinosaurs)"
+  and "when the agent is done, show me the results". Findings go in
+  docs/07_children_interests_k6.md.
+- D13. Model for this session: Dave asked whether Sonnet or another model
+  would do a better job. Answer given: keep the current model for the
+  lead (parser, rigs, vocabulary are judgement-heavy); use Sonnet helpers
+  for mechanical work later (drawing out hundreds of SVG parts, repetitive
+  test passes, research agents). Never Opus 5.6 (global rule 14).
+- D14. Phase 1 started on Dave's "Start phase 1", built and committed the
+  same day as version 0.1.0.
+- D15. "do not use bumpus as a word". The 1982 nonsense monster name is
+  out of the program and its vocabulary; the monster is called monster.
+  The research document still records that the 1982 program had it.
+- D16. The look: "I don't like the sticker look (I know it's preliminary).
+  Instead of the white outline, use a thin black outline, and produce light
+  shadows for each layered part of the characters, objects, etc."
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

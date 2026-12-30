@@ -61,6 +61,28 @@ Done when: the whole version 1 vocabulary is functional.
 - Try it with children in each grade band, write down what they typed
   that did not work, add it.
 
+## Vocabulary packs (versions after 1)
+
+Each pack is its own word table (assets/lexicon/packs/<name>.tsv), its own
+parts and props, and where needed its own rigs, loaded on top of the core.
+A pack never changes a core word; it can add synonyms to core words. The
+lexicon loader merges packs in order, so a classroom can turn packs on and
+off. Planned packs (Dave, 2026-12-30), order to be set from the children's
+interests research in docs/07_children_interests_k6.md:
+
+- dinosaurs
+- other animals and creatures
+- playground games
+- superheroes
+- space
+- Minecraft-style building
+- fantasy
+- mystery
+- adventure
+- cooperation
+- crafting
+- science
+
 ## Phase 6. The open layer (later, after the model decision)
 - Tier 2 parser against the same command format.
 - On-demand props in the locked style with a sketch placeholder and a

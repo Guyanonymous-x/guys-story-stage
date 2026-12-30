@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guyanonymous' Story Machine</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Guyanonymous' Story Machine</h1>
+  <div class="tools">
+    <button type="button" id="replay" title="Watch the whole story again">Watch the story</button>
+    <button type="button" id="newStory" title="Clear the stage and start again">New story</button>
+    <span id="version" class="version"></span>
+  </div>
+</header>
+<main>
+  <section class="left">
+    <canvas id="stage" width="960" height="420" aria-label="The story stage"></canvas>
+    <section class="story">
+      <ol id="storyList" aria-label="Your story so far"></ol>
+      <div id="hint" class="hint" aria-live="polite"></div>
+      <div class="inputRow">
+        <input id="sentence" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Type a sentence, like: The boy walks to the tree." aria-label="Type your sentence">
+        <button type="button" id="go">Go</button>
+      </div>
+    </section>
+  </section>
+  <aside id="wall" class="wall" aria-label="Words you can use"></aside>
+</main>
+<script src="js/core/colours.js"></script>
+<script src="js/parser/lexicon.js"></script>
+<script src="js/parser/parser.js"></script>
+<script src="js/stage/rigs.js"></script>
+<script src="js/engine/world.js"></script>
+<script src="js/stage/renderer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

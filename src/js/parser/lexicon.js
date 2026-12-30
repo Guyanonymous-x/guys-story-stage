@@ -1,0 +1,172 @@
+// The phase 1 lexicon: the first words that work on the stage.
+// The full list is docs/02_vocabulary_v1.md; this grows toward it.
+(function () {
+  var SM = globalThis.SM = globalThis.SM || {};
+
+  // nouns: what appears on the stage
+  var nouns = {
+    boy:    { family: "biped", person: true, gender: "m", defaults: { skin: "skin2", hair: "brown", shirt: "red", pants: "blue", shoes: "navy" } },
+    girl:   { family: "biped", person: true, gender: "f", defaults: { skin: "skin2", hair: "brown", dress: "yellow", shoes: "red" } },
+    monster: { family: "biped", monster: true, gender: "n", heightMul: 1.15, defaults: { skin: "purple", hair: "purple", shirt: null, pants: null, shoes: null } },
+    dog:    { family: "quadruped", animal: true, gender: "n", defaults: { fur: "brown" } },
+    cat:    { family: "quadruped", animal: true, gender: "n", defaults: { fur: "grey" } },
+    apple:  { family: "prop", shape: "apple", edible: true, size: 0.55, defaults: { body: "red" } },
+    ball:   { family: "prop", shape: "ball", size: 0.6, defaults: { body: "blue" } },
+    box:    { family: "prop", shape: "box", size: 1.0, container: true, defaults: { body: "tan" } },
+    rock:   { family: "prop", shape: "rock", size: 0.8, defaults: { body: "grey" } },
+    flower: { family: "prop", shape: "flower", size: 1.0, defaults: { body: "yellow", stem: "green" } },
+    tree:   { family: "scenery", shape: "tree", size: 2.4, defaults: { leaves: "green", trunk: "brown" } },
+    house:  { family: "scenery", shape: "house", size: 2.6, container: true, defaults: { wall: "white", roof: "grey", door: "brown" } },
+    fence:  { family: "scenery", shape: "fence", size: 1.2, defaults: { body: "white" } },
+    sun:    { family: "sky", shape: "sun", defaults: { body: "yellow" } },
+    cloud:  { family: "sky", shape: "cloud", defaults: { body: "white" } }
+  };
+
+  // parts: things on a character that adjectives can colour
+  var parts = {
+    shirt: "shirt", "t-shirt": "shirt", top: "shirt", pants: "pants", trousers: "pants",
+    shorts: "pants", jeans: "pants", dress: "dress", skirt: "dress", hat: "hat", cap: "hat",
+    shoes: "shoes", shoe: "shoes", boots: "shoes", socks: "shoes", hair: "hair", eyes: "eyes",
+    skin: "skin", fur: "fur", face: "skin", coat: "fur"
+  };
+
+  // verbs: what happens. kind move travels; kind act does something.
+  var verbs = {
+    walk:  { kind: "move", gait: "walk" },
+    run:   { kind: "move", gait: "run" },
+    hop:   { kind: "move", gait: "hop" },
+    go:    { kind: "move", gait: "walk" },
+    come:  { kind: "move", gait: "walk" },
+    jump:  { kind: "act", anim: "jump" },
+    dance: { kind: "act", anim: "dance" },
+    sit:   { kind: "act", pose: "sit" },
+    stand: { kind: "act", pose: "stand" },
+    sleep: { kind: "act", pose: "sleep" },
+    wake:  { kind: "act", pose: "stand" },
+    eat:   { kind: "act", needsObject: true, effect: "eat" },
+    kiss:  { kind: "act", needsObject: true, effect: "kiss" },
+    "pick up":  { kind: "act", needsObject: true, effect: "pickup" },
+    "put down": { kind: "act", effect: "putdown" },
+    wave:  { kind: "act", anim: "wave" },
+    is:    { kind: "be" },
+    are:   { kind: "be" },
+    has:   { kind: "be" }
+  };
+
+  var irregularVerbs = {
+    ran: "run", ate: "eat", went: "go", came: "come", sat: "sit", slept: "sleep",
+    stood: "stand", woke: "wake", was: "is", were: "are", had: "has",
+    eaten: "eat", gone: "go", running: "run", sitting: "sit", hopping: "hop",
+    hopped: "hop", "picks up": "pick up", "picked up": "pick up",
+    "puts down": "put down", "wakes up": "wake", "woke up": "wake", "wake up": "wake"
+  };
+
+  // adjectives, by what they change
+  var sizes = { big: 1.4, large: 1.4, huge: 1.9, enormous: 1.9, giant: 2.3, gigantic: 2.3,
+                little: 0.7, small: 0.7, tiny: 0.5, wee: 0.5, tall: 1.3, short: 0.8 };
+  var feelings = { happy: "happy", glad: "happy", sad: "sad", unhappy: "sad", angry: "angry",
+                   mad: "angry", scared: "scared", afraid: "scared", sleepy: "sleepy", tired: "sleepy",
+                   surprised: "surprised", silly: "silly" };
+  var shades = { light: 1, dark: 1, pale: 1, bright: 1, deep: 1, dull: 1 };
+  var colourWords = ["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown",
+                     "black", "white", "grey", "gray", "gold", "tan", "blonde", "blond",
+                     "ginger", "auburn"];
+
+  var adverbs = {
+    quickly: { speed: 1.8 }, fast: { speed: 1.8 }, slowly: { speed: 0.5 },
+    happily: { face: "happy" }, sadly: { face: "sad" }, quietly: { speed: 0.8 },
+    loudly: {}, again: { repeat: true }, up: { dir: "up" }, down: { dir: "down" },
+    away: { dir: "away" }, back: { dir: "back" }, home: { home: true },
+    around: { dir: "around" }, together: { together: true }, now: {}, then: {}
+  };
+
+  var determiners = {
+    a: "indef", an: "indef", one: "indef", another: "indef", some: "indef",
+    the: "def", this: "def", that: "def", these: "def", those: "def",
+    my: "def", your: "def", his: "def", her: "def", its: "def", their: "def", our: "def"
+  };
+  var pronouns = {
+    he: { gender: "m" }, him: { gender: "m" }, she: { gender: "f" }, her: { gender: "f" },
+    it: { thing: true }, they: { plural: true }, them: { plural: true }, everyone: { all: true }
+  };
+  var prepositions = {
+    to: 1, at: 1, by: 1, in: 1, into: 1, on: 1, onto: 1, under: 1, over: 1, behind: 1,
+    with: 1, toward: 1, towards: 1, near: 1, "next to": 1, beside: 1, "in front of": 1,
+    "out of": 1, off: 1, from: 1, "away from": 1
+  };
+  // prepositions that can start a part phrase inside a noun phrase
+  var partPrepositions = { in: 1, with: 1, wearing: 1, on: 1 };
+  var conjunctions = { and: 1, then: 1, but: 1, so: 1 };
+  var numbers = { two: 2, three: 3, four: 4, five: 5, six: 6 };
+
+  // synonyms map onto core words
+  var synonyms = {
+    puppy: "dog", pup: "dog", doggy: "dog", hound: "dog", pooch: "dog",
+    kitten: "cat", kitty: "cat",
+    lad: "boy", lass: "girl",
+    beast: "monster", creature: "monster",
+    home: "house", cottage: "house", cabin: "house",
+    stone: "rock", boulder: "rock", pebble: "rock",
+    sprint: "run", dash: "run", race: "run", jog: "run", rush: "run", zoom: "run",
+    stroll: "walk", wander: "walk",
+    leap: "jump", bound: "jump", spring: "jump",
+    bounce: "hop", skip: "hop",
+    munch: "eat", gobble: "eat", chomp: "eat", nibble: "eat", devour: "eat",
+    nap: "sleep", doze: "sleep", snooze: "sleep",
+    grab: "pick up", lift: "pick up", drop: "put down",
+    cuddle: "kiss", smooch: "kiss",
+    boogie: "dance", wiggle: "dance",
+    quick: "quickly", rapidly: "quickly", speedily: "quickly", slow: "slowly",
+    cheerful: "happy", joyful: "happy", gloomy: "sad", upset: "sad",
+    gray: "grey", crimson: "red", scarlet: "red", navy: "blue", violet: "purple",
+    lilac: "purple", golden: "gold"
+  };
+
+  // compounds read as one word
+  var compounds = [
+    ["pick", "up"], ["picks", "up"], ["picked", "up"], ["picking", "up"],
+    ["put", "down"], ["puts", "down"], ["putting", "down"],
+    ["wake", "up"], ["wakes", "up"], ["woke", "up"],
+    ["next", "to"], ["in", "front", "of"], ["out", "of"], ["away", "from"]
+  ];
+
+  // build the word index
+  var index = {};
+  function add(word, cls, data) {
+    if (!index[word]) index[word] = { classes: [], data: {} };
+    if (index[word].classes.indexOf(cls) < 0) index[word].classes.push(cls);
+    index[word].data[cls] = data || true;
+  }
+  Object.keys(nouns).forEach(function (w) { add(w, "noun", nouns[w]); });
+  Object.keys(parts).forEach(function (w) { add(w, "part", parts[w]); });
+  Object.keys(verbs).forEach(function (w) { add(w, "verb", verbs[w]); });
+  Object.keys(sizes).forEach(function (w) { add(w, "size", sizes[w]); });
+  Object.keys(feelings).forEach(function (w) { add(w, "feeling", feelings[w]); });
+  Object.keys(shades).forEach(function (w) { add(w, "shade", true); });
+  colourWords.forEach(function (w) { add(w, "colour", w === "gray" ? "grey" : w); });
+  Object.keys(adverbs).forEach(function (w) { add(w, "adverb", adverbs[w]); });
+  Object.keys(determiners).forEach(function (w) { add(w, "det", determiners[w]); });
+  Object.keys(pronouns).forEach(function (w) { add(w, "pronoun", pronouns[w]); });
+  Object.keys(prepositions).forEach(function (w) { add(w, "prep", true); });
+  Object.keys(conjunctions).forEach(function (w) { add(w, "conj", true); });
+  Object.keys(numbers).forEach(function (w) { add(w, "number", numbers[w]); });
+
+  SM.lexicon = {
+    nouns: nouns, parts: parts, verbs: verbs, irregularVerbs: irregularVerbs,
+    sizes: sizes, feelings: feelings, shades: shades, adverbs: adverbs,
+    determiners: determiners, pronouns: pronouns, prepositions: prepositions,
+    partPrepositions: partPrepositions, conjunctions: conjunctions, numbers: numbers,
+    synonyms: synonyms, compounds: compounds, index: index,
+    allWords: function () { return Object.keys(index).concat(Object.keys(synonyms)); },
+    // the word wall groups
+    wall: {
+      Things: Object.keys(nouns),
+      Doing: Object.keys(verbs).filter(function (v) { return verbs[v].kind !== "be"; }),
+      Looks: Object.keys(sizes).slice(0, 6).concat(colourWords.slice(0, 11)).concat(Object.keys(shades).slice(0, 2)),
+      Feelings: ["happy", "sad", "angry", "scared", "sleepy", "silly"],
+      How: ["quickly", "slowly", "happily", "sadly", "again"],
+      Where: ["to", "at", "in", "on", "under", "behind", "next to"],
+      Small: ["a", "an", "the", "he", "she", "it", "they", "and", "then", "in", "with"]
+    }
+  };
+})();

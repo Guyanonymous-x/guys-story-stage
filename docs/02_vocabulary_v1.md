@@ -30,7 +30,7 @@ prince, princess, wizard, witch, fairy, clown, dancer, singer, robot,
 giant
 
 ### Monsters and magic (8) - two-legged rig with odd parts
-bumpus (the 1982 monster, kept on purpose), monster, ghost, dragon,
+monster, ghost, dragon,
 unicorn, dinosaur, troll, alien
 
 ### Animals, four legs (30) - the four-legged rig
@@ -364,7 +364,7 @@ Nouns (sample):
   car      <- auto, automobile
   rock     <- stone, boulder (-> big rock), pebble (-> little rock)
   monster  <- beast, creature
-  bumpus   <- (none: it is its own thing)
+  monster  <- beast, creature
 
 Adjectives and adverbs (sample):
   big      <- large, giant, enormous (-> huge), gigantic (-> huge)

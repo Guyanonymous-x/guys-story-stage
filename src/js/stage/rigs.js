@@ -1,0 +1,213 @@
+// Paper-doll rigs: joint positions for each pose, pure numbers, no drawing.
+// Angles are degrees. For legs and arms, 0 is straight down and positive
+// swings forward (toward the way the character faces). A second number is
+// the knee or elbow bend. Lengths are in stage units at scale 1.
+(function () {
+  var SM = globalThis.SM = globalThis.SM || {};
+  SM.STAGE = SM.STAGE || { W: 960, H: 420, GROUND: 330 };
+
+  var RAD = Math.PI / 180;
+  function dir(deg) { var a = deg * RAD; return { x: Math.sin(a), y: Math.cos(a) }; }
+  function add(p, d, len) { return { x: p.x + d.x * len, y: p.y + d.y * len }; }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+  // ---------- biped ----------
+
+  var BIPED = { thigh: 30, shin: 30, torso: 46, neck: 6, headR: 19, upperArm: 21, foreArm: 21, hipGap: 4 };
+
+  function bipedPosture(e, t) {
+    var P = { lean: 0, bounce: 0, pelvisH: BIPED.thigh + BIPED.shin, legF: [0, 0], legB: [0, 0],
+              armF: [8, 10], armB: [-8, 10], headTilt: 0, lie: 0, eyesClosed: false };
+    var ph = e.phase || 0;
+    var s = Math.sin(ph), c = Math.cos(ph);
+    var air = e.y < -2;
+    switch (e.pose) {
+      case "walk":
+        P.legF = [28 * s, 26 * Math.max(0, c)]; P.legB = [-28 * s, 26 * Math.max(0, -c)];
+        P.armF = [-30 * s, 18]; P.armB = [30 * s, 18];
+        P.bounce = 3 * Math.abs(c); P.lean = 4; break;
+      case "run":
+        P.legF = [46 * s, 55 * Math.max(0, c)]; P.legB = [-46 * s, 55 * Math.max(0, -c)];
+        P.armF = [-50 * s, 75]; P.armB = [50 * s, 75];
+        P.bounce = 6 * Math.abs(c); P.lean = 14; break;
+      case "hop":
+        P.legF = air ? [22, 50] : [2, 6]; P.legB = air ? [18, 50] : [-2, 6];
+        P.armF = air ? [45, 25] : [-15, 10]; P.armB = air ? [40, 25] : [-20, 10]; break;
+      case "sit":
+        P.pelvisH = BIPED.shin + 2; P.legF = [88, 86]; P.legB = [92, 90];
+        P.armF = [28, 35]; P.armB = [22, 35]; break;
+      case "sleep":
+        P.lie = 1; P.eyesClosed = true; P.legF = [6, 6]; P.legB = [-4, 4];
+        P.armF = [25, 15]; P.armB = [-5, 10]; break;
+      case "jump":
+        P.legF = [35, 70]; P.legB = [28, 70]; P.armF = [165, 0]; P.armB = [160, 0]; break;
+      case "dance": {
+        var tt = t * 6;
+        P.lean = 10 * Math.sin(tt * 0.7); P.headTilt = 8 * Math.sin(tt * 0.7);
+        P.armF = [120 + 35 * Math.sin(tt), 15]; P.armB = [120 - 35 * Math.sin(tt), 15];
+        P.legF = [18 * Math.sin(tt * 0.5), 22]; P.legB = [-18 * Math.sin(tt * 0.5), 22];
+        P.bounce = 5 * Math.abs(Math.sin(tt * 0.5)); break;
+      }
+      case "eat":
+        P.armF = [95 + 8 * Math.sin(t * 12), 128]; P.armB = [-5, 10]; P.lean = 5; P.headTilt = 6; break;
+      case "lean":
+        P.lean = 24; P.headTilt = 12; P.armF = [38, 20]; P.armB = [25, 20]; break;
+      case "bend":
+        P.lean = 58; P.armF = [75, 10]; P.armB = [65, 10]; P.legF = [6, 28]; P.legB = [-6, 28]; break;
+      case "wave":
+        P.armF = [165 + 15 * Math.sin(t * 10), 25]; P.armB = [-8, 10]; break;
+      default:
+        P.bounce = 1.2 * Math.sin(t * 2.2);
+    }
+    if (e.blend && e.blendFrom && e.blendK < 1) {
+      // soft change between poses
+      var Q = e.blendFrom, k = e.blendK;
+      ["lean", "bounce", "pelvisH", "headTilt", "lie"].forEach(function (key) { P[key] = lerp(Q[key], P[key], k); });
+      ["legF", "legB", "armF", "armB"].forEach(function (key) {
+        P[key] = [lerp(Q[key][0], P[key][0], k), lerp(Q[key][1], P[key][1], k)];
+      });
+    }
+    return P;
+  }
+
+  // Joint positions in the character's own frame: feet at (0,0), up is -y,
+  // forward is +x. The renderer flips for facing.
+  function bipedJoints(e, t) {
+    var P = bipedPosture(e, t);
+    var u = (e.scale || 1) * ((e.def && e.def.heightMul) || 1);
+    var airY = e.y || 0;
+    var pelvis = { x: 0, y: -(P.pelvisH + P.bounce) * u + airY };
+    var hipF = { x: pelvis.x + BIPED.hipGap * u, y: pelvis.y };
+    var hipB = { x: pelvis.x - BIPED.hipGap * u, y: pelvis.y };
+    var kneeF = add(hipF, dir(P.legF[0]), BIPED.thigh * u);
+    var ankleF = add(kneeF, dir(P.legF[0] - P.legF[1]), BIPED.shin * u);
+    var kneeB = add(hipB, dir(P.legB[0]), BIPED.thigh * u);
+    var ankleB = add(kneeB, dir(P.legB[0] - P.legB[1]), BIPED.shin * u);
+    var up = dir(180 - P.lean);
+    var shoulder = add(pelvis, up, BIPED.torso * u);
+    var headC = add(shoulder, dir(180 - P.lean - P.headTilt), (BIPED.neck + BIPED.headR) * u);
+    var shF = { x: shoulder.x + 1 * u, y: shoulder.y + 2 * u };
+    var shB = { x: shoulder.x - 1 * u, y: shoulder.y + 2 * u };
+    var elbowF = add(shF, dir(P.armF[0]), BIPED.upperArm * u);
+    var handF = add(elbowF, dir(P.armF[0] + P.armF[1]), BIPED.foreArm * u);
+    var elbowB = add(shB, dir(P.armB[0]), BIPED.upperArm * u);
+    var handB = add(elbowB, dir(P.armB[0] + P.armB[1]), BIPED.foreArm * u);
+    var J = { pelvis: pelvis, hipF: hipF, hipB: hipB, kneeF: kneeF, ankleF: ankleF, kneeB: kneeB, ankleB: ankleB,
+              shoulder: shoulder, headC: headC, elbowF: elbowF, handF: handF, elbowB: elbowB, handB: handB,
+              headR: BIPED.headR * u, u: u, P: P, lean: P.lean, headTilt: P.headTilt };
+    if (P.lie > 0) {
+      // lie down: turn the whole figure onto its back along the ground
+      var ang = P.lie * Math.PI / 2 * -1;
+      var lift = 15 * u * P.lie;
+      Object.keys(J).forEach(function (k) {
+        var p = J[k];
+        if (!p || typeof p.x !== "number") return;
+        var x = p.x, y = p.y;
+        J[k] = { x: x * Math.cos(ang) - y * Math.sin(ang), y: x * Math.sin(ang) + y * Math.cos(ang) - lift };
+      });
+      J.lying = true;
+    }
+    return J;
+  }
+
+  // ---------- quadruped ----------
+
+  var QUAD = { bodyLen: 68, bodyH: 30, legSeg: 18, headR: 15, standH: 36 };
+
+  function quadPosture(e, t) {
+    var P = { tilt: 0, bounce: 0, bodyH: QUAD.standH, legFN: [0, 0], legFF: [0, 0], legBN: [0, 0], legBF: [0, 0],
+              headDip: 0, tailWag: 0, eyesClosed: false, lie: 0 };
+    var ph = e.phase || 0;
+    var s = Math.sin(ph), c = Math.cos(ph);
+    var air = e.y < -2;
+    switch (e.pose) {
+      case "walk":
+        P.legFN = [25 * s, 22 * Math.max(0, -c)]; P.legBF = [25 * s, 22 * Math.max(0, -c)];
+        P.legFF = [-25 * s, 22 * Math.max(0, c)]; P.legBN = [-25 * s, 22 * Math.max(0, c)];
+        P.bounce = 2 * Math.abs(c); P.tailWag = 10 * s; break;
+      case "run":
+        P.legFN = [40 * s, 35 * Math.max(0, -c)]; P.legBF = [40 * s, 35 * Math.max(0, -c)];
+        P.legFF = [-40 * s, 35 * Math.max(0, c)]; P.legBN = [-40 * s, 35 * Math.max(0, c)];
+        P.bounce = 5 * Math.abs(c); P.tilt = -4; P.tailWag = 15 * s; break;
+      case "hop": case "jump":
+        P.legFN = P.legFF = air ? [40, 20] : [5, 5]; P.legBN = P.legBF = air ? [-40, 20] : [-5, 5]; P.tilt = air ? -10 : 0; break;
+      case "sit":
+        P.tilt = -32; P.bodyH = QUAD.standH - 6; P.legBN = [-70, 100]; P.legBF = [-72, 100];
+        P.legFN = [28, 0]; P.legFF = [30, 0]; break;
+      case "sleep":
+        P.lie = 1; P.bodyH = QUAD.bodyH / 2 + 2; P.eyesClosed = true;
+        P.legFN = [60, 90]; P.legFF = [62, 90]; P.legBN = [-60, 90]; P.legBF = [-62, 90]; break;
+      case "eat":
+        P.headDip = 1; P.tilt = 10; P.legFN = [8, 0]; P.legFF = [6, 0]; break;
+      case "dance": {
+        var tt = t * 6;
+        P.bounce = 6 * Math.abs(Math.sin(tt * 0.5)); P.tilt = -12 + 8 * Math.sin(tt * 0.7);
+        P.legFN = [30 + 20 * Math.sin(tt), 10]; P.legFF = [30 - 20 * Math.sin(tt), 10];
+        P.tailWag = 25 * Math.sin(tt); break;
+      }
+      case "lean":
+        P.tilt = -10; P.headDip = 0.2; P.tailWag = 20 * Math.sin(t * 10); break;
+      case "wave":
+        P.legFN = [80 + 15 * Math.sin(t * 10), 10]; P.tilt = -15; break;
+      default:
+        P.bounce = 0.8 * Math.sin(t * 2.5); P.tailWag = 8 * Math.sin(t * 3);
+    }
+    return P;
+  }
+
+  function rot(p, deg) {
+    var a = deg * RAD;
+    return { x: p.x * Math.cos(a) - p.y * Math.sin(a), y: p.x * Math.sin(a) + p.y * Math.cos(a) };
+  }
+
+  function quadJoints(e, t) {
+    var P = quadPosture(e, t);
+    var u = e.scale || 1;
+    var airY = e.y || 0;
+    var bodyC = { x: 0, y: -(P.bodyH + P.bounce) * u + airY };
+    function at(dx, dy) { var r = rot({ x: dx * u, y: dy * u }, -P.tilt); return { x: bodyC.x + r.x, y: bodyC.y + r.y }; }
+    var hipF = at(QUAD.bodyLen / 2 - 8, QUAD.bodyH / 2 - 4);
+    var hipB = at(-(QUAD.bodyLen / 2 - 8), QUAD.bodyH / 2 - 4);
+    function leg(hip, a) {
+      var knee = add(hip, dir(a[0]), QUAD.legSeg * u);
+      var paw = add(knee, dir(a[0] - a[1]), QUAD.legSeg * u);
+      return { knee: knee, paw: paw };
+    }
+    var neckBase = at(QUAD.bodyLen / 2 - 2, -QUAD.bodyH / 2 + 4);
+    var headC = P.headDip
+      ? { x: neckBase.x + 14 * u, y: neckBase.y + 24 * u * P.headDip }
+      : { x: neckBase.x + 10 * u, y: neckBase.y - 12 * u };
+    var tailBase = at(-QUAD.bodyLen / 2 + 2, -QUAD.bodyH / 2 + 6);
+    var tail = [tailBase];
+    var tang = -135 + P.tailWag;
+    for (var i = 0; i < 3; i++) {
+      tail.push(add(tail[tail.length - 1], dir(tang), 9 * u));
+      tang += 15 + P.tailWag * 0.5;
+    }
+    return {
+      bodyC: bodyC, tilt: P.tilt, bodyLen: QUAD.bodyLen * u, bodyH: QUAD.bodyH * u,
+      hipF: hipF, hipB: hipB,
+      FN: leg(hipF, P.legFN), FF: leg({ x: hipF.x - 3 * u, y: hipF.y }, P.legFF),
+      BN: leg(hipB, P.legBN), BF: leg({ x: hipB.x - 3 * u, y: hipB.y }, P.legBF),
+      neckBase: neckBase, headC: headC, headR: QUAD.headR * u, tail: tail, u: u, P: P
+    };
+  }
+
+  // The point a held thing hangs from, in stage coordinates.
+  function handPoint(e, t) {
+    var G = SM.STAGE.GROUND;
+    if (e.family === "biped") {
+      var J = bipedJoints(e, t);
+      return { x: e.x + e.facing * J.handF.x, y: G + J.handF.y };
+    }
+    if (e.family === "quadruped") {
+      var Q = quadJoints(e, t);
+      return { x: e.x + e.facing * (Q.headC.x + Q.headR * 0.9), y: G + Q.headC.y + Q.headR * 0.4 };
+    }
+    return { x: e.x + e.facing * 10 * (e.scale || 1), y: G - 20 * (e.scale || 1) };
+  }
+
+  SM.rigs = { bipedJoints: bipedJoints, quadJoints: quadJoints, handPoint: handPoint,
+              BIPED: BIPED, QUAD: QUAD, dir: dir, clamp01: clamp01 };
+})();

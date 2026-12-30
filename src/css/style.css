@@ -1,0 +1,37 @@
+:root {
+  --paper: #fffdf7;
+  --ink: #33302c;
+  --soft: #8a8378;
+  --accent: #2f80ed;
+  --accent-dark: #1f5fb8;
+  --edge: #e6dfd0;
+  --wall: #f6f1e4;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink);
+  font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif; font-size: 18px; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px;
+  border-bottom: 2px solid var(--edge); background: #fff; }
+h1 { font-size: 22px; margin: 0; letter-spacing: 0.3px; }
+.tools button { margin-left: 8px; }
+.version { color: var(--soft); font-size: 13px; margin-left: 12px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; padding: 14px 18px; max-width: 1320px; margin: 0 auto; }
+.left { min-width: 0; }
+canvas { width: 100%; height: auto; display: block; border-radius: 14px; border: 2px solid var(--edge); background: #e8f4fb; }
+.story { margin-top: 12px; background: #fff; border: 2px solid var(--edge); border-radius: 14px; padding: 10px 14px; }
+#storyList { margin: 0 0 8px 0; padding-left: 26px; max-height: 150px; overflow-y: auto; font-size: 19px; line-height: 1.5; }
+#storyList li.current { background: #fff6cc; border-radius: 6px; }
+.hint { min-height: 22px; color: #b5651d; font-size: 15px; padding: 2px 0 6px 0; }
+.inputRow { display: flex; gap: 8px; }
+#sentence { flex: 1; font-size: 22px; padding: 10px 14px; border: 2px solid var(--edge); border-radius: 10px; outline: none; }
+#sentence:focus { border-color: var(--accent); }
+button { font-size: 16px; padding: 9px 16px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+button:hover { background: var(--accent-dark); }
+.wall { background: var(--wall); border: 2px solid var(--edge); border-radius: 14px; padding: 10px 12px; max-height: calc(100vh - 110px); overflow-y: auto; }
+.wallGroup h3 { margin: 6px 0 4px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--soft); }
+.wallGroup button { background: #fff; color: var(--ink); border: 1.5px solid var(--edge); padding: 4px 10px; margin: 2px 3px 2px 0; font-size: 15px; border-radius: 8px; }
+.wallGroup button:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+  .wall { max-height: none; }
+}

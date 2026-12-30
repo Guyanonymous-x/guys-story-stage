@@ -8,7 +8,9 @@ makes him walk over and eat it.
 Aimed at children from kindergarten to grade 5, for family, classroom and
 public use.
 
-Status: version 0, design and vocabulary agreed, no code yet. See CHANGELOG.md.
+Status: version 0.1.0, phase 1. The stage, the first fifteen nouns and
+nineteen verbs, jointed rigs, the tier 1 parser. Open src/index.html in a
+browser to try it. See CHANGELOG.md.
 
 ## What it does
 
@@ -22,6 +24,13 @@ Status: version 0, design and vocabulary agreed, no code yet. See CHANGELOG.md.
   1982. A parent or teacher setting controls how strict that is.
 - Write your own story, take turns with the computer, watch the finished
   story back, and save it.
+
+## Try it
+
+Open src/index.html in any modern browser, or serve the src folder
+(for example `python -m http.server 8765 --directory src` and open
+http://localhost:8765). Type a sentence and end it with a period.
+Run the tests with `node tests/run.js`.
 
 ## How it is built
 
