@@ -131,6 +131,41 @@
     ["next", "to"], ["in", "front", "of"], ["out", "of"], ["away", "from"]
   ];
 
+  // The full word data lives in js/data/*.js as SM.data.*; when it is
+  // loaded it is merged over the tables above (a data entry wins).
+  var data = SM.data || {};
+  function merge(into, from) { if (from) Object.keys(from).forEach(function (key) { into[key] = from[key]; }); }
+  merge(nouns, data.nouns);
+  merge(verbs, data.verbs);
+  merge(irregularVerbs, data.irregularVerbs);
+  merge(parts, data.parts);
+  merge(sizes, data.sizes);
+  merge(feelings, data.feelings);
+  merge(shades, data.shades);
+  merge(adverbs, data.adverbs);
+  merge(determiners, data.determiners);
+  merge(pronouns, data.pronouns);
+  merge(prepositions, data.prepositions);
+  merge(partPrepositions, data.partPrepositions);
+  merge(conjunctions, data.conjunctions);
+  merge(numbers, data.numbers);
+  merge(synonyms, data.synonyms);
+  (data.colourWords || []).forEach(function (word) { if (colourWords.indexOf(word) < 0) colourWords.push(word); });
+  (data.compounds || []).forEach(function (parts) { compounds.push(parts); });
+  // compound nouns and verbs (keys with a space) are compounds too
+  Object.keys(nouns).concat(Object.keys(verbs)).forEach(function (key) {
+    if (key.indexOf(" ") >= 0) compounds.push(key.split(" "));
+  });
+  // each noun's own synonym list
+  Object.keys(nouns).forEach(function (key) {
+    (nouns[key].synonyms || []).forEach(function (word) { if (!synonyms[word]) synonyms[word] = key; });
+  });
+  // the pattern, state, speed and amount adjectives come through as their own classes
+  var patterns = data.patterns || {};
+  var states = data.states || {};
+  var amounts = data.amounts || {};
+  var manners = data.manners || {};
+
   // build the word index
   var index = {};
   function add(word, cls, data) {
@@ -151,6 +186,10 @@
   Object.keys(prepositions).forEach(function (w) { add(w, "prep", true); });
   Object.keys(conjunctions).forEach(function (w) { add(w, "conj", true); });
   Object.keys(numbers).forEach(function (w) { add(w, "number", numbers[w]); });
+  Object.keys(patterns).forEach(function (w) { add(w, "pattern", patterns[w]); });
+  Object.keys(states).forEach(function (w) { add(w, "state", states[w]); });
+  Object.keys(amounts).forEach(function (w) { add(w, "amount", amounts[w]); });
+  Object.keys(manners).forEach(function (w) { add(w, "manner", manners[w]); });
 
   SM.lexicon = {
     nouns: nouns, parts: parts, verbs: verbs, irregularVerbs: irregularVerbs,
@@ -158,6 +197,8 @@
     determiners: determiners, pronouns: pronouns, prepositions: prepositions,
     partPrepositions: partPrepositions, conjunctions: conjunctions, numbers: numbers,
     synonyms: synonyms, compounds: compounds, index: index,
+    patterns: patterns, states: states, amounts: amounts, manners: manners,
+    colourWords: colourWords, data: data,
     allWords: function () { return Object.keys(index).concat(Object.keys(synonyms)); },
     // the word wall groups
     wall: {

@@ -5,83 +5,20 @@
   var C = SM.colours;
   var S = SM.STAGE;
   var G = S.GROUND, W = S.W, H = S.H;
-  // Every piece: a thin dark outline and a light drop shadow of its own,
-  // so the layered parts read as stacked paper.
-  var EDGE = 1.4;
-  var INK = "#2a2622";
+  // The cutout helpers live in draw.js (shared with the helpers' files).
+  var D = SM.draw;
+  var EDGE = D.EDGE, INK = D.INK;
+  var shadowOn = D.shadowOn, shadowOff = D.shadowOff;
+  var limb = D.limb, disc = D.disc, poly = D.poly, rrect = D.rrect, ellipse = D.ellipse;
+  var faceOn = D.faceOn, faceFront = D.faceFront;
 
   function Renderer(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
   }
 
-  // ---------- cutout helpers ----------
-
-  function shadowOn(ctx) {
-    ctx.shadowColor = "rgba(0,0,0,0.22)";
-    ctx.shadowBlur = 3;
-    ctx.shadowOffsetX = 1.5;
-    ctx.shadowOffsetY = 2.5;
-  }
-  function shadowOff(ctx) {
-    ctx.shadowColor = "rgba(0,0,0,0)";
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0;
-  }
-
-  function limb(ctx, a, b, w, colour) {
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    shadowOn(ctx);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = w + EDGE * 2;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    shadowOff(ctx);
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = w;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-  }
-  function disc(ctx, x, y, r, colour, noEdge) {
-    if (!noEdge) {
-      shadowOn(ctx);
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, r + EDGE, 0, Math.PI * 2); ctx.fill();
-      shadowOff(ctx);
-    }
-    ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  }
-  function poly(ctx, pts, colour, noEdge) {
-    function path() {
-      ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.closePath();
-    }
-    if (!noEdge) {
-      shadowOn(ctx);
-      ctx.strokeStyle = INK; ctx.lineWidth = EDGE * 2; ctx.lineJoin = "round";
-      path(); ctx.fill(); ctx.stroke();
-      shadowOff(ctx);
-    }
-    ctx.fillStyle = colour;
-    path(); ctx.fill();
-  }
-  function rrect(ctx, x, y, w, h, r, colour, noEdge) {
-    function path(px, py, pw, ph, pr) {
-      ctx.beginPath();
-      ctx.moveTo(px + pr, py); ctx.lineTo(px + pw - pr, py); ctx.quadraticCurveTo(px + pw, py, px + pw, py + pr);
-      ctx.lineTo(px + pw, py + ph - pr); ctx.quadraticCurveTo(px + pw, py + ph, px + pw - pr, py + ph);
-      ctx.lineTo(px + pr, py + ph); ctx.quadraticCurveTo(px, py + ph, px, py + ph - pr);
-      ctx.lineTo(px, py + pr); ctx.quadraticCurveTo(px, py, px + pr, py); ctx.closePath();
-    }
-    if (!noEdge) {
-      shadowOn(ctx);
-      ctx.fillStyle = INK; path(x - EDGE, y - EDGE, w + EDGE * 2, h + EDGE * 2, r + EDGE); ctx.fill();
-      shadowOff(ctx);
-    }
-    ctx.fillStyle = colour; path(x, y, w, h, r); ctx.fill();
-  }
-  function ellipse(ctx, x, y, rx, ry, colour) {
-    ctx.fillStyle = colour; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-  }
   function easeOutBack(k) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); }
+  var RIGGED = { biped: 1, quadruped: 1, bird: 1, swimmer: 1, crawler: 1, octopus: 1, spider: 1 };
 
   // ---------- background ----------
 
@@ -103,38 +40,6 @@
   };
 
   // ---------- characters ----------
-
-  function faceOn(ctx, cx, cy, r, e, J, time) {
-    var closed = (J && J.P && J.P.eyesClosed) || e.face === "sleepy";
-    var ex1 = cx + r * 0.28, ex2 = cx + r * 0.68, ey = cy - r * 0.12;
-    ctx.fillStyle = "#2b2b2b"; ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = 2; ctx.lineCap = "round";
-    if (closed) {
-      ctx.beginPath(); ctx.moveTo(ex1 - r * 0.12, ey); ctx.lineTo(ex1 + r * 0.12, ey); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(ex2 - r * 0.12, ey); ctx.lineTo(ex2 + r * 0.12, ey); ctx.stroke();
-    } else {
-      var er = e.face === "surprised" ? r * 0.17 : r * 0.12;
-      disc(ctx, ex1, ey, er, "#2b2b2b", true); disc(ctx, ex2, ey, er, "#2b2b2b", true);
-      disc(ctx, ex1 + er * 0.35, ey - er * 0.35, er * 0.35, "#ffffff", true);
-      disc(ctx, ex2 + er * 0.35, ey - er * 0.35, er * 0.35, "#ffffff", true);
-      if (e.face === "angry") {
-        ctx.beginPath(); ctx.moveTo(ex1 - r * 0.15, ey - r * 0.32); ctx.lineTo(ex1 + r * 0.15, ey - r * 0.22); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(ex2 - r * 0.15, ey - r * 0.22); ctx.lineTo(ex2 + r * 0.15, ey - r * 0.32); ctx.stroke();
-      }
-    }
-    var mx = cx + r * 0.5, my = cy + r * 0.38;
-    ctx.beginPath();
-    switch (e.face) {
-      case "happy": ctx.arc(mx, my - r * 0.05, r * 0.28, 0.15 * Math.PI, 0.85 * Math.PI); break;
-      case "sad": ctx.arc(mx, my + r * 0.25, r * 0.25, 1.15 * Math.PI, 1.85 * Math.PI); break;
-      case "surprised": ctx.arc(mx, my, r * 0.14, 0, Math.PI * 2); break;
-      case "angry": ctx.moveTo(mx - r * 0.22, my); ctx.lineTo(mx + r * 0.22, my); break;
-      case "scared": ctx.arc(mx, my + r * 0.1, r * 0.16, 0, Math.PI * 2); break;
-      case "silly": ctx.arc(mx, my - r * 0.05, r * 0.3, 0.1 * Math.PI, 0.9 * Math.PI); break;
-      default: ctx.arc(mx, my - r * 0.02, r * 0.22, 0.25 * Math.PI, 0.75 * Math.PI);
-    }
-    ctx.stroke();
-    if (e.face === "silly") { ctx.fillStyle = "#e57373"; ctx.beginPath(); ctx.ellipse(mx + r * 0.1, my + r * 0.18, r * 0.1, r * 0.16, 0, 0, Math.PI * 2); ctx.fill(); }
-  }
 
   Renderer.prototype.biped = function (ctx, e, J, time) {
     var col = e.colours, present = e.present;
@@ -270,10 +175,13 @@
 
   // ---------- props and scenery ----------
 
+  var CORE_SPRITES = { apple: 1, ball: 1, box: 1, rock: 1, flower: 1, tree: 1, house: 1, fence: 1, sun: 1, cloud: 1 };
   Renderer.prototype.prop = function (ctx, e, time) {
     var k = e.scale * (1 - (e.eatK || 0));
     var col = e.colours;
     var body = col.body || "#999";
+    // sprites.js draws everything the core table below does not
+    if (SM.sprites && SM.sprites[e.kind] && !CORE_SPRITES[e.kind]) { SM.sprites[e.kind](ctx, e, k, time); return; }
     switch (e.kind) {
       case "apple":
         disc(ctx, 0, -13 * k, 13 * k, body);
@@ -345,7 +253,8 @@
         disc(ctx, -22 * k, 4 * k, 18 * k, body); disc(ctx, 22 * k, 6 * k, 16 * k, body); disc(ctx, 0, -6 * k, 24 * k, body);
         break;
       default:
-        disc(ctx, 0, -14 * k, 14 * k, body);
+        if (SM.sprites && SM.sprites[e.kind]) SM.sprites[e.kind](ctx, e, k, time);
+        else disc(ctx, 0, -14 * k, 14 * k, body);
     }
   };
 
@@ -358,39 +267,6 @@
     if (e.family === "sky") return e.skyY || 70;
     return G;
   };
-
-  // A front-on face for things without a head of their own.
-  function faceFront(ctx, cx, cy, r, e, closed) {
-    var ex1 = cx - r * 0.38, ex2 = cx + r * 0.38, ey = cy - r * 0.15;
-    ctx.fillStyle = "#2b2b2b"; ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = Math.max(1.5, r * 0.12); ctx.lineCap = "round";
-    if (closed) {
-      ctx.beginPath(); ctx.moveTo(ex1 - r * 0.16, ey); ctx.lineTo(ex1 + r * 0.16, ey); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(ex2 - r * 0.16, ey); ctx.lineTo(ex2 + r * 0.16, ey); ctx.stroke();
-    } else {
-      var er = e.face === "surprised" ? r * 0.2 : r * 0.14;
-      disc(ctx, ex1, ey, er + r * 0.08, "#ffffff", true); disc(ctx, ex2, ey, er + r * 0.08, "#ffffff", true);
-      disc(ctx, ex1, ey, er, "#2b2b2b", true); disc(ctx, ex2, ey, er, "#2b2b2b", true);
-      disc(ctx, ex1 + er * 0.3, ey - er * 0.3, er * 0.3, "#ffffff", true);
-      disc(ctx, ex2 + er * 0.3, ey - er * 0.3, er * 0.3, "#ffffff", true);
-      if (e.face === "angry") {
-        ctx.beginPath(); ctx.moveTo(ex1 - r * 0.2, ey - r * 0.4); ctx.lineTo(ex1 + r * 0.15, ey - r * 0.25); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(ex2 + r * 0.2, ey - r * 0.4); ctx.lineTo(ex2 - r * 0.15, ey - r * 0.25); ctx.stroke();
-      }
-    }
-    var my = cy + r * 0.38;
-    ctx.beginPath();
-    switch (e.face) {
-      case "happy": ctx.arc(cx, my - r * 0.1, r * 0.34, 0.15 * Math.PI, 0.85 * Math.PI); break;
-      case "sad": ctx.arc(cx, my + r * 0.3, r * 0.3, 1.15 * Math.PI, 1.85 * Math.PI); break;
-      case "surprised": ctx.arc(cx, my, r * 0.16, 0, Math.PI * 2); break;
-      case "angry": ctx.moveTo(cx - r * 0.28, my); ctx.lineTo(cx + r * 0.28, my); break;
-      case "scared": ctx.arc(cx, my + r * 0.05, r * 0.18, 0, Math.PI * 2); break;
-      case "silly": ctx.arc(cx, my - r * 0.1, r * 0.36, 0.1 * Math.PI, 0.9 * Math.PI); break;
-      default: ctx.arc(cx, my - r * 0.05, r * 0.26, 0.25 * Math.PI, 0.75 * Math.PI);
-    }
-    ctx.stroke();
-    if (e.face === "silly") { ctx.fillStyle = "#e57373"; ctx.beginPath(); ctx.ellipse(cx + r * 0.12, my + r * 0.2, r * 0.12, r * 0.18, 0, 0, Math.PI * 2); ctx.fill(); }
-  }
 
   Renderer.prototype.bubble = function (ctx, x, y, text, age) {
     ctx.font = "bold 16px 'Segoe UI', Arial, sans-serif";
@@ -452,7 +328,8 @@
 
   Renderer.prototype.entity = function (ctx, world, e, time) {
     var baseY = this.baseY(world, e);
-    var limbed = e.family === "biped" || e.family === "quadruped";
+    var limbed = !!RIGGED[e.family];
+    var DC = SM.drawCharacter || {};
     ctx.save();
     // shadow on the ground
     if (!e.heldBy && !e.eatK && e.family !== "sky") {
@@ -469,19 +346,27 @@
     ctx.globalAlpha = alpha;
     var PP = null;
     if (e.family === "biped") this.biped(ctx, e, SM.rigs.bipedJoints(e, time), time);
-    else if (e.family === "quadruped") this.quadruped(ctx, e, SM.rigs.quadJoints(e, time), time);
+    else if (e.family === "quadruped") {
+      var Q = SM.rigs.quadJoints(e, time);
+      if (DC.quadruped && e.kind !== "dog" && e.kind !== "cat") DC.quadruped(ctx, e, Q, time);
+      else this.quadruped(ctx, e, Q, time);
+    }
+    else if (limbed && DC[e.family]) {
+      var jointsFn = SM.rigs[e.family + "Joints"];
+      DC[e.family](ctx, e, jointsFn ? jointsFn(e, time) : null, time);
+    }
     else {
       // a thing without limbs acts with its whole body
       PP = SM.rigs.propPose(e, time);
       var k = e.family === "sky" ? 1 : e.scale;
-      var hwp = (SM.rigs.PROP_WIDTH[e.kind] || 20) * k;
+      var hwp = SM.rigs.propWidth(e.kind) * k;
       ctx.translate(PP.dx, PP.dy - hwp * PP.lie + (e.y || 0));
       ctx.rotate((PP.rot - 80 * PP.lie) * Math.PI / 180);
       ctx.scale(PP.sx, PP.sy);
       this.prop(ctx, e, time);
       var shrink = 1 - (e.eatK || 0);
       if ((e.animate || e.face !== "neutral") && shrink > 0.3) {
-        var f = SM.rigs.PROP_FACE[e.kind] || [0, -14, 10];
+        var f = SM.rigs.propFace(e.kind);
         ctx.save();
         ctx.scale(e.facing, 1);
         faceFront(ctx, f[0] * k * shrink, f[1] * k * shrink, f[2] * k * shrink, e, PP.eyesClosed);
@@ -493,7 +378,7 @@
     if (e.pose === "sleep") {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.translate(e.x, baseY);
-      var zx = limbed ? 30 * e.scale : (SM.rigs.PROP_WIDTH[e.kind] || 20) * e.scale * 0.6;
+      var zx = limbed ? 30 * e.scale : SM.rigs.propWidth(e.kind) * e.scale * 0.6;
       var zy = limbed ? 30 * e.scale : Math.min(40, world.height(e) * 0.5);
       ctx.fillStyle = "#5c6bc0"; ctx.font = "bold 14px 'Segoe UI', Arial, sans-serif";
       for (var i = 0; i < 3; i++) {

@@ -15,7 +15,11 @@
   var world = new SM.World();
   var renderer = new SM.Renderer(canvas);
   var story = [];
+  var listeners = { line: [], bubble: [], story: [] };
+  var names = {};
+  function fire(kind, payload) { listeners[kind].forEach(function (fn) { try { fn(payload); } catch (err) { /* a listener must not stop the story */ } }); }
   var provisional = {};
+  var strictWords = null;
   var idCounter = 0;
   var currentSentence = -1;
   var editing = -1; // index of the story line being edited, or -1
@@ -24,6 +28,8 @@
     return {
       entities: world.alive(),
       provisional: provisional,
+      names: names,
+      strict: strictWords,
       nextId: function (kind) { return kind + "_" + (++idCounter); }
     };
   }
@@ -143,9 +149,11 @@
     showHint(res);
     renderStory();
     save();
+    fire("line", { text: text, index: index, result: res, world: world });
   }
 
   function renderStory() {
+    fire("story", { lines: story.map(function (s) { return s.text; }), current: currentSentence });
     storyList.innerHTML = "";
     story.forEach(function (s, i) {
       var li = document.createElement("li");
@@ -267,14 +275,26 @@
   input.focus();
   requestAnimationFrame(frame);
 
-  // for checking the stage from the console: step the world by hand
+  // The app's public surface: the page pieces in js/ui use it, and the
+  // console can step the stage by hand.
+  world.onBubble = function (e, bubbleText) { fire("bubble", { entity: e, text: bubbleText, world: world }); };
   SM.app = {
-    world: world, renderer: renderer, commit: commit, newStory: newStory,
+    world: world, renderer: renderer, canvas: canvas, input: input, version: VERSION,
+    commit: commit, newStory: newStory, replay: replay, rebuild: rebuild,
     startEdit: startEdit, deleteLine: deleteLine, lines: function () { return story.map(function (s) { return s.text; }); },
+    story: function () { return story.slice(); },
+    names: names,
+    onLine: function (fn) { listeners.line.push(fn); },
+    onBubble: function (fn) { listeners.bubble.push(fn); },
+    onStoryChange: function (fn) { listeners.story.push(fn); },
+    // strict mode: only these words are accepted (null turns it off)
+    setStrict: function (words) { strictWords = words ? words.slice() : null; },
+    strict: function () { return strictWords; },
     step: function (seconds) {
       var steps = Math.ceil(seconds * 60);
       for (var i = 0; i < steps; i++) world.update(1 / 60);
       renderer.draw(world);
     }
   };
+  if (SM.ui && SM.ui.start) SM.ui.start(SM.app);
 })();

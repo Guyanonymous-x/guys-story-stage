@@ -4,12 +4,29 @@ var fs = require("fs");
 var path = require("path");
 
 var src = path.join(__dirname, "..", "src", "js");
+require(path.join(__dirname, "fakeCanvas.js"));
 [
   "core/colours.js",
+  "data/nouns.js",
+  "data/verbs.js",
+  "data/words.js",
   "parser/lexicon.js",
   "parser/parser.js",
   "stage/rigs.js",
-  "engine/world.js"
+  "stage/poses.js",
+  "stage/rigs_animals.js",
+  "engine/world.js",
+  "stage/draw.js",
+  "stage/draw_animals.js",
+  "stage/sprites.js",
+  "stage/renderer.js",
+  "ui/wall.js",
+  "ui/settings.js",
+  "ui/speech.js",
+  "ui/sound.js",
+  "ui/exporter.js",
+  "ui/modes.js",
+  "ui/start.js"
 ].forEach(function (file) {
   var full = path.join(src, file);
   if (fs.existsSync(full)) require(full);

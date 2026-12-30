@@ -55,14 +55,21 @@
       });
   };
 
+  // Sizes of the rig families at scale 1, half width and height.
+  var RIG_SIZE = { biped: [24, 135], quadruped: [40, 72], bird: [18, 40], swimmer: [28, 30],
+                   crawler: [40, 14], octopus: [30, 50], spider: [24, 20] };
+  function spriteDims(kind) { return SM.spriteDims && SM.spriteDims[kind]; }
   World.prototype.halfWidth = function (e) {
-    var base = HALF_WIDTH[e.family] || HALF_WIDTH[e.kind] || 20;
-    return base * e.scale;
+    var base = HALF_WIDTH[e.kind] || (RIG_SIZE[e.family] ? RIG_SIZE[e.family][0] : 0);
+    if (!base) { var dims = spriteDims(e.kind); base = dims && dims.hw ? dims.hw : 20; }
+    return base * e.scale * (e.def && e.def.widthMul || 1);
   };
   World.prototype.height = function (e) {
     if (e.family === "biped") return 135 * e.scale * (e.def.heightMul || 1);
-    if (e.family === "quadruped") return 72 * e.scale;
-    return (HEIGHT[e.kind] || 30) * e.scale;
+    if (RIG_SIZE[e.family]) return RIG_SIZE[e.family][1] * e.scale * (e.def.heightMul || 1);
+    var base = HEIGHT[e.kind];
+    if (!base) { var dims = spriteDims(e.kind); base = dims && dims.h ? dims.h : 30; }
+    return base * e.scale;
   };
 
   World.prototype.place = function (e) {
@@ -166,8 +173,9 @@
     if (e.heldBy) { var o = this.get(e.heldBy); if (o && o.held === id) o.held = null; }
   };
 
-  World.prototype.bubble = function (e, text, seconds) {
-    this.bubbles.push({ id: e.id, text: text, until: this.time + (seconds || 1.6), born: this.time });
+  World.prototype.bubble = function (e, text, seconds, size) {
+    this.bubbles.push({ id: e.id, text: text, until: this.time + (seconds || 1.6), born: this.time, size: size || "normal" });
+    if (this.onBubble) this.onBubble(e, text);
   };
 
   World.prototype.hearts = function (x, y, n) {

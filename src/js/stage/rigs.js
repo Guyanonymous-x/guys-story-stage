@@ -12,6 +12,29 @@
   function lerp(a, b, k) { return a + (b - a) * k; }
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
+  // Poses beyond the core ones live in poses.js as SM.poses[family][pose].
+  // Returns true when one was applied.
+  function extraPose(family, e, P, t) {
+    var table = SM.poses && SM.poses[family];
+    var fn = table && table[e.pose];
+    if (!fn) return false;
+    fn(P, e, t);
+    return true;
+  }
+
+  // Width and face of a thing without a rig: the core table here, then
+  // SM.spriteDims from sprites.js.
+  function propWidth(kind) {
+    if (PROP_WIDTH[kind]) return PROP_WIDTH[kind];
+    var dims = SM.spriteDims && SM.spriteDims[kind];
+    return dims && dims.hw ? dims.hw : 20;
+  }
+  function propFace(kind) {
+    if (PROP_FACE[kind]) return PROP_FACE[kind];
+    var dims = SM.spriteDims && SM.spriteDims[kind];
+    return dims && dims.face ? dims.face : [0, -14, 10];
+  }
+
   // ---------- biped ----------
 
   var BIPED = { thigh: 30, shin: 30, torso: 46, neck: 6, headR: 19, upperArm: 21, foreArm: 21, hipGap: 4 };
@@ -64,7 +87,7 @@
         // hand up, palm out, feet planted: "Do not do that!"
         P.armF = [100, 80]; P.armB = [-12, 8]; P.lean = -4; P.legF = [10, 4]; P.legB = [-10, 4]; break;
       default:
-        P.bounce = 1.2 * Math.sin(t * 2.2);
+        if (!extraPose("biped", e, P, t)) P.bounce = 1.2 * Math.sin(t * 2.2);
     }
     if (e.blend && e.blendFrom && e.blendK < 1) {
       // soft change between poses
@@ -165,7 +188,7 @@
         P.tilt = -40; P.bodyH = QUAD.standH + 4; P.legBN = [-30, 40]; P.legBF = [-32, 40];
         P.legFN = [85, 0]; P.legFF = [45, 20]; break;
       default:
-        P.bounce = 0.8 * Math.sin(t * 2.5); P.tailWag = 8 * Math.sin(t * 3);
+        if (!extraPose("quadruped", e, P, t)) { P.bounce = 0.8 * Math.sin(t * 2.5); P.tailWag = 8 * Math.sin(t * 3); }
     }
     return P;
   }
@@ -245,7 +268,7 @@
       case "bend": P.rot = 32; P.sy = 0.92; break;
       case "wave": P.rot = 8 * Math.sin(t * 10); break;
       case "stop": P.rot = -6; P.sy = 1.06; break;
-      default: P.sy = 1 + 0.012 * Math.sin(t * 2.2);
+      default: if (!extraPose("prop", e, P, t)) P.sy = 1 + 0.012 * Math.sin(t * 2.2);
     }
     if (e.blend && e.blendFrom && e.blendK < 1 && e.blendFrom.sx !== undefined) {
       var Q = e.blendFrom, k = e.blendK;
@@ -257,10 +280,10 @@
   // Where a prop's face (and mouth) is, in stage coordinates, after its
   // pose. baseY is the ground line or the sky line the prop stands on.
   function propFacePoint(e, t, baseY) {
-    var f = PROP_FACE[e.kind] || [0, -14, 10];
+    var f = propFace(e.kind);
     var k = e.family === "sky" ? 1 : (e.scale || 1);
     var P = propPose(e, t);
-    var hw = (PROP_WIDTH[e.kind] || 20) * k;
+    var hw = propWidth(e.kind) * k;
     var fx = f[0] * k * P.sx, fy = f[1] * k * P.sy;
     var ang = (P.rot - 80 * P.lie) * RAD * (e.facing || 1);
     var rx = fx * Math.cos(ang) - fy * Math.sin(ang);
@@ -279,12 +302,14 @@
       var Q = quadJoints(e, t);
       return { x: e.x + e.facing * (Q.headC.x + Q.headR * 0.9), y: G + Q.headC.y + Q.headR * 0.4 };
     }
+    if (SM.rigs.handPoints && SM.rigs.handPoints[e.family]) return SM.rigs.handPoints[e.family](e, t);
     var baseY = e.family === "sky" ? (e.skyY || 70) : G;
     var fp = propFacePoint(e, t, baseY);
     return { x: fp.x + (e.facing || 1) * fp.r * 0.9, y: fp.y + fp.r * 0.6 };
   }
 
-  SM.rigs = { bipedJoints: bipedJoints, quadJoints: quadJoints, handPoint: handPoint,
+  SM.rigs = { bipedJoints: bipedJoints, quadJoints: quadJoints, handPoint: handPoint, handPoints: {},
               propPose: propPose, propFacePoint: propFacePoint, PROP_FACE: PROP_FACE, PROP_WIDTH: PROP_WIDTH,
+              propWidth: propWidth, propFace: propFace, extraPose: extraPose,
               BIPED: BIPED, QUAD: QUAD, dir: dir, clamp01: clamp01 };
 })();

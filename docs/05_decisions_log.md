@@ -114,6 +114,19 @@ bottom of each day. Nothing here is undone without a newer entry.
   playground games, mystery, science, space, scary and spooky, crafting
   and collecting, vehicles, planet and fairness. Humour runs through
   every pack. Full list in docs/04_plan_and_phases.md.
+- D27. "add more interactive words, like plays with, dances, etc",
+  "chases". Version 1 gets a full set of doing-things-together verbs:
+  any action verb with "with" makes both do it (dances with, runs with,
+  plays with, sits with, sings with), and the social verbs aimed at
+  someone (chase, follow, talk to, sing to, race, tag, feed, read to,
+  high five, fist bump, shake hands, copy, lead, greet, thank, tease,
+  visit, meet, show, give) each have their own two-person behaviour.
+  Listed in docs/08_v1_contract.md section 6.
+- D28. Version 1 build: "go and make v1 now." "up to four helpers, but
+  not fable models. use the best model for each task." The lead keeps
+  the engine (parser, world, renderer core) and runs four helpers for
+  the word data, the animal rigs and drawings, the sprites, and the
+  page modes, each owning its own files per docs/08_v1_contract.md.
 
 ## Standing rules carried in from Dave's global rules
 
