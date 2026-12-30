@@ -7,6 +7,45 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 ## Unreleased
 
 ### Added
+- 2026-12-30: Version 1 build (docs/04 phases 2-4), not yet released.
+  - The app is now Guy's Story Stage (D29).
+  - Full vocabulary: 274 nouns, 145 verbs, and the sizes, feelings,
+    shades, patterns, states, amounts, adverbs, prepositions, pronouns
+    and 977 synonyms of docs/02, in src/js/data/.
+  - Full grammar in the parser: names (D34), I/me/we/you/they, plurals
+    and "all the dogs", "no dogs", negation, adjectives after the object
+    ("paints the fence red"), "with a kite" (held) and "with the girl"
+    (together), part phrases with and ("a blue shirt and green shorts"),
+    "is wearing", "is dancing", quotes and plain speech ("says I like
+    cake"), then/and/while/when/if/because/before, "Dog, run!",
+    imperatives, "Again.", turn into, scene sentences (It rains), strict
+    word-wall mode, spoken words never count as unknown.
+  - New engine: every verb has a behaviour (gaits with their own poses
+    and speeds, fly for things with wings, swim in water or get wet,
+    climb onto, ride, follow, chase and run away, tag, race, give, take,
+    throw and catch, push, pull, open, close, dig, plant, water, build,
+    break, fix, paint, wash, cut, cook, eat, drink, bite, lick, faces,
+    say/shout/whisper/sing/talk/call, animal sounds, hug, wave, point,
+    tickle, scare, help, play, share, high five, fist bump, shake hands,
+    greet, thank, meet, visit, tease, copy, lead, feed, read, show, grow,
+    shrink, appear, disappear, turn into, change, melt, freeze, glow,
+    explode as confetti with nothing lost, zot, boing, wiggle), weather
+    and night, wind that blows hats off, "when" rules, "again",
+    cartoon-gulp setting, fights only with pillows, hurt verbs met with
+    OUCH lines or the stop hand.
+  - Five rig families drawn: bipeds, four-legged animals (30 species),
+    birds, swimmers, crawlers, octopus and spider; 163 sprites with
+    states (open, broken, lit, cut); weather, night, glow, speech bubble
+    sizes and thought bubbles; more particle kinds.
+  - The page: modes (Write your own, Take turns, Watch a story), word
+    wall with search and grade bands, settings for parents and teachers,
+    read-aloud and voice input, sounds, save as picture, GIF, video and
+    PDF, "Play again".
+  - Hair never covers the eyes (D30); the child who is neither boy nor
+    girl (D31); garments that change (D32); random natural skin tones,
+    kept with the story (D33).
+  - Tests: data, animals, sprites, ui, parser, world, world_v1 and the
+    everything suite (every noun through every verb): 93 tests.
 - 2026-12-30: Phase 1, version 0.1.0 of the program in src/. Open
   src/index.html in a browser (or serve the src folder).
   - The stage: a side-on paper-cutout scene on a canvas. Every piece has

@@ -96,7 +96,8 @@ test("world: colours resolve per part, light and dark differ, hair stays natural
   var boys = w.entities.filter(function (e) { return e.kind === "boy"; });
   assert.strictEqual(boys.length, 2);
   assert.notStrictEqual(boys[0].colours.shirt, boys[1].colours.shirt);
-  assert.strictEqual(boys[0].colours.skin, boys[1].colours.skin);
+  var naturals = Object.keys(SM.colours.naturalSkin).map(function (k) { return SM.colours.naturalSkin[k]; });
+  boys.forEach(function (b) { assert.ok(naturals.indexOf(b.colours.skin) >= 0, "skin is a natural tone"); });
   var w2 = new SM.World();
   sentence(w2, "A girl with blonde hair.");
   assert.strictEqual(w2.entities[0].colours.hair, SM.colours.naturalHair.blonde);

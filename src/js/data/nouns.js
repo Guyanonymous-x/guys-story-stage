@@ -34,7 +34,8 @@
   person("boy", "m", "K", "skin2", "brown", "red", "blue");
   dressed("girl", "f", "K", "skin2", "brown", "yellow", { wear: { shoes: "red" } });
   person("baby", "n", "K", "skin1", "blonde", "skyblue", "white", { features: ["baby"], heightMul: 0.55, plural: "babies", wear: { shoes: "white" } });
-  person("kid", "n", "K", "skin3", "black", "green", "tan", { heightMul: 0.8 });
+  // the child: neither boy nor girl, answers to kid or child, "they", and is who "I" and "me" put on the stage
+  person("kid", "n", "K", "skin3", "auburn", "teal", "purple", { heightMul: 0.85, wear: { shoes: "orange" } });
   person("man", "m", "K", "skin3", "black", "green", "brown", { heightMul: 1.1, plural: "men" });
   dressed("woman", "f", "1", "dark", "black", "purple", { features: ["longHair"], heightMul: 1.05, plural: "women" });
   dressed("mom", "f", "K", "skin3", "black", "teal", { features: ["longHair"], heightMul: 1.05 });

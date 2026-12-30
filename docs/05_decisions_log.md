@@ -127,6 +127,50 @@ bottom of each day. Nothing here is undone without a newer entry.
   the engine (parser, world, renderer core) and runs four helpers for
   the word data, the animal rigs and drawings, the sprites, and the
   page modes, each owning its own files per docs/08_v1_contract.md.
+- D29. The app is called Guy's Story Stage (2026-12-30). Dave asked for
+  "Guy's ________"; the shortlist was Story Stage, Tale Spinner, Word
+  Theatre, Story Box, Make-a-Story, and he chose: "go with that then."
+  The repository folder keeps its old name. The subtitle stays "the
+  modern Story Machine".
+- D30. Hair never covers the eyes (2026-12-30: "fix their hair. the girls
+  covers her eyes."). Every fringe stops well above the eye line; girls
+  keep long hair at the back, the child has a short bob on both sides.
+- D31. The child: a person who is neither boy nor girl, answers to "kid"
+  and "child", takes "they" and "them", and is who "I" and "me" put on
+  the stage, with their own look (2026-12-30: "have an androgenous child
+  that is refered to as child or kid, instead of boy or girl").
+- D32. Clothes change as well as their colours (2026-12-30: "let the
+  child, boy, or girl change what they are wearing too. the colour. but
+  also the garment."). "wears a dress", "is wearing a blue shirt and
+  green shorts", "puts on a red coat", "takes off the hat", "has a
+  green scarf" all work. A dress replaces shirt and pants; a shirt or
+  pants replace a dress; a skirt keeps the shirt; shorts are short
+  pants; a coat, scarf and gloves go over the rest. Nobody is ever left
+  bare: taking a garment off leaves plain white underclothes. A garment
+  taken off lies on the stage as a thing.
+- D33. Skin tones are drawn at random (2026-12-30: "figure out ways that
+  representation of different skin colours etc. can allow children to
+  create characters to represent themselves instead of just white
+  children by default. random skin colour on creation of the
+  character?"). Every person gets a skin tone from the natural palette
+  (pale, light, tan, brown, dark, black) with a hair colour that goes
+  with it, picked when they first appear. A colour the child types
+  ("a white girl", "a dark boy", "with red hair", "pale", "brown") always
+  wins. The tones are kept with the story, so a replay or a reload shows
+  the same people, and "I" and "me" keep one tone for the whole story.
+- D34. Names with a description (2026-12-30: "let them be given names
+  that can be used. Sally is a white girl with red hair. Sally is wearing
+  a blue shirt and green shorts. She is dancing."). A capitalised word
+  the program does not know, followed by "is", names the new thing in
+  the rest of the sentence, look and all; from then on the name, "she",
+  "he" or "they" find it, and "is wearing", "is dancing" and the rest
+  act on it.
+- D35. Page defaults chosen by the page helper, to confirm with Dave:
+  grade band 3-5 shows every word with the 3-5 words first; voice input
+  off until a parent or teacher turns it on; read-aloud off, sound on;
+  "Watch a story" asks before clearing a story; a GIF is saved at half
+  size and at most 1200 frames; a video has no sound; the computer's
+  turn in Take turns never picks a hurtful, removing or two-object verb.
 
 ## Standing rules carried in from Dave's global rules
 

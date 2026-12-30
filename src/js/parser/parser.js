@@ -214,14 +214,20 @@
     return e;
   }
 
+  var NAMING_NEXT = { is: 1, was: 1, has: 1, had: 1, wears: 1, likes: 1, loves: 1, and: 1 };
   function classify(text, names) {
     var toks = mergeCompounds(tokenize(text));
-    return toks.map(function (t) {
+    return toks.map(function (t, i) {
       if (t.quote !== undefined) return { raw: t.raw, word: t.quote, quote: t.quote, classes: ["quote"], start: t.start, end: t.end };
       if (/^[.!?,]$/.test(t.raw)) return { raw: t.raw, word: t.raw, classes: ["punct"], start: t.start, end: t.end };
       var e = lookup(t.raw, names);
       e.start = t.start; e.end = t.end;
       e.capital = /^[A-Z]/.test(t.raw);
+      // "Sally is a girl": a capitalised word that is only a near miss of a word is a name, not a typo
+      if (e.capital && e.corrected) {
+        var nextRaw = toks[i + 1] ? toks[i + 1].raw.toLowerCase() : "";
+        if (i > 0 || NAMING_NEXT[nextRaw]) e = { word: t.raw.toLowerCase(), classes: [], unknown: true, raw: t.raw, possessive: e.possessive, start: t.start, end: t.end, capital: true };
+      }
       return e;
     });
   }
@@ -239,9 +245,11 @@
            has(tok, "noun") || has(tok, "pronoun") || has(tok, "name");
   }
   function isComma(tok) { return has(tok, "punct") && tok.word === ","; }
+  function creatureKind(kind) { var d = L.nouns[kind]; return !!(d && (d.person || d.animal || d.monster)); }
   function nounFollows(tok) { return !!tok && (has(tok, "noun") || has(tok, "part") || isAdjective(tok)); }
   // words the fuzzer must leave alone (kiss is out on purpose: D22)
   var NO_FUZZ = { kiss: 1, kisses: 1, kissed: 1, kissing: 1 };
+  var GARMENT_STYLES = { shorts: "shorts", skirt: "skirt", jeans: "jeans", "t-shirt": "tshirt", top: "tshirt", cap: "cap", boots: "boots", boot: "boots", socks: "socks", jacket: "jacket" };
   var destinationPreps = { to: 1, toward: 1, towards: 1, at: 1, into: 1, near: 1, "next to": 1, beside: 1,
                            by: 1, on: 1, onto: 1, upon: 1, in: 1, inside: 1, "in front of": 1, behind: 1, under: 1,
                            underneath: 1, beneath: 1, below: 1, over: 1, above: 1, through: 1, across: 1, around: 1,
@@ -250,6 +258,8 @@
   var TOGETHER_PREP = "with";
   var MORPH_VERBS = { "turn into": 1, become: 1, "change into": 1 };
   var TALK_VERBS = { say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, call: 1, ask: 1, answer: 1, yell: 1, tell: 1, read: 1 };
+  // after these, whatever follows is the words said ("says I like you"), unless it starts with the/a
+  var PLAIN_SPEECH = { say: 1, shout: 1, whisper: 1, yell: 1, answer: 1, ask: 1 };
   // Clause joiners: how the second clause plays against the first.
   var JOIN = { and: "then", then: "then", but: "then", so: "then", because: "cause", after: "then",
                while: "parallel", until: "then", when: "when", if: "when", before: "before", or: "then" };
@@ -331,6 +341,8 @@
       if (has(t, "adverb") && isDegree(t)) { degree = true; this.p++; continue; }
       // "the giant walks", "the orange rolls": the noun, unless a noun follows
       if (has(t, "noun") && !nounFollows(this.at(this.p + 1))) break;
+      // "the giant slides.": the next word is a noun and a verb, with no verb after it, so it is the verb
+      if (has(t, "noun") && has(this.at(this.p + 1), "verb") && !has(this.at(this.p + 2), "verb") && !nounFollows(this.at(this.p + 2))) break;
       this.pushAdjective(np.adjs, t, pendingShade, degree);
       pendingShade = null; degree = false;
       this.p++;
@@ -338,12 +350,15 @@
     if (pendingShade) np.wholeShade = pendingShade;
     t = this.at();
     if (mode === "part") {
-      if (t && has(t, "part")) { np.head = L.parts[t.word]; this.p++; np.end = this.p; return np; }
+      if (t && has(t, "part")) { np.head = L.parts[t.word]; np.headWord = t.word; this.p++; np.end = this.p; return np; }
       if (t && has(t, "noun") && !t.possessive) {
-        // "with a kite", "holding a ball": a thing carried, not a part
+        // "with a kite", "holding a ball": a thing carried, not a part;
+        // "wearing a cap": a garment, worn
         np.kind = L.nouns[t.word] ? t.word : t.alt;
+        var ndef = L.nouns[np.kind] || {};
+        if (ndef.wearable && ndef.wearPart) { np.head = ndef.wearPart; np.headWord = np.kind; np.garment = true; }
         this.p++;
-        np.carried = true;
+        np.carried = !np.garment;
         np.end = this.p;
         return np;
       }
@@ -367,8 +382,16 @@
       var save2 = this.p;
       this.p++;
       var inner = this.parseNP("part");
-      if (inner && inner.head) this.attachPart(np, inner);
-      else if (inner && inner.carried && t.word !== "on" && t.word !== "in") { np.carries = np.carries || []; np.carries.push(inner); }
+      if (inner && inner.head) {
+        this.attachPart(np, inner);
+        // "wearing a blue shirt and green shorts"
+        while (this.at() && this.at().word === "and" && has(this.at(), "conj")) {
+          var save3 = this.p; this.p++;
+          var more = this.parseNP("part");
+          if (more && more.head) this.attachPart(np, more); else { this.p = save3; break; }
+        }
+      }
+      else if (inner && inner.carried && t.word !== "on" && t.word !== "in" && !creatureKind(inner.kind)) { np.carries = np.carries || []; np.carries.push(inner); }
       else { this.p = save2; break; }
     }
     this.applyOuterAdjectives(np);
@@ -384,6 +407,9 @@
       else if (a.type === "pattern") spec.pattern = a.value;
     });
     if (inner.wholeShade && !spec.shade) spec.shade = inner.wholeShade;
+    // shorts are short pants, a skirt is a short dress: the style rides on the part
+    if (GARMENT_STYLES[inner.headWord]) spec.style = GARMENT_STYLES[inner.headWord];
+    else if (inner.headWord && L.parts[inner.headWord]) spec.style = null;
     np.parts[inner.head] = spec;
     np.hasPartPhrase = true;
   };
@@ -482,6 +508,11 @@
     if (word === "you") {
       var you = all.filter(function (e) { return creatureLike(e) && !e.isMe; })[0];
       return you ? [you] : null;
+    }
+    // "they" alone is first the child who is neither he nor she
+    if (spec.plural && (word === "they" || word === "them")) {
+      var neither = all.filter(function (x) { return x.person && x.gender === "n" && !x.group; });
+      if (neither.length === 1 && !all.some(function (x) { return x.group; })) return [neither[0]];
     }
     for (var i = 0; i < all.length; i++) {
       var e = all[i];
@@ -670,9 +701,31 @@
                start: this.p, negated: negated, text: null, morph: null };
     this.p++;
     this.collectAdverbs(vp);
+    if (vp.def.kind === "be" && this.at() && has(this.at(), "verb") && this.at().form === "ing" && vp.verb !== "has") {
+      // "is dancing", "was running": the doing word is the verb
+      return this.parseVP();
+    }
     if (vp.def.kind === "be") {
       // "is happy", "gets very big", "is a dog" (a new thing or a change)
       this.collectAdjectives(vp);
+      // "is wearing a blue shirt and green shorts", "is in a red dress"
+      if (vp.verb !== "has" && this.at() && L.partPrepositions[this.at().word] && this.at().word !== "with") {
+        var saveW = this.p;
+        var holder = { parts: {}, hasPartPhrase: false };
+        this.p++;
+        var g = this.parseNP("part");
+        if (g && g.head) {
+          this.attachPart(holder, g);
+          while (this.at() && this.at().word === "and" && has(this.at(), "conj")) {
+            var saveA = this.p; this.p++;
+            var g2 = this.parseNP("part");
+            if (g2 && g2.head) this.attachPart(holder, g2); else { this.p = saveA; break; }
+          }
+          vp.parts = holder.parts;
+          return this.finishVP(vp);
+        }
+        this.p = saveW;
+      }
       if (vp.verb !== "has" && has(this.at(), "det") && L.determiners[this.at().word] === "indef" && startsNP(this.at(this.p + 1))) {
         var save0 = this.p;
         var what = this.parseNP("outer");
@@ -689,10 +742,18 @@
     if (TALK_VERBS[vp.verb]) {
       var q = this.at();
       if (q && has(q, "quote")) { vp.text = q.quote; this.p++; }
-      else if (q && !has(q, "prep") && !startsNP(q) && !has(q, "adverb") && !has(q, "conj") && !has(q, "punct") && !has(q, "verb")) {
+      else if (q && !has(q, "prep") && !has(q, "conj") && !has(q, "punct") &&
+               (PLAIN_SPEECH[vp.verb] || (vp.verb === "sing" && /^(a|the)$/i.test(q.raw) && /^songs?$/i.test((this.at(this.p + 1) || {}).raw || "")) ||
+                (!startsNP(q) && !has(q, "adverb") && !has(q, "verb")))) {
         var words = [];
-        while ((q = this.at()) && !has(q, "punct") && !(has(q, "conj") && q.word !== "and")) { words.push(q.raw); this.p++; }
+        while ((q = this.at()) && !has(q, "punct") && !(has(q, "conj") && q.word !== "and")) {
+          // "says hello to the girl": the words stop where the listener starts
+          if (has(q, "prep") && (q.word === "to" || q.word === "at") && startsNP(this.at(this.p + 1))) break;
+          words.push(q.raw); q.spoken = true; q.corrected = null; q.unknown = false; this.p++;
+        }
         vp.text = words.join(" ");
+        // "sings a song": the song is the singing, not the words
+        if (vp.verb === "sing" && /^(a |the )?songs?$/i.test(vp.text)) vp.text = null;
       }
     }
     if (startsNP(this.at())) {
@@ -751,6 +812,14 @@
       clauses.push({ subjects: subjects, vp: vp, join: join });
       if (isComma(this.at()) && has(this.at(this.p + 1), "conj")) this.p++;
       var t = this.at();
+      // "When the dog barks, the cat jumps.": a comma and a new subject carry on
+      if (t && isComma(t) && startsNP(this.at(this.p + 1))) {
+        var saveC = this.p;
+        this.p++;
+        var moreC = this.parseSubjects();
+        if (moreC.length && (has(this.at(), "verb") || has(this.at(), "neg"))) { subjects = moreC; join = "then"; continue; }
+        this.p = saveC;
+      }
       if (!t || !has(t, "conj")) break;
       var save = this.p;
       join = JOIN[t.word] || "then";
@@ -778,6 +847,31 @@
     if (has(this.at(), "conj") && JOIN[this.at().word] && this.at().word !== "and" && this.at().word !== "then" && this.at().word !== "but" && this.at().word !== "so") {
       leading = JOIN[this.at().word];
       this.p++;
+    }
+    // "Sally is a white girl with red hair.": a name for a new thing, then anything more she does
+    var named = null;
+    var n0 = this.at(), n1 = this.at(this.p + 1), n2 = this.at(this.p + 2);
+    if (n0 && n0.unknown && n0.capital && n1 && has(n1, "verb") && (n1.word === "is" || n1.word === "are") &&
+        n2 && (has(n2, "det") || isAdjective(n2) || has(n2, "noun")) && !has(n2, "pronoun")) {
+      var saveN = this.p;
+      this.p += 2;
+      var npN = this.parseNP("outer");
+      if (npN && npN.kind) {
+        npN.det = "indef";
+        this.resolveNP(npN);
+        var idN = npN.resolved && npN.resolved[0];
+        if (idN) { this.names.push({ name: n0.raw, id: idN }); named = npN; n0.spoken = true; }
+      }
+      if (!named) this.p = saveN;
+    }
+    if (named) {
+      subjects = [named];
+      // ", and she dances" / "and dances"
+      if (isComma(this.at())) this.p++;
+      if (this.at() && has(this.at(), "conj")) this.p++;
+      if (startsNP(this.at())) { var saveS = this.p; var moreS = this.parseSubjects(); if (moreS.length && has(this.at(), "verb")) subjects = moreS; else this.p = saveS; }
+      var clausesN = has(this.at(), "verb") ? this.parseClauses(subjects) : [];
+      return { subjects: [], clauses: clausesN };
     }
     // "Dog, run!": the one spoken to comes first
     var vocative = null;
@@ -867,6 +961,7 @@
       else if (a.type === "shade") set.parts[bodyPart] = { shade: a.value };
       else set.parts[bodyPart] = { colour: a.value, shade: a.shade || undefined };
     });
+    if (vp.parts) { Object.keys(vp.parts).forEach(function (p) { set.parts[p] = vp.parts[p]; any = true; }); }
     if (vp.negated && any) set.negate = true;
     if (any) items.push(set);
     return any;
@@ -970,7 +1065,7 @@
       }
     });
     // doing it together: the companions do the same thing
-    if (compIds.length && (def.kind === "move" || (def.kind === "act" && def.together))) {
+    if (compIds.length && (def.kind === "move" || (def.kind === "act" && def.together)) && !(def.recipient && vp.object)) {
       compIds.forEach(function (cid) {
         if (def.kind === "move") items.push(moveCommand(cid));
         else {
@@ -1036,7 +1131,7 @@
     this.actions = this.actions.concat(blocks);
     // "Rex is a dog.": a new thing gets a name
     var first = this.T[0];
-    if (first && first.unknown && first.capital && has(this.T[1], "verb") && this.T[1].word === "is") {
+    if (!this.names.length && first && first.unknown && first.capital && has(this.T[1], "verb") && this.T[1].word === "is") {
       var sp = this.spawns.filter(function (s) { return s.type === "spawn"; })[0];
       if (sp) this.names.push({ name: first.raw, id: sp.id });
     }
@@ -1052,7 +1147,7 @@
       this.p++;
     }
     this.T.forEach(function (t) {
-      if (t.unknown && self.unknown.indexOf(t.raw) < 0 && !self.names.some(function (n) { return n.name === t.raw; })) self.unknown.push(t.raw);
+      if (t.unknown && !t.spoken && self.unknown.indexOf(t.raw) < 0 && !self.names.some(function (n) { return n.name === t.raw; })) self.unknown.push(t.raw);
       if (t.corrected) self.corrections.push(t.corrected);
     });
     if (!this.partial && leftover.length && !this.unknown.length) {
@@ -1064,7 +1159,7 @@
       var allowed = {};
       strict.forEach(function (w) { allowed[String(w).toLowerCase()] = true; });
       this.T.forEach(function (t) {
-        if (has(t, "punct") || has(t, "quote") || has(t, "name")) return;
+        if (has(t, "punct") || has(t, "quote") || has(t, "name") || t.spoken) return;
         var w = String(t.word || "").toLowerCase();
         if (!allowed[w] && !allowed[t.raw.toLowerCase()] && !(t.via && allowed[t.via])) self.strictMissing.push(t.raw);
       });

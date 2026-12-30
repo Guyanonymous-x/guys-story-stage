@@ -19,6 +19,9 @@
 
   function easeOutBack(k) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); }
   var RIGGED = { biped: 1, quadruped: 1, bird: 1, swimmer: 1, crawler: 1, octopus: 1, spider: 1 };
+  var PARTICLE_COLOURS = { note: "#5c6bc0", confetti: "rainbow", drop: "#64b5f6", dirt: "#8d6e63", tear: "#64b5f6",
+                           bubble: "rgba(200,230,255,0.8)", steam: "rgba(230,230,230,0.8)", spark: "#ffd54f",
+                           snow: "#ffffff", paint: "rainbow" };
 
   // ---------- background ----------
 
@@ -49,11 +52,18 @@
     var pants = present.pants && col.pants ? col.pants : null;
     var dress = present.dress && col.dress ? col.dress : null;
     var shoes = present.shoes && col.shoes ? col.shoes : null;
+    var coat = present.coat && col.coat ? col.coat : null;
+    var scarf = present.scarf && col.scarf ? col.scarf : null;
+    var gloves = present.gloves && col.gloves ? col.gloves : null;
+    var style = function (part) { return (e.specs[part] && e.specs[part].style) || null; };
+    var shorts = style("pants") === "shorts";
+    var skirt = style("dress") === "skirt";
     var hair = col.hair || "#6b4a2b";
     var monster = !!e.def.monster;
-    var upperArmCol = shirt || dress || skin;
+    var upperArmCol = coat || shirt || (dress && !skirt ? dress : null) || skin;
     var thighCol = pants || (dress ? skin : skin);
-    var shinCol = pants || skin;
+    var shinCol = (pants && !shorts) ? pants : skin;
+    var torsoCol = coat || (skirt ? (shirt || skin) : (shirt || dress || skin));
     var dk = C.darker;
     var armW = 11 * u, legW = 13 * u;
 
@@ -65,13 +75,33 @@
     limb(ctx, J.kneeB, J.ankleB, legW, dk(shinCol));
     if (shoes) disc(ctx, J.ankleB.x + 2 * u, J.ankleB.y + 2 * u, 6 * u, dk(shoes));
     // torso
-    limb(ctx, J.pelvis, J.shoulder, (monster ? 36 : 27) * u, shirt || dress || skin);
-    if (dress) {
+    limb(ctx, J.pelvis, J.shoulder, (monster ? 36 : 27) * u, torsoCol);
+    if (dress && !skirt) {
       var sx = J.shoulder, px = J.pelvis;
       poly(ctx, [
         { x: sx.x - 9 * u, y: sx.y + 10 * u }, { x: sx.x + 9 * u, y: sx.y + 10 * u },
         { x: px.x + 19 * u, y: px.y + 16 * u }, { x: px.x - 19 * u, y: px.y + 16 * u }
       ], dress);
+    } else if (dress && skirt) {
+      var pk = J.pelvis;
+      poly(ctx, [
+        { x: pk.x - 13 * u, y: pk.y - 10 * u }, { x: pk.x + 13 * u, y: pk.y - 10 * u },
+        { x: pk.x + 20 * u, y: pk.y + 14 * u }, { x: pk.x - 20 * u, y: pk.y + 14 * u }
+      ], dress);
+    }
+    if (coat) {
+      // a coat hangs open over everything, down past the hips
+      var cs = J.shoulder, cp = J.pelvis;
+      poly(ctx, [
+        { x: cs.x - 15 * u, y: cs.y - 2 * u }, { x: cs.x + 15 * u, y: cs.y - 2 * u },
+        { x: cp.x + 17 * u, y: cp.y + 12 * u }, { x: cp.x - 17 * u, y: cp.y + 12 * u }
+      ], coat);
+      limb(ctx, { x: cs.x, y: cs.y + 6 * u }, { x: cp.x, y: cp.y + 8 * u }, 4 * u, C.darker(coat));
+    }
+    if (scarf) {
+      var ns = J.shoulder;
+      limb(ctx, { x: ns.x - 12 * u, y: ns.y - 4 * u }, { x: ns.x + 12 * u, y: ns.y - 4 * u }, 9 * u, scarf);
+      limb(ctx, { x: ns.x + 6 * u, y: ns.y - 2 * u }, { x: ns.x + 10 * u, y: ns.y + 22 * u }, 7 * u, scarf);
     }
     // front leg
     limb(ctx, J.hipF, J.kneeF, legW, thighCol);
@@ -79,16 +109,26 @@
     if (shoes) disc(ctx, J.ankleF.x + 2 * u, J.ankleF.y + 2 * u, 6 * u, shoes);
     // head
     var hc = J.headC, r = J.headR * (monster ? 1.15 : 1);
-    if (!monster && e.def.gender === "f") {
+    // hair behind the head: long at the back for girls and women, a short
+    // bob on both sides for the child (kid). The fringe in front always
+    // stops above the eyes (Dave, 2026-12-30: "the girls covers her eyes").
+    var gender = e.def.gender;
+    var feats = e.def.features || [];
+    var bald = feats.indexOf("bald") >= 0;
+    if (!monster && gender === "f") {
       disc(ctx, hc.x - r * 0.85, hc.y + r * 0.45, r * 0.34, hair);
       disc(ctx, hc.x - r * 0.95, hc.y + r * 1.0, r * 0.3, hair);
+    } else if (!monster && gender === "n" && !bald && feats.indexOf("baby") < 0) {
+      disc(ctx, hc.x - r * 0.82, hc.y + r * 0.3, r * 0.36, hair);
+      disc(ctx, hc.x + r * 0.78, hc.y + r * 0.3, r * 0.3, hair);
     }
     disc(ctx, hc.x, hc.y, r, skin);
-    // hair cap
-    if (!monster) {
+    // hair cap: the fringe line sits at fringeY, well above the eyes at -0.12 r
+    var fringeY = hc.y - r * 0.45;
+    if (!monster && !bald) {
       shadowOn(ctx);
       ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(hc.x, hc.y, r + 1.5 + EDGE, Math.PI * 1.0, Math.PI * 2.0);
-      ctx.lineTo(hc.x + r + 1.5, hc.y + r * (e.def.gender === "f" ? 0.1 : -0.2)); ctx.lineTo(hc.x - r - 1.5, hc.y + r * (e.def.gender === "f" ? 0.1 : -0.2)); ctx.fill();
+      ctx.lineTo(hc.x + r + 1.5, fringeY); ctx.lineTo(hc.x - r - 1.5, fringeY); ctx.fill();
       shadowOff(ctx);
     }
     ctx.fillStyle = hair; ctx.beginPath();
@@ -96,10 +136,13 @@
       // horns instead of hair
       poly(ctx, [{ x: hc.x - r * 0.5, y: hc.y - r * 0.7 }, { x: hc.x - r * 0.75, y: hc.y - r * 1.7 }, { x: hc.x - r * 0.15, y: hc.y - r * 0.9 }], "#f2e3c6");
       poly(ctx, [{ x: hc.x + r * 0.5, y: hc.y - r * 0.7 }, { x: hc.x + r * 0.75, y: hc.y - r * 1.7 }, { x: hc.x + r * 0.15, y: hc.y - r * 0.9 }], "#f2e3c6");
-    } else if (e.def.gender === "f") {
-      ctx.arc(hc.x, hc.y, r + 1.5, Math.PI * 1.0, Math.PI * 2.0); ctx.lineTo(hc.x + r + 1.5, hc.y + r * 0.1); ctx.lineTo(hc.x - r - 1.5, hc.y + r * 0.1); ctx.fill();
+    } else if (bald) {
+      // a ring of hair round the sides
+      disc(ctx, hc.x - r * 0.9, hc.y - r * 0.1, r * 0.3, hair); disc(ctx, hc.x + r * 0.85, hc.y - r * 0.1, r * 0.22, hair);
+    } else if (gender === "f") {
+      ctx.arc(hc.x, hc.y, r + 1.5, Math.PI * 1.0, Math.PI * 2.0); ctx.lineTo(hc.x + r + 1.5, fringeY + r * 0.1); ctx.lineTo(hc.x - r - 1.5, fringeY); ctx.fill();
     } else {
-      ctx.arc(hc.x, hc.y, r + 1.5, Math.PI * 1.05, Math.PI * 1.95); ctx.lineTo(hc.x + r * 0.95, hc.y - r * 0.25); ctx.lineTo(hc.x - r * 0.95, hc.y - r * 0.2); ctx.fill();
+      ctx.arc(hc.x, hc.y, r + 1.5, Math.PI * 1.05, Math.PI * 1.95); ctx.lineTo(hc.x + r * 0.95, fringeY); ctx.lineTo(hc.x - r * 0.95, fringeY + r * 0.05); ctx.fill();
     }
     if (present.hat && col.hat) {
       rrect(ctx, hc.x - r * 1.15, hc.y - r * 0.95, r * 2.3, r * 0.28, 3, col.hat);
@@ -115,7 +158,8 @@
     }
     // front arm
     limb(ctx, J.shoulder, J.elbowF, armW, upperArmCol);
-    limb(ctx, J.elbowF, J.handF, armW, skin);
+    limb(ctx, J.elbowF, J.handF, armW, coat ? coat : skin);
+    if (gloves) { disc(ctx, J.handF.x, J.handF.y, 7 * u, gloves); disc(ctx, J.handB.x, J.handB.y, 7 * u, dk(gloves)); }
     if (e.pose === "stop") {
       // an open palm, fingers up
       disc(ctx, J.handF.x, J.handF.y, 8 * u, skin);
@@ -139,8 +183,8 @@
     // body
     var a = Q.tilt * Math.PI / 180;
     var half = (Q.bodyLen - Q.bodyH) / 2;
-    var p1 = { x: Q.bodyC.x - Math.cos(a) * half, y: Q.bodyC.y + Math.sin(a) * half };
-    var p2 = { x: Q.bodyC.x + Math.cos(a) * half, y: Q.bodyC.y - Math.sin(a) * half };
+    var p1 = { x: Q.bodyC.x - Math.cos(a) * half, y: Q.bodyC.y - Math.sin(a) * half };
+    var p2 = { x: Q.bodyC.x + Math.cos(a) * half, y: Q.bodyC.y + Math.sin(a) * half };
     limb(ctx, p1, p2, Q.bodyH, fur);
     // near legs
     limb(ctx, Q.hipB, Q.BN.knee, legW, fur); limb(ctx, Q.BN.knee, Q.BN.paw, legW, fur);
@@ -175,13 +219,12 @@
 
   // ---------- props and scenery ----------
 
-  var CORE_SPRITES = { apple: 1, ball: 1, box: 1, rock: 1, flower: 1, tree: 1, house: 1, fence: 1, sun: 1, cloud: 1 };
-  Renderer.prototype.prop = function (ctx, e, time) {
-    var k = e.scale * (1 - (e.eatK || 0));
+  Renderer.prototype.prop = function (ctx, e, time, kIn) {
+    var k = (kIn !== undefined ? kIn : e.scale) * (1 - (e.eatK || 0));
     var col = e.colours;
     var body = col.body || "#999";
-    // sprites.js draws everything the core table below does not
-    if (SM.sprites && SM.sprites[e.kind] && !CORE_SPRITES[e.kind]) { SM.sprites[e.kind](ctx, e, k, time); return; }
+    // sprites.js draws everything (with its states); the table below is the phase 1 fallback
+    if (SM.sprites && SM.sprites[e.kind]) { SM.sprites[e.kind](ctx, e, k, time); return; }
     switch (e.kind) {
       case "apple":
         disc(ctx, 0, -13 * k, 13 * k, body);
@@ -263,21 +306,77 @@
   Renderer.prototype.baseY = function (world, e) {
     if (e.heldBy && e.heldY !== undefined) return e.heldY + (e.overhead ? 0 : 6 * e.scale);
     if (e.eatK && e.eatY !== undefined) return e.eatY + 6 * e.scale;
-    if (e.onTop) { var t = world.get(e.onTop); if (t) return this.baseY(world, t) - world.height(t) + (t.y || 0); }
+    if (e.onTop) { var t = world.get(e.onTop); if (t) return this.baseY(world, t) - world.seatHeight(t) + (t.y || 0); }
     if (e.family === "sky") return e.skyY || 70;
     return G;
   };
 
-  Renderer.prototype.bubble = function (ctx, x, y, text, age) {
-    ctx.font = "bold 16px 'Segoe UI', Arial, sans-serif";
-    var w = ctx.measureText(text).width + 20, h = 30;
+  Renderer.prototype.stars = function (ctx, time) {
+    for (var i = 0; i < 40; i++) {
+      var sx = (i * 173) % W, sy = (i * 97) % (G - 120);
+      var tw = 0.6 + 0.4 * Math.sin(time * 2 + i);
+      ctx.globalAlpha = tw; disc(ctx, sx, sy, 1.5 + (i % 3) * 0.5, "#fff8d0", true);
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  // Rain, snow, wind, storm, fog: particles and tints over the whole scene.
+  Renderer.prototype.weather = function (ctx, world) {
+    var w = world.weather, time = world.time;
+    if (world.flash > 0) { ctx.fillStyle = "rgba(255,255,255," + Math.min(0.7, world.flash * 3) + ")"; ctx.fillRect(0, 0, W, H); }
+    if (!w) return;
+    var i, x, y;
+    if (w === "rain" || w === "storm") {
+      if (w === "storm") { ctx.fillStyle = "rgba(40,50,80,0.28)"; ctx.fillRect(0, 0, W, H); }
+      ctx.strokeStyle = "rgba(90,140,220,0.7)"; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (i = 0; i < 90; i++) {
+        x = (i * 131 + time * 60) % W; y = (i * 71 + time * 420) % (G + 10);
+        ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 12);
+      }
+      ctx.stroke();
+      if (w === "storm" && Math.sin(time * 1.7) > 0.985) {
+        ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#fff59d"; ctx.lineWidth = 4; ctx.beginPath();
+        var bx = 200 + (Math.floor(time) * 311) % 560; ctx.moveTo(bx, 0); ctx.lineTo(bx - 20, 90); ctx.lineTo(bx + 10, 100); ctx.lineTo(bx - 15, 200); ctx.stroke();
+      }
+    } else if (w === "snow") {
+      for (i = 0; i < 70; i++) {
+        x = (i * 131 + Math.sin(time + i) * 20 + time * 10) % W; y = (i * 71 + time * 50) % (G + 6);
+        disc(ctx, x, y, 2 + (i % 3), "#ffffff", true);
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.fillRect(0, G - 14, W, 8);
+    } else if (w === "wind") {
+      ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 2;
+      for (i = 0; i < 8; i++) {
+        y = 40 + i * 35; x = (time * 260 + i * 160) % (W + 200) - 100;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 40, y - 10, x + 80, y); ctx.quadraticCurveTo(x + 100, y + 6, x + 110, y - 4); ctx.stroke();
+      }
+    } else if (w === "fog") {
+      for (i = 0; i < 5; i++) {
+        y = G - 30 - i * 40; x = (time * 12 + i * 200) % (W + 400) - 200;
+        ctx.fillStyle = "rgba(235,238,240,0.45)"; ctx.beginPath(); ctx.ellipse(x, y, 260, 26, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (w === "rainbow") {
+      var cols = ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#5e35b1", "#8e24aa"];
+      ctx.lineWidth = 9; ctx.globalAlpha = 0.7;
+      for (i = 0; i < cols.length; i++) { ctx.strokeStyle = cols[i]; ctx.beginPath(); ctx.arc(W / 2, G + 60, 380 - i * 9, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  Renderer.prototype.bubble = function (ctx, x, y, text, age, size) {
+    var px = size === "big" ? 22 : size === "small" ? 12 : 16;
+    ctx.font = (size === "small" ? "italic " : "bold ") + px + "px 'Segoe UI', Arial, sans-serif";
+    var w = ctx.measureText(text).width + 20, h = px + 14;
+    if (size === "thought") { h += 6; }
     var pop = Math.min(1, age / 0.2);
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(pop, pop);
     x = Math.max(-x + w / 2 + 4, 0);
-    rrect(ctx, -w / 2 + x, -h, w, h, 10, "#ffffff", true);
-    poly(ctx, [{ x: -6 + x, y: -1 }, { x: 6 + x, y: -1 }, { x: 0, y: 8 }], "#ffffff", true);
+    rrect(ctx, -w / 2 + x, -h, w, h, size === "thought" ? h / 2 : 10, "#ffffff", true);
+    if (size === "thought") { disc(ctx, 0, 6, 4, "#ffffff", true); disc(ctx, -4, 14, 2.5, "#ffffff", true); }
+    else poly(ctx, [{ x: -6 + x, y: -1 }, { x: 6 + x, y: -1 }, { x: 0, y: 8 }], "#ffffff", true);
     ctx.fillStyle = "#333"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(text, x, -h / 2);
     ctx.restore();
@@ -290,21 +389,39 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
     this.background(ctx, world);
+    if (world.night) { ctx.fillStyle = "rgba(20,30,80,0.45)"; ctx.fillRect(0, 0, W, H); this.stars(ctx, time); }
 
-    var alive = world.entities.filter(function (e) { return e.alive; });
-    var order = { sky: 0, scenery: 1, prop: 2, quadruped: 3, biped: 3 };
+    var alive = world.entities.filter(function (e) { return e.alive && !e.hidden; });
+    var order = { sky: 0, scenery: 1, prop: 2, vehicle: 2, quadruped: 3, biped: 3, bird: 3, swimmer: 3, crawler: 3, octopus: 3, spider: 3 };
+    function rank(e) {
+      if (e.heldBy) return e.overhead ? 5 : 4;
+      if (e.behind || e.inside) return 0.5;
+      if (e.onTop && !e.heldBy) return 3.5;
+      return order[e.family] !== undefined ? order[e.family] : 2;
+    }
     var sorted = alive.slice().sort(function (a, b) {
-      var oa = a.heldBy ? (a.overhead ? 5 : 4) : order[a.family], ob = b.heldBy ? (b.overhead ? 5 : 4) : order[b.family];
+      var oa = rank(a), ob = rank(b);
       if (oa !== ob) return oa - ob;
       return a.lastTouched - b.lastTouched;
     });
     sorted.forEach(function (e) { self.entity(ctx, world, e, time); });
+    this.weather(ctx, world);
 
     // particles
     world.particles.forEach(function (p) {
       var k = 1 - p.age / p.life;
       ctx.globalAlpha = Math.max(0, k);
-      if (p.kind === "heart") {
+      if (PARTICLE_COLOURS[p.kind]) {
+        var pc = PARTICLE_COLOURS[p.kind];
+        var colour = pc === "rainbow" ? "hsl(" + Math.floor((p.hue || 0) * 360) + ",85%,55%)" : pc;
+        if (p.kind === "note") {
+          ctx.fillStyle = colour; ctx.font = "bold 16px 'Segoe UI', Arial, sans-serif"; ctx.fillText(p.hue > 0.5 ? "\u266A" : "\u266B", p.x, p.y);
+        } else if (p.kind === "confetti") {
+          ctx.fillStyle = colour; ctx.fillRect(p.x - 3, p.y - 2, 6, 4);
+        } else if (p.kind === "spark") {
+          ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x + 2, p.y); ctx.lineTo(p.x, p.y + 5); ctx.lineTo(p.x - 2, p.y); ctx.fill();
+        } else disc(ctx, p.x, p.y, p.kind === "steam" ? 5 + (1 - k) * 8 : 3, colour, true);
+      } else if (p.kind === "heart") {
         ctx.fillStyle = "#ef6fa0";
         var s = 6 + (1 - k) * 4;
         ctx.beginPath();
@@ -322,7 +439,7 @@
       var e = world.get(b.id);
       if (!e) return;
       var y = self.baseY(world, e) - (e.family === "sky" ? world.height(e) * 0.5 : world.height(e)) - 14 + (e.y || 0);
-      self.bubble(ctx, e.x, y, b.text, time - b.born);
+      self.bubble(ctx, e.x, y, b.text, time - b.born, b.size);
     });
   };
 
@@ -343,6 +460,18 @@
     var alpha = 1;
     if (e.blinkUntil > time) alpha = Math.sin(time * 40) > 0 ? 1 : 0.3;
     if (e.inside) alpha = Math.min(alpha, 0.35);
+    if (e.fadeFrom !== undefined) alpha = Math.min(alpha, Math.max(0, 1 - (time - e.fadeFrom) / 0.6));
+    if (e.state && e.state.invisible) alpha = Math.min(alpha, 0.22);
+    if (e.state && e.state.glowing) {
+      var gr = ctx.createRadialGradient(0, -world.height(e) / 2, 4, 0, -world.height(e) / 2, world.height(e) * 0.8);
+      gr.addColorStop(0, "rgba(255,235,120,0.55)"); gr.addColorStop(1, "rgba(255,235,120,0)");
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, -world.height(e) / 2, world.height(e) * 0.8, 0, Math.PI * 2); ctx.fill();
+    }
+    if (e.sway) ctx.translate(e.sway * e.facing, 0);
+    if (e.spin && (e.pose === "roll" || e.pose === "spin")) {
+      var cy = -world.height(e) / 2 + (e.y || 0);
+      ctx.translate(0, cy); ctx.rotate(e.spin * Math.PI / 180 * e.facing); ctx.translate(0, -cy);
+    }
     ctx.globalAlpha = alpha;
     var PP = null;
     if (e.family === "biped") this.biped(ctx, e, SM.rigs.bipedJoints(e, time), time);
@@ -363,13 +492,14 @@
       ctx.translate(PP.dx, PP.dy - hwp * PP.lie + (e.y || 0));
       ctx.rotate((PP.rot - 80 * PP.lie) * Math.PI / 180);
       ctx.scale(PP.sx, PP.sy);
-      this.prop(ctx, e, time);
+      this.prop(ctx, e, time, k);
       var shrink = 1 - (e.eatK || 0);
-      if ((e.animate || e.face !== "neutral") && shrink > 0.3) {
+      if ((e.animate || e.face !== "neutral") && shrink > 0.3 && !(e.def && e.def.water)) {
         var f = SM.rigs.propFace(e.kind);
         ctx.save();
+        ctx.translate(f[0] * k * shrink, 0);
         ctx.scale(e.facing, 1);
-        faceFront(ctx, f[0] * k * shrink, f[1] * k * shrink, f[2] * k * shrink, e, PP.eyesClosed);
+        faceFront(ctx, 0, f[1] * k * shrink, f[2] * k * shrink, e, PP.eyesClosed);
         ctx.restore();
       }
     }

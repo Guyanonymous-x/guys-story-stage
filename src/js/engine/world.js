@@ -5,39 +5,65 @@
   var L = SM.lexicon, C = SM.colours;
   SM.STAGE = SM.STAGE || { W: 960, H: 420, GROUND: 330 };
   var W = SM.STAGE.W;
+  var G = SM.STAGE.GROUND;
 
-  var HALF_WIDTH = { biped: 24, quadruped: 40, apple: 14, ball: 16, box: 24, rock: 24, flower: 14,
-                     tree: 52, house: 72, fence: 62, sun: 30, cloud: 40 };
+  var HALF_WIDTH = { apple: 14, ball: 16, box: 24, rock: 24, flower: 14, tree: 52, house: 72, fence: 62, sun: 30, cloud: 40 };
   var HEIGHT = { box: 36, rock: 28, house: 95, fence: 46, tree: 170, apple: 26, ball: 30, flower: 60, sun: 56, cloud: 44 };
 
   // People, animals and monsters are creatures: nobody eats them, they
   // only say OUCH, as in 1982. Everything else can be eaten.
-  function isCreature(def) { return !!(def.person || def.animal || def.monster); }
+  function isCreature(def) { return !!(def && (def.person || def.animal || def.monster)); }
 
   // What a creature says when something tries to hurt it (Dave, 2026-12-30):
   // OUCH as in 1982, or a line a child can take to heart.
   var HURT_LINES = ["OUCH!", "That is not nice.", "That hurts.", "STOP.", "OUCH!"];
   // Or the creature sees it coming, holds up a hand and stops it first.
   var STOP_LINES = ["Do not do that!", "Do not do that!", "STOP."];
+  // verbs that would hurt a creature
+  var HURT_VERBS = { eat: 1, bite: 1, zot: 1, kick: 1, cut: 1, cook: 1, break: 1, explode: 1 };
+  var SAFE_LINE = "The Story Stage likes everyone to be safe.";
   function pick(list, rnd) { return list[Math.floor(rnd() * list.length)]; }
   var SLOTS = [200, 520, 360, 700, 110, 620, 450, 800, 270, 880, 560, 60, 740, 330];
-  var SPEED = { walk: 120, run: 260, hop: 150 };
+  var SPEED = { walk: 120, run: 260, hop: 150, skip: 170, crawl: 60, tiptoe: 70, sneak: 70, march: 110, roll: 180,
+                slide: 160, spin: 140, climb: 60, fly: 220, swim: 130, dive: 200 };
+  var MOVE_POSES = { walk: 1, run: 1, hop: 1, skip: 1, crawl: 1, tiptoe: 1, sneak: 1, march: 1, roll: 1, slide: 1,
+                     spin: 1, climb: 1, fly: 1, swim: 1, dive: 1 };
+  var SOUND_VERBS = { roar: "ROAR!", bark: "WOOF!", meow: "MEOW!", moo: "MOO!" };
+  var SIT_POSES = { sit: 1, sleep: 1, lieDown: 1, kneel: 1, hide: 1, swing: 1, ride: 1, melt: 1, frozen: 1 };
+
+  function clampX(x) { return Math.max(30, Math.min(W - 30, x)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
 
   function World() { this.reset(); }
 
   // chance; tests replace it
   World.prototype.random = function () { return Math.random(); };
+  World.prototype.settings = function () { return SM.settings || {}; };
 
-  World.prototype.reset = function () {
+  // Skin and hair tones for people, drawn at random so the children on the
+  // stage are not white by default (Dave, 2026-12-30). Each named colour is
+  // in the natural palettes; a colour the child types always wins.
+  var SKIN_TONES = ["pale", "light", "tan", "brown", "dark", "black"];
+  var HAIR_FOR = { pale: ["blonde", "brown", "red", "black", "ginger"], light: ["blonde", "brown", "auburn", "black"],
+                   tan: ["brown", "black", "auburn"], brown: ["black", "brown"], dark: ["black", "brown"], black: ["black"] };
+  var GARMENT_PARTS = { shirt: 1, pants: 1, dress: 1, hat: 1, shoes: 1, coat: 1, scarf: 1, gloves: 1, glasses: 1, cape: 1 };
+
+  World.prototype.reset = function (clearTones) {
+    if (clearTones || !this.tones) this.tones = {};
     this.entities = [];
     this.queue = [];
     this.running = [];
     this.particles = [];
     this.bubbles = [];
+    this.rules = [];
     this.time = 0;
     this.order = 0;
     this.onSentence = null;
     this.notes = [];
+    this.weather = null;
+    this.night = false;
+    this.lastBlock = null;
+    this.flash = 0;
   };
 
   World.prototype.get = function (id) {
@@ -50,47 +76,86 @@
     return this.entities.filter(function (e) { return e.alive; })
       .sort(function (a, b) { return b.lastTouched - a.lastTouched; })
       .map(function (e) {
+        var words = {};
+        Object.keys(e.specs).forEach(function (p) { if (e.specs[p].colour) words[p] = e.specs[p].colour; });
         return { id: e.id, kind: e.kind, gender: e.def.gender, person: !!e.def.person, animal: !!e.def.animal,
-                 scale: e.scale, group: e.group };
+                 monster: !!e.def.monster, scale: e.scale, group: e.group, isMe: !!e.isMe, colourWords: words };
       });
   };
+
+  // ---------- sizes ----------
 
   // Sizes of the rig families at scale 1, half width and height.
   var RIG_SIZE = { biped: [24, 135], quadruped: [40, 72], bird: [18, 40], swimmer: [28, 30],
                    crawler: [40, 14], octopus: [30, 50], spider: [24, 20] };
+  var ANIMAL_RIGS = { bird: 1, swimmer: 1, crawler: 1, octopus: 1, spider: 1 };
   function spriteDims(kind) { return SM.spriteDims && SM.spriteDims[kind]; }
+  function sizeMul(e) { return (e.def && e.def.size && e.family !== "prop" && e.family !== "scenery" && e.family !== "vehicle" && e.family !== "sky") ? e.def.size : 1; }
   World.prototype.halfWidth = function (e) {
-    var base = HALF_WIDTH[e.kind] || (RIG_SIZE[e.family] ? RIG_SIZE[e.family][0] : 0);
+    if (ANIMAL_RIGS[e.family] && SM.rigs && SM.rigs.animalSize) {
+      var asz = SM.rigs.animalSize(e);
+      if (asz && asz.hw) return asz.hw;
+    }
+    var base = HALF_WIDTH[e.kind] || (RIG_SIZE[e.family] ? RIG_SIZE[e.family][0] * sizeMul(e) : 0);
     if (!base) { var dims = spriteDims(e.kind); base = dims && dims.hw ? dims.hw : 20; }
     return base * e.scale * (e.def && e.def.widthMul || 1);
   };
   World.prototype.height = function (e) {
+    if (ANIMAL_RIGS[e.family] && SM.rigs && SM.rigs.animalSize) {
+      var asz = SM.rigs.animalSize(e);
+      if (asz && asz.h) return asz.h;
+    }
     if (e.family === "biped") return 135 * e.scale * (e.def.heightMul || 1);
-    if (RIG_SIZE[e.family]) return RIG_SIZE[e.family][1] * e.scale * (e.def.heightMul || 1);
+    if (RIG_SIZE[e.family]) return RIG_SIZE[e.family][1] * e.scale * (e.def.heightMul || 1) * sizeMul(e);
     var base = HEIGHT[e.kind];
     if (!base) { var dims = spriteDims(e.kind); base = dims && dims.h ? dims.h : 30; }
-    return base * e.scale;
+    var h = base * e.scale;
+    if (e.state && e.state.melted) h *= 0.3;
+    return h;
   };
+  // where something sits on this thing (a chair's seat, a horse's back)
+  World.prototype.seatHeight = function (e) {
+    var dims = spriteDims(e.kind);
+    if (dims && dims.seat) return dims.seat * e.scale;
+    if (e.family === "quadruped" || ANIMAL_RIGS[e.family]) return this.height(e) * 0.85;
+    return this.height(e);
+  };
+  World.prototype.canFly = function (e) {
+    var d = e.def || {};
+    var feats = d.features || [];
+    return !!(d.flies || feats.indexOf("wings") >= 0 || e.family === "bird" || (e.present && e.present.cape) ||
+              e.kind === "balloon" || e.kind === "kite" || e.kind === "plane" || e.kind === "rocket" || e.family === "sky" ||
+              (e.held && this.get(e.held) && this.get(e.held).kind === "balloon"));
+  };
+  World.prototype.canSwim = function (e) {
+    var d = e.def || {};
+    return !!(d.swims || e.family === "swimmer" || d.water || e.kind === "duck" || e.kind === "frog" || e.kind === "boat" || e.kind === "ship");
+  };
+
+  // ---------- placing ----------
 
   World.prototype.place = function (e) {
     var self = this;
     if (e.family === "sky") {
       var skies = this.entities.filter(function (o) { return o.alive && o.family === "sky" && o !== e; });
-      e.x = e.kind === "sun" ? 860 : 160 + skies.length * 120;
-      e.skyY = e.kind === "sun" ? 70 : 60 + (skies.length % 2) * 30;
+      e.x = e.kind === "sun" || e.kind === "moon" ? 860 : 160 + (skies.length * 120) % 680;
+      e.skyY = e.kind === "sun" || e.kind === "moon" ? 70 : e.kind === "rainbow" ? 120 : 60 + (skies.length % 2) * 30;
       return;
     }
     var others = this.entities.filter(function (o) { return o.alive && o !== e && o.family !== "sky" && !o.heldBy; });
     var hw = this.halfWidth(e);
+    // places something is walking to are taken too
+    var goals = this.running.map(function (task) { return task.goalX; }).filter(function (x) { return typeof x === "number"; });
     for (var i = 0; i < SLOTS.length; i++) {
       var x = SLOTS[i];
       var free = true;
       for (var j = 0; j < others.length; j++) {
         if (Math.abs(others[j].x - x) < hw + self.halfWidth(others[j]) + 18) { free = false; break; }
       }
+      for (var g = 0; free && g < goals.length; g++) if (Math.abs(goals[g] - x) < hw + 40) free = false;
       if (free) { e.x = x; e.facing = x > W / 2 ? -1 : 1; return; }
     }
-    e.x = 80 + Math.random() * (W - 160);
+    e.x = 80 + this.random() * (W - 160);
     e.facing = e.x > W / 2 ? -1 : 1;
   };
 
@@ -112,8 +177,12 @@
       var kind = self.partKind(part);
       var base = null;
       if (spec.colour) base = C.resolve(spec.colour, spec.shade, kind);
+      // "a pale girl", "a dark boy": the shade word alone names a skin tone
+      if (!base && kind === "skin" && spec.shade && !spec.colour && C.naturalSkin[spec.shade]) base = C.naturalSkin[spec.shade];
       if (!base) {
         var d = names[part];
+        // the drawn tone stands in for the default skin and hair
+        if (e.tone && (part === "skin" || part === "hair") && d && !spec.colour && (e.def.features || []).indexOf("greyHair") < 0) d = e.tone[part];
         if (d) {
           base = (kind === "skin" && C.naturalSkin[d]) || (kind === "hair" && C.naturalHair[d]) ||
                  (kind === "fur" && C.naturalFur[d]) || C.cartoon[d] || d;
@@ -124,7 +193,7 @@
         }
       }
       if (base) e.colours[part] = base;
-      e.present[part] = !!(names[part] || spec.present || spec.colour);
+      e.present[part] = !!(names[part] || spec.present || spec.colour) && !spec.removed;
     });
   };
 
@@ -137,13 +206,50 @@
       e = { id: cmd.id, kind: cmd.kind, def: def, family: def.family, x: 0, y: 0, facing: 1, scale: 1,
             specs: {}, colours: {}, pose: "stand", phase: 0, held: null, heldBy: null, alive: true,
             face: "neutral", alpha: 1, group: cmd.group, appearT: this.time, lastTouched: this.order++,
-            blinkUntil: 0, eatK: 0, onTop: null };
+            blinkUntil: 0, eatK: 0, onTop: null, inside: null, riding: null, state: {}, pattern: null,
+            isMe: !!cmd.isMe, animate: false, hidden: false, hover: false, name: null };
+      if (def.family === "part") return null;
       this.entities.push(e);
       e.scale = cmd.scale || 1;
+      if (cmd.states) Object.keys(cmd.states).forEach(function (s) { e.state[s] = true; });
+      if (def.person && !def.monster) this.pickTone(e);
       this.place(e);
+      if (def.weather) this.setWeather(def.weather);
+      if (def.water) e.animate = false;
     }
     this.applySpec(e, cmd);
     return e;
+  };
+
+  // The same tone every time this thing appears, so a replay looks the same;
+  // "I" and "me" share one tone for the whole story.
+  World.prototype.pickTone = function (e) {
+    var key = e.isMe ? "me" : e.id;
+    var tone = this.tones[key];
+    if (!tone) {
+      var skin = SKIN_TONES[Math.floor(this.random() * SKIN_TONES.length)];
+      var hairs = HAIR_FOR[skin];
+      tone = { skin: skin, hair: hairs[Math.floor(this.random() * hairs.length)] };
+      this.tones[key] = tone;
+    }
+    e.tone = tone;
+  };
+
+  // Putting on one garment takes off what it replaces: a dress covers shirt
+  // and pants, a shirt or pants replace a dress (a skirt keeps the shirt).
+  World.prototype.garmentRules = function (e, part, spec) {
+    if (!GARMENT_PARTS[part] || spec.removed) return;
+    var specs = e.specs;
+    function off(p) { specs[p] = { removed: true, present: false }; }
+    if (part === "dress" && spec.style !== "skirt") { off("shirt"); off("pants"); }
+    if (part === "dress" && spec.style === "skirt") { off("pants"); if (!(specs.shirt && !specs.shirt.removed) && !(e.def.defaults || {}).shirt) specs.shirt = { present: true, colour: "white" }; }
+    if (part === "shirt" || part === "pants") {
+      if (specs.dress && !specs.dress.removed && specs.dress.style !== "skirt") off("dress");
+      else if ((e.def.defaults || {}).dress && !specs.dress) off("dress");
+      var skirtOn = specs.dress && !specs.dress.removed && specs.dress.style === "skirt";
+      if (part === "shirt" && !skirtOn && !(specs.pants && !specs.pants.removed) && !(e.def.defaults || {}).pants) specs.pants = { present: true, colour: "blue" };
+      if (part === "pants" && !(specs.shirt && !specs.shirt.removed) && !(e.def.defaults || {}).shirt) specs.shirt = { present: true, colour: "white" };
+    }
   };
 
   World.prototype.applySpec = function (e, cmd) {
@@ -154,54 +260,199 @@
         var cur = e.specs[p] || {};
         if (s.colour) cur.colour = s.colour;
         if (s.shade) cur.shade = s.shade;
-        if (s.present) cur.present = true;
+        if (s.present) { cur.present = true; cur.removed = false; }
+        if (s.size) cur.size = s.size;
+        if (s.pattern) cur.pattern = s.pattern;
+        if (s.style !== undefined) cur.style = s.style;
+        if (cmd.negate && GARMENT_PARTS[p]) { cur.removed = true; cur.present = false; }
         e.specs[p] = cur;
+        if (s.present || s.colour) self.garmentRules(e, p, cur);
       });
     }
-    if (cmd.scale && cmd.type === "set") e.scale = cmd.scale;
+    if (cmd.scale && cmd.type === "set") this.growTo(e, cmd.scale, !!cmd.animate);
     else if (cmd.scale && cmd.scale !== 1) e.scale = cmd.scale;
-    if (cmd.face) e.face = cmd.face;
+    if (cmd.face) e.face = cmd.negate ? "neutral" : cmd.face;
+    if (cmd.pattern) e.pattern = cmd.negate ? null : cmd.pattern;
+    if (cmd.states) Object.keys(cmd.states).forEach(function (s) { e.state[s] = !cmd.negate; self.applyState(e, s, !cmd.negate); });
     this.recolour(e);
     e.lastTouched = this.order++;
   };
 
-  World.prototype.remove = function (id) {
+  // a state word with a look or a behaviour of its own
+  World.prototype.applyState = function (e, state, on) {
+    if (!on) { if (e.pose === "frozen" || e.pose === "shiver") this.setPose(e, "stand"); return; }
+    switch (state) {
+      case "frozen": this.setPose(e, "frozen"); e.face = "surprised"; break;
+      case "cold": this.setPose(e, "shiver"); e.face = "scared"; break;
+      case "hot": e.face = "sleepy"; this.setPose(e, "wave"); break;
+      case "sick": e.face = "sad"; this.setPose(e, "lieDown"); break;
+      case "old": e.specs.hair = { colour: "grey" }; e.slow = true; break;
+      case "hungry": e.face = "sad"; this.lookAtFood(e); break;
+      case "invisible": e.state.invisible = true; break;
+      case "strong": e.strong = true; break;
+      case "fast": e.quick = 1.8; break;
+      case "slow": e.quick = 0.5; break;
+    }
+  };
+
+  World.prototype.lookAtFood = function (e) {
+    var food = this.entities.filter(function (o) { return o.alive && o.def.edible; })[0];
+    if (food) e.facing = food.x >= e.x ? 1 : -1;
+  };
+
+  World.prototype.growTo = function (e, scale, animated) {
+    if (animated) { e.growFrom = e.scale; e.growTo = scale; e.growK = 0; }
+    else e.scale = scale;
+  };
+
+  World.prototype.remove = function (id, how) {
     var e = this.get(id);
     if (!e) return;
     e.alive = false;
-    if (e.held) { var h = this.get(e.held); if (h) h.heldBy = null; }
+    e.gone = how || "gone";
+    if (e.held) { var h = this.get(e.held); if (h) { h.heldBy = null; h.y = 0; } }
     if (e.heldBy) { var o = this.get(e.heldBy); if (o && o.held === id) o.held = null; }
+    var self = this;
+    this.entities.forEach(function (r) {
+      if (r.onTop === id) { r.onTop = null; r.y = 0; }
+      if (r.inside === id) r.inside = null;
+      if (r.riding === id) r.riding = null;
+      if (r.following === id) r.following = null;
+      if (r.fleeing === id) r.fleeing = null;
+      if (r.behind === id) r.behind = null;
+    });
+    this.running = this.running.filter(function (task) { return !(task.e === e && task.keepOnRemove !== true); });
   };
 
   World.prototype.bubble = function (e, text, seconds, size) {
+    this.bubbles = this.bubbles.filter(function (b) { return b.id !== e.id; });
     this.bubbles.push({ id: e.id, text: text, until: this.time + (seconds || 1.6), born: this.time, size: size || "normal" });
     if (this.onBubble) this.onBubble(e, text);
   };
 
-  World.prototype.hearts = function (x, y, n) {
-    for (var i = 0; i < (n || 4); i++) {
-      this.particles.push({ kind: "heart", x: x + (Math.random() - 0.5) * 20, y: y - Math.random() * 10,
-                            vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 25, life: 1.4, age: 0 });
+  World.prototype.spray = function (kind, x, y, n, spread, up) {
+    for (var i = 0; i < (n || 6); i++) {
+      this.particles.push({ kind: kind, x: x + (this.random() - 0.5) * (spread || 20), y: y - this.random() * 10,
+                            vx: (this.random() - 0.5) * 40, vy: -(up || 30) - this.random() * 25, life: 1.4, age: 0,
+                            hue: this.random() });
+    }
+  };
+  World.prototype.hearts = function (x, y, n) { this.spray("heart", x, y, n || 4, 20, 30); };
+  World.prototype.musicNotes = function (x, y, n) { this.spray("note", x, y, n || 4, 20, 25); };
+  World.prototype.puff = function (x, y) {
+    for (var i = 0; i < 8; i++) {
+      var a = this.random() * Math.PI * 2;
+      this.particles.push({ kind: "puff", x: x, y: y, vx: Math.cos(a) * 40, vy: Math.sin(a) * 40 - 10, life: 0.7, age: 0 });
+    }
+  };
+  World.prototype.confetti = function (x, y) {
+    for (var i = 0; i < 26; i++) {
+      var a = this.random() * Math.PI * 2, sp = 60 + this.random() * 140;
+      this.particles.push({ kind: "confetti", x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, life: 1.6, age: 0, hue: this.random() });
     }
   };
 
-  World.prototype.puff = function (x, y) {
-    for (var i = 0; i < 8; i++) {
-      var a = Math.random() * Math.PI * 2;
-      this.particles.push({ kind: "puff", x: x, y: y, vx: Math.cos(a) * 40, vy: Math.sin(a) * 40 - 10, life: 0.7, age: 0 });
-    }
+  World.prototype.setWeather = function (weather) {
+    if (weather === "sun" || weather === "clear") { this.weather = null; this.night = false; return; }
+    if (weather === "night") { this.night = true; return; }
+    this.weather = weather;
+    this.weatherSince = this.time;
+    if (weather === "wind") this.blowHats();
+  };
+
+  // wind blows hats off
+  World.prototype.blowHats = function () {
+    var self = this;
+    this.entities.forEach(function (e) {
+      if (!e.alive || !e.present || !e.present.hat || !L.nouns.hat) return;
+      var hat = self.spawn({ type: "spawn", id: "hat_" + (self.order++), kind: "hat", parts: { body: { colour: e.specs.hat && e.specs.hat.colour } }, scale: e.scale });
+      if (!hat) return;
+      hat.x = e.x; hat.y = -self.height(e);
+      e.specs.hat = { removed: true };
+      self.recolour(e);
+      self.running.push(self.arcTask(hat, clampX(e.x + 180), hat.y, 1.0, 40, null));
+    });
   };
 
   // ---------- commands and tasks ----------
 
-  // Apply an instant command now (spawn, set, remove). Others are queued.
+  // Apply an instant command now (spawn, set, remove, hold, wear, scene). Others are queued.
   World.prototype.apply = function (cmd) {
+    var e;
     switch (cmd.type) {
       case "spawn": return this.spawn(cmd);
-      case "set": { var e = this.get(cmd.id); if (e) this.applySpec(e, cmd); return e; }
-      case "remove": this.remove(cmd.id); return null;
+      case "set": e = this.get(cmd.id); if (e) { this.applySpec(e, cmd); if (cmd.animate) this.puff(e.x, G - this.height(e) / 2); } return e;
+      case "remove": e = this.get(cmd.id); if (e) this.puff(e.x, G - this.height(e) / 2); this.remove(cmd.id, cmd.how); return null;
+      case "hold": {
+        e = this.get(cmd.id); var t = this.get(cmd.target);
+        if (e && t && t !== e) this.attach(e, t);
+        return e;
+      }
+      case "wear": {
+        e = this.get(cmd.id); var w = this.get(cmd.target);
+        if (e && w) this.putOn(e, w);
+        return e;
+      }
+      case "scene":
+        if (cmd.clear) { this.weather = null; this.night = false; }
+        if (cmd.weather) this.setWeather(cmd.weather);
+        if (cmd.time === "night") this.night = true;
+        if (cmd.time === "day") this.night = false;
+        return null;
     }
     return null;
+  };
+
+  // A garment on the stage goes onto its wearer; the loose one is gone.
+  World.prototype.putOn = function (e, garment) {
+    var def = garment.def || {};
+    var part = def.wearPart;
+    if (!part) { this.attach(e, garment); return false; }
+    var style = GARMENT_STYLE[garment.kind] || null;
+    var colour = (garment.specs.body && garment.specs.body.colour) || (def.defaults && def.defaults.body) || null;
+    var spec = { present: true, removed: false, colour: colour, shade: garment.specs.body && garment.specs.body.shade, style: style };
+    e.specs[part] = spec;
+    this.garmentRules(e, part, spec);
+    this.recolour(e);
+    if (garment.heldBy) this.release(garment);
+    this.remove(garment.id, "worn");
+    return true;
+  };
+  var GARMENT_STYLE = { shorts: "shorts", skirt: "skirt", jeans: "jeans", "t-shirt": "tshirt", cap: "cap", boots: "boots", boot: "boots", socks: "socks", jacket: "jacket" };
+
+  // Take a garment off: it drops to the ground beside the wearer as a thing.
+  World.prototype.takeOff = function (e, part, reuse) {
+    if (!e.present || !e.present[part]) return null;
+    var colour = e.specs[part] && e.specs[part].colour;
+    var style = e.specs[part] && e.specs[part].style;
+    var kindFor = { shirt: style === "tshirt" ? "t-shirt" : "shirt", pants: style === "shorts" ? "shorts" : "pants", dress: style === "skirt" ? "skirt" : "dress",
+                    hat: style === "cap" ? "cap" : "hat", shoes: style === "boots" ? "boots" : "shoes", coat: style === "jacket" ? "jacket" : "coat", scarf: "scarf", gloves: "gloves", glasses: "glasses", cape: "cape" };
+    var kind = kindFor[part] || part;
+    e.specs[part] = { removed: true, present: false };
+    if (part === "dress" || part === "shirt" || part === "pants") {
+      // nobody is left bare: plain underclothes stay on
+      if (part === "dress") { e.specs.shirt = { present: true, colour: "white" }; e.specs.pants = { present: true, colour: "white", style: "shorts" }; }
+      else if (part === "shirt") e.specs.shirt = { present: true, colour: "white", style: "tshirt" };
+      else e.specs.pants = { present: true, colour: "white", style: "shorts" };
+    }
+    this.recolour(e);
+    var thing = reuse && reuse.alive ? reuse : (L.nouns[kind] ? this.spawn({ type: "spawn", id: kind + "_" + (this.order++), kind: kind, parts: {}, scale: 1 }) : null);
+    if (thing) {
+      if (!colour) colour = (thing.def.defaults || {}).body;
+      thing.specs.body = { colour: colour };
+      this.recolour(thing);
+      thing.x = clampX(e.x + e.facing * (this.halfWidth(e) + this.halfWidth(thing) + 6)); thing.y = 0;
+    }
+    return thing;
+  };
+
+  World.prototype.attach = function (holder, thing) {
+    if (thing.heldBy) { var other = this.get(thing.heldBy); if (other && other !== holder) other.held = null; }
+    if (holder.held && holder.held !== thing.id) { var old = this.get(holder.held); if (old) this.release(old); }
+    holder.held = thing.id; thing.heldBy = holder.id; thing.onTop = null; thing.inside = null; thing.riding = null;
+    thing.overhead = this.height(thing) > this.height(holder) * 0.9 || thing.family === "scenery";
+    if (thing.pose !== "stand" && !MOVE_POSES[thing.pose]) this.setPose(thing, "stand");
+    if (MOVE_POSES[thing.pose]) this.setPose(thing, "stand");
   };
 
   World.prototype.enqueue = function (commands) {
@@ -212,7 +463,7 @@
   World.prototype.busy = function () { return this.running.length > 0 || this.queue.length > 0; };
 
   World.prototype.baseline = function (e) {
-    return e.family === "sky" ? (e.skyY || 70) : SM.STAGE.GROUND;
+    return e.family === "sky" ? (e.skyY || 70) : G;
   };
 
   World.prototype.setPose = function (e, pose) {
@@ -221,105 +472,65 @@
       e.blendFrom = SM.rigs.bipedJoints(e, this.time).P;
       e.blendK = 0;
       e.blend = true;
-    } else if (SM.rigs && e.family !== "quadruped") {
+    } else if (SM.rigs && e.family !== "quadruped" && !ANIMAL_RIGS[e.family]) {
       e.blendFrom = SM.rigs.propPose(e, this.time);
       e.blendK = 0;
       e.blend = true;
     }
     e.pose = pose;
-    if (pose !== "walk" && pose !== "run" && pose !== "hop") e.phase = 0;
+    if (!MOVE_POSES[pose]) e.phase = 0;
   };
 
   World.prototype.startTask = function (cmd) {
     var self = this;
     if (cmd.type === "parallel") {
+      this.lastBlock = cmd;
       cmd.items.forEach(function (c) { self.startTask(c); });
       return;
     }
     if (cmd.type === "mark") { if (this.onSentence) this.onSentence(cmd.sentence); return; }
-    if (cmd.type === "spawn" || cmd.type === "set" || cmd.type === "remove") { this.apply(cmd); return; }
+    if (cmd.type === "when") { this.rules.push(cmd); return; }
+    if (cmd.type === "again") { if (this.lastBlock) this.startTask(JSON.parse(JSON.stringify(this.lastBlock))); return; }
+    if (cmd.type !== "move" && cmd.type !== "act") { this.apply(cmd); return; }
     var e = this.get(cmd.id);
     if (!e) return;
+    this.lastBlock = cmd;
     e.lastTouched = this.order++;
     if (cmd.face) e.face = cmd.face;
     // once a thing acts, it is alive: from then on it has a face
     e.animate = true;
+    if (cmd.sudden) this.flash = 0.25;
+    this.fireRules(e, cmd.type === "move" ? cmd.gait : cmd.verb);
     var task = null;
     if (cmd.type === "move") task = this.makeMove(e, cmd);
     else if (cmd.type === "act") task = this.makeAct(e, cmd);
     if (task) this.running.push(task);
   };
 
-  World.prototype.standingX = function (e, target, prep) {
-    var side = prep === "behind" ? -1 : 1;
-    var gap = this.halfWidth(target) + this.halfWidth(e) + 4;
-    if (prep === "on" || prep === "onto" || prep === "in" || prep === "into" || prep === "under") return target.x;
-    // a thing in the sky is reached by standing under it
-    if (target.family === "sky" && e.family !== "sky") return target.x;
-    var dirn = target.x >= e.x ? 1 : -1;
-    return target.x - dirn * gap * side;
+  // "if the dog barks, the cat runs": rules that wait for a thing to act
+  World.prototype.fireRules = function (e, verb) {
+    var self = this;
+    var left = [];
+    this.rules.forEach(function (rule) {
+      var t = rule.trigger || {};
+      if (t.id === e.id && (!t.verb || t.verb === verb)) self.queue = rule.then.concat(self.queue);
+      else left.push(rule);
+    });
+    this.rules = left;
   };
 
-  World.prototype.makeMove = function (e, cmd) {
-    var self = this;
-    var gait = cmd.gait || "walk";
-    var speed = (SPEED[gait] || 120) * (cmd.speed || 1) * Math.sqrt(e.scale);
-    var target = cmd.to && cmd.to.target ? this.get(cmd.to.target) : null;
-    var prep = cmd.to && cmd.to.prep;
-    var goalX = null;
-    if (!target) {
-      if (cmd.to && cmd.to.home) {
-        var home = this.entities.filter(function (o) { return o.alive && o.kind === "house"; })[0];
-        if (home) { target = home; prep = "to"; }
-      }
-    }
-    if (!target) {
-      var d = cmd.to && cmd.to.dir;
-      if (d === "away") goalX = e.x > W / 2 ? W - 40 : 40;
-      else if (d === "back") goalX = e.x - e.facing * 160;
-      else if (d === "around") goalX = e.x + e.facing * 120;
-      else goalX = e.x + e.facing * 170;
-      goalX = Math.max(40, Math.min(W - 40, goalX));
-    }
-    if (e.pose === "sit" || e.pose === "sleep") this.setPose(e, "stand");
-    if (e.onTop) e.onTop = null;
-    // a thing being carried wriggles free before it goes anywhere
-    if (e.heldBy) this.release(e);
-    var fixedSide = null;
-    return {
-      e: e,
-      update: function (dt) {
-        var tx;
-        if (target) {
-          if (!target.alive) return true;
-          if (fixedSide === null) fixedSide = target.x >= e.x ? 1 : -1;
-          tx = self.standingX(e, target, prep);
-          var under = target.family === "sky" && e.family !== "sky";
-          if (!under && prep !== "on" && prep !== "onto" && prep !== "in" && prep !== "into" && prep !== "under") {
-            tx = target.x - fixedSide * (self.halfWidth(target) + self.halfWidth(e) + 4) * (prep === "behind" ? -1 : 1);
-          }
-        } else tx = goalX;
-        var dx = tx - e.x;
-        if (Math.abs(dx) < 3) {
-          e.x = tx;
-          self.setPose(e, "stand");
-          e.y = 0;
-          if (target && (prep === "on" || prep === "onto") && target.family !== "sky" && target.onTop !== e.id) { e.onTop = target.id; }
-          if (target && (prep === "in" || prep === "into") && target.def.container) { e.inside = target.id; }
-          else e.inside = null;
-          e.facing = target ? (target.x >= e.x ? 1 : -1) : e.facing;
-          if (target && Math.abs(target.x - e.x) < 2) e.facing = fixedSide || e.facing;
-          return true;
-        }
-        e.facing = dx > 0 ? 1 : -1;
-        if (e.pose !== gait) self.setPose(e, gait);
-        var step = Math.min(Math.abs(dx), speed * dt);
-        e.x += Math.sign(dx) * step;
-        e.phase += dt * speed / (gait === "run" ? 28 : 22);
-        if (gait === "hop") e.y = -Math.abs(Math.sin(e.phase * 0.6)) * 22 * e.scale;
-        return false;
-      }
-    };
+  World.prototype.standingX = function (e, target, prep, side) {
+    var gap = this.halfWidth(target) + this.halfWidth(e) + 4;
+    if (prep === "on" || prep === "onto" || prep === "upon" || prep === "on top of" || prep === "in" || prep === "into" ||
+        prep === "inside" || prep === "under" || prep === "underneath" || prep === "beneath" || prep === "below" ||
+        prep === "over" || prep === "above") return target.x;
+    // a thing in the sky is reached by standing under it
+    if (target.family === "sky" && e.family !== "sky") return target.x;
+    if (prep === "through" || prep === "across" || prep === "past" || prep === "around" || prep === "along") return target.x + side * (gap + 30);
+    if (prep === "behind") return target.x - target.facing * gap;
+    if (prep === "in front of") return target.x + target.facing * gap;
+    if (prep === "away from" || prep === "far from") return clampX(target.x - side * 260);
+    return target.x - side * gap;
   };
 
   // Let go of a carried thing: it lands on the ground beside its carrier.
@@ -329,7 +540,7 @@
     e.heldBy = null;
     e.overhead = false;
     e.heldY = undefined;
-    if (holder) e.x = Math.max(30, Math.min(W - 30, holder.x + holder.facing * (this.halfWidth(holder) + this.halfWidth(e) + 6)));
+    if (holder) e.x = clampX(holder.x + holder.facing * (this.halfWidth(holder) + this.halfWidth(e) + 6));
     e.y = 0;
   };
 
@@ -338,31 +549,1260 @@
     return Math.abs(target.x - e.x) > gap;
   };
 
+  World.prototype.nearest = function (e, test) {
+    var best = null, bestD = 1e9;
+    this.entities.forEach(function (o) {
+      if (!o.alive || o === e || !test(o)) return;
+      var d = Math.abs(o.x - e.x);
+      if (d < bestD) { bestD = d; best = o; }
+    });
+    return best;
+  };
+
+  World.prototype.inWater = function (e) {
+    var self = this;
+    return this.entities.filter(function (o) { return o.alive && o.def.water && Math.abs(o.x - e.x) < self.halfWidth(o); })[0] || null;
+  };
+
+  // A thing in the air that nothing holds comes down.
+  World.prototype.gravity = function (e, dt) {
+    if (e.heldBy || e.hover || e.inFlight || e.family === "sky" || e.onTop) return;
+    if (e.y < 0) { e.y = Math.min(0, e.y + 420 * dt); }
+    if (e.y > 0) e.y = 0;
+  };
+
+  // a short arc through the air to a spot (throws, kicks, drops, hats in the wind)
+  World.prototype.arcTask = function (thing, toX, toY, seconds, height, onLand) {
+    var self = this;
+    var x0 = thing.x, y0 = thing.y || 0, t0 = this.time;
+    thing.inFlight = true;
+    return {
+      e: thing, keepOnRemove: true,
+      update: function () {
+        var k = Math.min(1, (self.time - t0) / seconds);
+        thing.x = lerp(x0, toX, k);
+        thing.y = lerp(y0, toY, k) - 4 * height * k * (1 - k);
+        if (k >= 1) { thing.inFlight = false; thing.y = toY; if (onLand) onLand(); return true; }
+        return false;
+      }
+    };
+  };
+
+  // ---------- moving ----------
+
+  World.prototype.makeMove = function (e, cmd) {
+    var self = this;
+    var gait = cmd.gait || "walk";
+    var mover = e;
+    // on a horse or in a car, the mount does the moving
+    if (e.riding) { var mount = this.get(e.riding); if (mount) { mover = mount; if (gait === "walk") gait = mount.family === "quadruped" ? "run" : "run"; } }
+    var flies = gait === "fly" && this.canFly(mover);
+    var dives = gait === "dive";
+    var swims = gait === "swim";
+    if (gait === "fly" && !flies) { gait = "hop"; }
+    if (gait === "climb" && !(cmd.to && cmd.to.target)) {
+      var climbable = this.nearest(mover, function (o) { return o.def.climbable || o.family === "scenery"; });
+      if (climbable) cmd.to = { target: climbable.id, prep: "on" };
+    }
+    var speed = (SPEED[gait] || 120) * (cmd.speed || 1) * (mover.quick || 1) * (mover.slow ? 0.6 : 1) * Math.sqrt(mover.scale);
+    var target = cmd.to && cmd.to.target ? this.get(cmd.to.target) : null;
+    var prep = cmd.to && cmd.to.prep;
+    var goalX = null;
+    var dir = cmd.to && cmd.to.dir;
+    if (!target && cmd.to && cmd.to.home) {
+      var home = this.nearest(mover, function (o) { return o.kind === "house" || o.def.container && o.family === "scenery"; });
+      if (home) { target = home; prep = "to"; }
+    }
+    if (!target && (dir === "inside" || prep === "inside")) {
+      var box = this.nearest(mover, function (o) { return o.def.container; });
+      if (box) { target = box; prep = "into"; }
+    }
+    if (!target && (swims || dives)) {
+      var water = this.nearest(mover, function (o) { return o.def.water; });
+      if (water) { target = water; prep = "into"; }
+    }
+    if (!target && cmd.to && cmd.to.here) goalX = W / 2;
+    if (!target && goalX === null) {
+      if (dir === "away") goalX = mover.x > W / 2 ? W - 40 : 40;
+      else if (dir === "back") goalX = mover.x - mover.facing * 160;
+      else if (dir === "around") goalX = mover.x + mover.facing * 120;
+      else if (dir === "left") goalX = mover.x - 170;
+      else if (dir === "right") goalX = mover.x + 170;
+      else if (dir === "there") goalX = mover.x > W / 2 ? 160 : W - 160;
+      else if (dir === "outside") { goalX = mover.x + mover.facing * 90; mover.inside = null; }
+      else if (dir === "up" || dir === "down") goalX = mover.x;
+      else goalX = mover.x + mover.facing * 170;
+      goalX = clampX(goalX);
+    }
+    if (SIT_POSES[mover.pose]) this.setPose(mover, "stand");
+    if (mover.onTop && !mover.riding) mover.onTop = null;
+    // a thing being carried wriggles free before it goes anywhere
+    if (mover.heldBy) this.release(mover);
+    if (mover.inside && prep !== "into" && prep !== "in") mover.inside = null;
+    mover.following = null; mover.fleeing = null; mover.behind = null;
+    if (dir === "down") mover.hover = false;
+    var fixedSide = null;
+    var startY = mover.y || 0;
+    var climbing = false, climbY0 = 0, climbT = 0;
+    var flyUp = dir === "up";
+    var t0 = this.time;
+    var tripped = false;
+    var task = {
+      e: mover, goalX: target ? target.x : goalX,
+      update: function (dt) {
+        var tx;
+        if (target) {
+          if (!target.alive) { self.setPose(mover, "stand"); return true; }
+          if (fixedSide === null) {
+            fixedSide = target.x >= mover.x ? 1 : -1;
+            // stand on the side with room on the stage
+            var tryX = self.standingX(mover, target, prep, fixedSide);
+            if (tryX < 30 || tryX > W - 30) fixedSide = -fixedSide;
+          }
+          tx = self.standingX(mover, target, prep, fixedSide);
+          task.goalX = tx;
+        } else tx = goalX;
+        // room beside the target when others already stand there
+        if (target && tx !== target.x) {
+          self.entities.forEach(function (o) {
+            if (!o.alive || o === mover || o === target || o.heldBy || o.family === "sky" || o.onTop) return;
+            if (Math.abs(o.x - tx) < self.halfWidth(o) + self.halfWidth(mover) - 2 && Math.abs(o.x - target.x) < Math.abs(tx - target.x) + 4) {
+              tx = tx - fixedSide * (self.halfWidth(o) + self.halfWidth(mover) + 4);
+            }
+          });
+        }
+        var dx = tx - mover.x;
+        var el = self.time - t0;
+        // flying: up into the air while on the way, down at the end
+        if (flies) {
+          var cruise = -(80 + 40 * Math.min(1, el)) * Math.sqrt(mover.scale);
+          if (flyUp) { mover.y = Math.max(cruise - 60, mover.y - 120 * dt); if (el > 1.2) { mover.hover = true; self.setPose(mover, "fly"); return true; } }
+          else if (Math.abs(dx) > 60 || (target && target.family === "sky")) mover.y = Math.max(cruise, mover.y - 140 * dt);
+          mover.inFlight = true;
+        }
+        if (climbing) {
+          climbT += dt;
+          var topY = -(self.seatHeight(target));
+          mover.y = Math.max(topY, mover.y - speed * 1.2 * dt);
+          mover.phase += dt * 6;
+          if (mover.y <= topY + 0.5) { mover.y = 0; mover.onTop = target.id; self.setPose(mover, "stand"); mover.inFlight = false; return true; }
+          return false;
+        }
+        if (Math.abs(dx) < 3) {
+          mover.x = tx;
+          mover.inFlight = false;
+          var onto = prep === "on" || prep === "onto" || prep === "upon" || prep === "on top of" || gait === "climb";
+          if (target && onto && target.family !== "sky" && target.onTop !== mover.id && target.heldBy !== mover.id) {
+            if (gait === "climb" && !climbing) { climbing = true; self.setPose(mover, "climb"); mover.inFlight = true; mover.y = 0; return false; }
+            mover.onTop = target.id;
+          }
+          if (target && (prep === "in" || prep === "into" || prep === "inside") && target.def.container) { mover.inside = target.id; }
+          else if (!(prep === "in" || prep === "into")) mover.inside = null;
+          if (target && (prep === "behind")) mover.behind = target.id;
+          if (target && (prep === "under" || prep === "underneath" || prep === "beneath" || prep === "below") && target.family !== "sky") mover.behind = target.id;
+          if (target && (prep === "over" || prep === "above") && target.family !== "sky" && !flies) {
+            // jump over: land on the far side
+            var farX = clampX(target.x + fixedSide * (self.halfWidth(target) + self.halfWidth(mover) + 6));
+            self.running.push(self.arcTask(mover, farX, 0, 0.6, self.height(target) + 20, function () { self.setPose(mover, "stand"); }));
+            self.setPose(mover, "jump");
+            return true;
+          }
+          if (target && target.family === "sky" && flies) {
+            mover.y = -(G - (target.skyY || 70)) + self.height(mover) * 0.3; mover.hover = true; mover.inFlight = false;
+            self.setPose(mover, "fly"); return true;
+          }
+          var inWater = (swims || dives) && target && target.def.water;
+          if (inWater) { self.setPose(mover, "swim"); mover.inWaterId = target.id; mover.y = 0; return true; }
+          if (target && target.def.water && !self.canSwim(mover) && prep !== "over") { mover.state.wet = true; self.spray("drop", mover.x, G - 10, 6, 30, 50); }
+          if (gait === "swim" && !target) { mover.state.wet = true; }
+          if (flies) { mover.y = 0; mover.hover = false; }
+          self.setPose(mover, cmd.bow ? "bow" : "stand");
+          if (cmd.bow) { mover.bowUntil = self.time + 0.8; }
+          if (cmd.trip && !tripped) { tripped = true; self.setPose(mover, "fall"); mover.fallUntil = self.time + 0.9; self.bubble(mover, "Oops!", 1.2); }
+          if (!flies) mover.y = startY < 0 && !mover.onTop ? 0 : mover.y;
+          mover.facing = target ? (target.x >= mover.x ? 1 : -1) : mover.facing;
+          if (target && Math.abs(target.x - mover.x) < 2) mover.facing = fixedSide || mover.facing;
+          if (prep === "away from" || prep === "far from") mover.facing = -mover.facing;
+          if (mover !== e) e.facing = mover.facing;
+          return true;
+        }
+        mover.facing = dx > 0 ? 1 : -1;
+        if (mover !== e) e.facing = mover.facing;
+        if (mover.pose !== gait) self.setPose(mover, gait);
+        if (mover !== e && e.pose !== "ride") self.setPose(e, "ride");
+        var step = Math.min(Math.abs(dx), speed * dt);
+        mover.x += Math.sign(dx) * step;
+        mover.phase += dt * speed / (gait === "run" ? 28 : gait === "crawl" || gait === "climb" ? 14 : 22);
+        if (gait === "hop" || gait === "skip") mover.y = -Math.abs(Math.sin(mover.phase * 0.6)) * (gait === "hop" ? 22 : 10) * mover.scale;
+        if (gait === "roll" || gait === "spin") mover.spin = (mover.spin || 0) + dt * speed * 2.2 * mover.facing;
+        if (dives) mover.y = -Math.abs(Math.sin(Math.min(Math.PI, el * 3))) * 40;
+        return false;
+      }
+    };
+    return task;
+  };
+
+  // ---------- acting ----------
+
+  // Each verb's behaviour: begin(c) sets things up, update(c, el, dt) returns
+  // true when done. c has e (the actor), target, other, cmd, held, and self.
+  var EFFECTS = {};
+  function simplePose(pose, seconds, after) {
+    return {
+      begin: function (c) { c.self.setPose(c.e, pose); },
+      update: function (c, el) { if (el > seconds) { if (after !== null) c.self.setPose(c.e, after || "stand"); return true; } return false; }
+    };
+  }
+  function stayPose(pose, seconds) { return simplePose(pose, seconds, null); }
+  function facePose(pose, face, seconds, keepFace) {
+    return {
+      begin: function (c) { c.self.setPose(c.e, pose); c.e.face = face; },
+      update: function (c, el) { if (el > seconds) { c.self.setPose(c.e, "stand"); if (!keepFace) c.e.face = keepFace === false ? "neutral" : c.e.face; return true; } return false; }
+    };
+  }
+
+  EFFECTS.jump = {
+    begin: function (c) {
+      c.self.setPose(c.e, "jump");
+      var t = c.target;
+      if (t && (c.cmd.prep === "over" || c.cmd.prep === "across")) {
+        var side = t.x >= c.e.x ? 1 : -1;
+        c.landX = clampX(t.x + side * (c.self.halfWidth(t) + c.self.halfWidth(c.e) + 6));
+        c.height = c.self.height(t) + 30;
+      } else if (t && (c.cmd.prep === "on" || c.cmd.prep === "onto" || c.cmd.prep === "into" || c.cmd.prep === "in")) {
+        c.landX = t.x; c.height = c.self.seatHeight(t) + 40; c.landOn = t;
+        if (c.cmd.prep === "into" || c.cmd.prep === "in") { c.landIn = t; c.landOn = null; }
+      } else { c.landX = c.e.x; c.height = 70 * c.e.scale; }
+      c.x0 = c.e.x; c.e.inFlight = true;
+      if (c.e.onTop) c.e.onTop = null;
+    },
+    update: function (c, el) {
+      var T = 0.75, k = Math.min(1, el / T);
+      c.e.x = lerp(c.x0, c.landX, k);
+      c.e.y = -4 * c.height * k * (1 - k);
+      if (k >= 1) {
+        c.e.y = 0; c.e.inFlight = false;
+        if (c.landOn && c.landOn.alive) c.e.onTop = c.landOn.id;
+        if (c.landIn && c.landIn.alive) {
+          if (c.landIn.def.water) { c.self.setPose(c.e, c.self.canSwim(c.e) ? "swim" : "stand"); c.e.state.wet = true; c.self.spray("drop", c.e.x, G - 10, 8, 40, 60); return true; }
+          if (c.landIn.def.container) c.e.inside = c.landIn.id;
+        }
+        c.self.setPose(c.e, "stand"); return true;
+      }
+      return false;
+    }
+  };
+  EFFECTS.boing = {
+    begin: function (c) { c.self.setPose(c.e, "jump"); c.e.inFlight = true; c.self.bubble(c.e, "BOING!", 0.9, "big"); },
+    update: function (c, el) {
+      var T = 0.9, k = Math.min(1, el / T);
+      c.e.y = -4 * 150 * c.e.scale * k * (1 - k);
+      if (k >= 1) { c.e.y = 0; c.e.inFlight = false; c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS.fall = {
+    begin: function (c) {
+      c.self.setPose(c.e, "fall");
+      c.y0 = c.e.y || 0;
+      if (c.e.onTop) { var base = c.self.get(c.e.onTop); c.e.onTop = null; if (base) c.y0 = -c.self.seatHeight(base); c.e.x = clampX(c.e.x + c.e.facing * (c.self.halfWidth(base) + 10)); }
+      if (c.e.hover) c.e.hover = false;
+      if (c.target && (c.cmd.prep === "into" || c.cmd.prep === "in")) { c.landIn = c.target; c.e.x = c.target.x; }
+      if (c.target && c.cmd.prep === "off") { c.e.onTop = null; c.y0 = -c.self.seatHeight(c.target); c.e.x = clampX(c.target.x + c.e.facing * (c.self.halfWidth(c.target) + 10)); }
+      if (c.y0 >= 0) c.y0 = -30 * c.e.scale;
+      c.e.y = c.y0; c.e.inFlight = true;
+    },
+    update: function (c, el) {
+      var T = 0.5, k = Math.min(1, el / T);
+      c.e.y = c.y0 * (1 - k * k);
+      if (k >= 1 && el < 1.3) { c.e.y = 0; if (c.e.pose !== "lieDown") { c.self.setPose(c.e, "lieDown"); c.self.puff(c.e.x, G - 6); } return false; }
+      if (el >= 1.3) {
+        c.e.inFlight = false; c.e.y = 0;
+        if (c.landIn && c.landIn.alive) { if (c.landIn.def.container) c.e.inside = c.landIn.id; if (c.landIn.def.water) { c.e.state.wet = true; c.self.spray("drop", c.e.x, G - 10, 8, 40, 60); } }
+        c.self.setPose(c.e, "stand"); return true;
+      }
+      return false;
+    }
+  };
+  EFFECTS.float = {
+    begin: function (c) { c.self.setPose(c.e, "float"); c.e.inFlight = true; c.y0 = c.e.y || 0; },
+    update: function (c, el) {
+      var T = 2.4;
+      if (el < T / 2) c.e.y = c.y0 - 70 * (el / (T / 2));
+      else c.e.y = c.y0 - 70 * (1 - (el - T / 2) / (T / 2));
+      if (c.e.kind === "balloon" || c.self.canFly(c.e)) { if (el > T / 2) { c.e.hover = true; c.e.inFlight = false; return true; } }
+      if (el >= T) { c.e.y = c.y0; c.e.inFlight = false; c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS.swing = {
+    begin: function (c) {
+      var swing = c.target && (c.target.kind === "swing" || c.target.kind === "rope") ? c.target : c.self.nearest(c.e, function (o) { return o.kind === "swing" || o.kind === "rope"; });
+      if (swing) { c.e.x = swing.x; c.e.onTop = swing.id; }
+      c.self.setPose(c.e, "swing");
+    },
+    update: function (c, el) { c.e.sway = Math.sin(el * 4) * 30; if (el > 2.4) { c.e.sway = 0; c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.ride = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e || !(t.def.rideable || t.family === "quadruped" || t.family === "vehicle")) { c.self.bubble(c.e, "I cannot ride that.", 1.4); c.done = true; return; }
+      c.e.riding = t.id; c.e.onTop = t.id; c.e.x = t.x; c.e.y = 0;
+      c.self.setPose(c.e, "ride");
+      t.lastTouched = c.self.order++;
+      var dest = c.other ? { target: c.other.id, prep: c.cmd.prep } : { dir: "forward" };
+      c.mount = c.self.makeMove(t, { type: "move", id: t.id, gait: t.family === "quadruped" ? "run" : "run", to: dest, speed: 1.2 });
+    },
+    update: function (c, el, dt) {
+      if (c.done) return true;
+      c.e.facing = c.mount.e.facing;
+      if (c.e.pose !== "ride") c.self.setPose(c.e, "ride");
+      return c.mount.update(dt);
+    }
+  };
+  EFFECTS.leave = {
+    begin: function (c) { c.walk = c.self.makeMove(c.e, { type: "move", id: c.e.id, gait: "walk", to: { dir: c.e.x > W / 2 ? "right" : "left" }, speed: 1 }); c.walk.goalX = c.e.x > W / 2 ? W + 60 : -60; },
+    update: function (c, el, dt) {
+      var edgeX = c.e.x > W / 2 ? W + 70 : -70;
+      c.e.facing = edgeX > c.e.x ? 1 : -1;
+      if (c.e.pose !== "walk") c.self.setPose(c.e, "walk");
+      c.e.x += c.e.facing * 120 * dt; c.e.phase += dt * 5;
+      if (Math.abs(c.e.x - edgeX) < 4) { c.e.hidden = true; c.e.offstage = true; c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS.enter = {
+    begin: function (c) {
+      var t = c.target || c.self.nearest(c.e, function (o) { return o.def.container; });
+      if (!t) { c.done = true; return; }
+      c.walk = c.self.makeMove(c.e, { type: "move", id: c.e.id, gait: "walk", to: { target: t.id, prep: "into" }, speed: c.cmd.speed });
+      if (t.def.states && t.def.states.indexOf("open") >= 0) t.state.open = true;
+    },
+    update: function (c, el, dt) { if (c.done) return true; return c.walk.update(dt); }
+  };
+  EFFECTS.exit = {
+    begin: function (c) {
+      var box = c.self.get(c.e.inside);
+      c.e.inside = null;
+      if (box) { c.e.x = clampX(box.x + box.facing * (c.self.halfWidth(box) + c.self.halfWidth(c.e))); c.e.facing = box.facing; }
+      else if (c.e.offstage) { c.e.hidden = false; c.e.offstage = false; c.e.x = c.e.x > W / 2 ? W - 60 : 60; }
+      c.self.setPose(c.e, "walk");
+    },
+    update: function (c, el) { c.e.phase += 0.1; if (el > 0.5) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.stop = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      self.running = self.running.filter(function (task) { return task.e !== e || task.isThis; });
+      e.following = null; e.fleeing = null; e.hover = e.hover && c.cmd.cancel !== "fly";
+      var cancel = c.cmd.cancel;
+      if (cancel === "sleep" || cancel === "lie down" || cancel === "sit" || cancel === "hide" || cancel === "kneel") { self.setPose(e, "stand"); e.onTop = null; e.inside = null; e.behind = null; }
+      else if (cancel === "hold" || cancel === "carry" || cancel === "pick up") { if (e.held) self.release(self.get(e.held)); e.held = null; }
+      else if (cancel && L.verbs[cancel] && L.verbs[cancel].face) e.face = "neutral";
+      else if (!cancel && e.pose !== "sleep" && e.pose !== "sit") self.setPose(e, "stand");
+      if (cancel === "cry" || cancel === "laugh" || cancel === "smile") e.face = "neutral";
+      if (cancel && !self.running.length && MOVE_POSES[e.pose]) self.setPose(e, "stand");
+    },
+    update: function (c, el) { return el > 0.3; }
+  };
+  EFFECTS.wait = simplePose("look", 1.5);
+  EFFECTS.follow = {
+    begin: function (c) {
+      if (!c.target || c.target === c.e) { c.done = true; return; }
+      c.e.following = c.target.id; c.e.chasing = false;
+    },
+    update: function (c, el) { return c.done || el > 1.5; }
+  };
+  EFFECTS.chase = {
+    begin: function (c) {
+      if (!c.target || c.target === c.e) { c.done = true; return; }
+      c.e.following = c.target.id; c.e.chasing = true;
+      c.target.fleeing = c.e.id; c.target.face = "scared";
+      c.self.running.push({ e: c.target, keepOnRemove: true, until: c.self.time + 3.5, update: function () {
+        if (c.self.time < this.until && c.target.fleeing) return false;
+        c.target.fleeing = null; c.e.following = null; c.e.chasing = false;
+        c.self.setPose(c.target, "stand"); c.self.setPose(c.e, "stand"); c.target.face = "neutral";
+        return true;
+      } });
+    },
+    update: function (c, el) { return c.done || el > 1.0; }
+  };
+  EFFECTS.sit = {
+    begin: function (c) {
+      var t = c.target;
+      if (t && t !== c.e && (c.cmd.prep === "on" || c.cmd.prep === "onto" || c.cmd.prep === "in" || c.cmd.prep === "upon" || t.def.sittable || t.family === "prop" || t.family === "scenery" || t.family === "vehicle" || t.family === "quadruped") && t.family !== "sky" && t.onTop !== c.e.id && t.heldBy !== c.e.id) {
+        c.e.onTop = t.id; c.e.x = t.x;
+      }
+      c.self.setPose(c.e, "sit");
+    },
+    update: function (c, el) { return el > 0.4; }
+  };
+  EFFECTS.stand = { begin: function (c) { c.e.onTop = c.e.riding ? c.e.onTop : null; c.e.riding = null; c.self.setPose(c.e, "stand"); }, update: function (c, el) { return el > 0.3; } };
+  EFFECTS["lie down"] = stayPose("lieDown", 0.6);
+  EFFECTS.kneel = stayPose("kneel", 0.6);
+  EFFECTS.bow = simplePose("bow", 1.1);
+  EFFECTS.turn = { begin: function (c) { c.e.facing = c.cmd.dir === "left" ? -1 : c.cmd.dir === "right" ? 1 : -c.e.facing; }, update: function (c, el) { return el > 0.3; } };
+  EFFECTS["turn around"] = EFFECTS.turn;
+  EFFECTS.look = {
+    begin: function (c) {
+      if (c.target && c.target !== c.e) c.e.facing = c.target.x >= c.e.x ? 1 : -1;
+      c.e.lookUp = !!(c.target && c.target.family === "sky") || c.cmd.dir === "up";
+      c.self.setPose(c.e, "look");
+    },
+    update: function (c, el) { if (el > 1.2) { c.e.lookUp = false; c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS["look at"] = EFFECTS.look;
+  EFFECTS.hide = {
+    begin: function (c) {
+      var t = c.target || c.self.nearest(c.e, function (o) { return o.family === "scenery" || o.def.container || o.family === "vehicle" || (o.family === "prop" && c.self.height(o) > c.self.height(c.e) * 0.5); });
+      if (t && t !== c.e) {
+        if ((c.cmd.prep === "in" || c.cmd.prep === "into" || c.cmd.prep === "inside") && t.def.container) { c.e.inside = t.id; c.e.x = t.x; }
+        else { c.e.behind = t.id; c.e.x = t.x + (c.cmd.prep === "under" ? 0 : -t.facing * c.self.halfWidth(t) * 0.5); }
+      }
+      c.self.setPose(c.e, "hide");
+    },
+    update: function (c, el) { return el > 0.6; }
+  };
+  EFFECTS.sleep = { begin: function (c) { c.self.setPose(c.e, "sleep"); c.e.face = "neutral"; }, update: function (c, el) { return el > 1.0; } };
+  EFFECTS.wake = { begin: function (c) { c.self.setPose(c.e, "stand"); c.e.face = "happy"; if (c.target && c.target !== c.e) { c.self.setPose(c.target, "stand"); c.target.face = "surprised"; c.self.bubble(c.e, "Wake up!", 1.2); } }, update: function (c, el) { return el > 0.5; } };
+  EFFECTS.dream = {
+    begin: function (c) { c.self.setPose(c.e, "sleep"); c.self.bubble(c.e, c.target && c.target !== c.e ? "zzz ... " + c.target.kind + " ..." : "zzz ...", 2.2, "thought"); },
+    update: function (c, el) { return el > 2.0; }
+  };
+
+  // ---------- hands ----------
+
+  EFFECTS["pick up"] = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || !t.alive || t === c.e || t.held === c.e.id) { c.done = true; return; }
+      c.self.setPose(c.e, "bend");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.45) { if (c.target.alive) c.self.attach(c.e, c.target); c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS["put on"] = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      if (!t.def.wearPart) { c.self.bubble(c.e, "I cannot wear a " + t.kind + ".", 1.6); c.done = true; return; }
+      c.self.setPose(c.e, "bend");
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 0.5 && !c.did) { c.did = true; if (c.target.alive) c.self.putOn(c.e, c.target); c.self.puff(c.e.x, G - c.self.height(c.e) * 0.6); } if (el > 0.9) { c.self.setPose(c.e, "stand"); c.e.face = "proud"; return true; } return false; }
+  };
+  EFFECTS["take off"] = {
+    begin: function (c) {
+      var t = c.target, e = c.e;
+      var part = t ? (t.def.wearPart || t.kind) : null;
+      // "takes off the hat" names a hat the parser put on the stage: that one becomes the dropped hat
+      if (!part || !e.present || !e.present[part]) { c.self.bubble(e, part ? "I am not wearing a " + (t ? t.kind : part) + "." : "Take off what?", 1.6); if (t && t !== e && t.appearT === c.self.time) c.self.remove(t.id, "unused"); c.done = true; return; }
+      c.part = part; c.reuse = t && t !== e && !t.heldBy ? t : null;
+      c.self.setPose(e, "bend");
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 0.5 && !c.did) { c.did = true; c.self.takeOff(c.e, c.part, c.reuse); } if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.hold = {
+    begin: function (c) { if (c.target && c.target !== c.e) c.self.attach(c.e, c.target); c.self.setPose(c.e, "stand"); },
+    update: function (c, el) { return el > 0.4; }
+  };
+  EFFECTS.carry = {
+    begin: function (c) {
+      if (!c.target || c.target === c.e) { c.done = true; return; }
+      c.self.attach(c.e, c.target);
+      var dest = c.other ? { target: c.other.id, prep: c.cmd.prep || "to" } : { dir: "forward" };
+      c.walk = c.self.makeMove(c.e, { type: "move", id: c.e.id, gait: "walk", to: dest, speed: c.cmd.speed });
+    },
+    update: function (c, el, dt) { return c.done || c.walk.update(dt); }
+  };
+  EFFECTS["put down"] = {
+    begin: function (c) {
+      var e = c.e, t = c.target, self = c.self;
+      if (t && t !== e && e.held !== t.id) {
+        if (t.heldBy === e.id) return;
+        if (e.heldBy === t.id) self.bubble(e, "I am not holding the " + t.kind + "!", 1.8);
+        else if (e.held) self.bubble(e, "I am holding the " + self.get(e.held).kind + ".", 1.8);
+        else self.bubble(e, "I am not holding the " + t.kind + ".", 1.8);
+        c.done = true; return;
+      }
+      if (!e.held) { self.bubble(e, "My hands are empty.", 1.6); c.done = true; return; }
+      self.setPose(e, "bend");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.4) { var held = c.self.get(c.e.held); if (held) c.self.release(held); c.e.held = null; c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS.drop = {
+    begin: function (c) {
+      var held = c.self.get(c.e.held);
+      if (c.target && c.target !== c.e && c.e.held !== c.target.id) { c.self.bubble(c.e, "I am not holding the " + c.target.kind + ".", 1.6); c.done = true; return; }
+      if (!held) { c.self.bubble(c.e, "My hands are empty.", 1.6); c.done = true; return; }
+      var y0 = held.heldY !== undefined ? held.heldY - G : -40;
+      c.self.release(held);
+      held.y = y0;
+      c.self.running.push(c.self.arcTask(held, held.x, 0, 0.45, 10, function () { c.self.puff(held.x, G - 8); }));
+    },
+    update: function (c, el) { return c.done || el > 0.5; }
+  };
+  EFFECTS.give = {
+    begin: function (c) {
+      var thing = c.target, to = c.other;
+      if (thing && !to && c.cmd.prep === "to") { to = thing; thing = c.self.get(c.e.held); }
+      if (!thing && c.e.held) { thing = c.self.get(c.e.held); }
+      if (!thing || !to || to === c.e) { c.self.bubble(c.e, "Give what to whom?", 1.5); c.done = true; return; }
+      if (thing.heldBy !== c.e.id) c.self.attach(c.e, thing);
+      c.thing = thing; c.to = to;
+      c.walk = c.self.needsApproach(c.e, to) ? c.self.makeMove(c.e, { type: "move", id: c.e.id, gait: "walk", to: { target: to.id, prep: "to" }, speed: c.cmd.speed }) : null;
+      c.stage = c.walk ? 0 : 1;
+    },
+    update: function (c, el, dt) {
+      if (c.done) return true;
+      if (c.stage === 0) { if (c.walk.update(dt)) { c.stage = 1; c.t1 = el; c.self.setPose(c.e, "point"); } return false; }
+      if (el - (c.t1 || 0) > 0.6) {
+        if (c.thing.alive && c.to.alive) { c.self.attach(c.to, c.thing); c.to.face = "happy"; c.to.facing = c.e.x >= c.to.x ? 1 : -1; c.self.bubble(c.to, "Thank you!", 1.2); }
+        c.self.setPose(c.e, "stand"); return true;
+      }
+      return false;
+    }
+  };
+  EFFECTS.take = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      var from = c.self.get(t.heldBy);
+      if (from && from !== c.e) { from.face = "surprised"; c.self.bubble(from, "Hey!", 1.0); }
+      c.self.setPose(c.e, "bend");
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 0.45) { if (c.target.alive) c.self.attach(c.e, c.target); c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  function flingEffect(pickFirst, height) {
+    return {
+      begin: function (c) {
+        var thing = c.target, to = c.other;
+        if (thing && !to && c.cmd.prep && (c.cmd.prep === "to" || c.cmd.prep === "at") && c.e.held) { to = thing; thing = c.self.get(c.e.held); }
+        if (!thing || thing === c.e) { c.done = true; return; }
+        if (pickFirst && thing.heldBy !== c.e.id) c.self.attach(c.e, thing);
+        c.thing = thing; c.to = to;
+        c.self.setPose(c.e, pickFirst ? "throw" : "kick");
+        if (to && to !== c.e) c.e.facing = to.x >= c.e.x ? 1 : -1;
+      },
+      update: function (c, el) {
+        if (c.done) return true;
+        if (el > 0.35 && !c.flung) {
+          c.flung = true;
+          var thing = c.thing, to = c.to, self = c.self;
+          if (thing.heldBy === c.e.id) { c.e.held = null; thing.heldBy = null; thing.overhead = false; }
+          var landX = to ? clampX(to.x - (to.x >= c.e.x ? 1 : -1) * (self.halfWidth(to) + self.halfWidth(thing) + 4)) : clampX(c.e.x + c.e.facing * 220);
+          var y0 = thing.heldY !== undefined ? thing.heldY - G : -20;
+          thing.heldY = undefined; thing.y = y0; thing.onTop = null;
+          var caught = to && isCreature(to.def) && !HURT_VERBS[c.cmd.verb];
+          self.running.push(self.arcTask(thing, landX, 0, 0.7, height, function () {
+            if (caught && to.alive && thing.alive && self.random() < 0.7) { self.attach(to, thing); to.face = "happy"; self.setPose(to, "wave"); to.catchUntil = self.time + 0.6; }
+            else { self.puff(thing.x, G - 8); if (thing.kind === "ball") self.running.push(self.arcTask(thing, clampX(thing.x + c.e.facing * 40), 0, 0.4, 20, null)); }
+            if (to && isCreature(to.def) && HURT_VERBS[c.cmd.verb]) { self.bubble(to, pick(HURT_LINES, self.random), 1.8); to.blinkUntil = self.time + 1.0; to.face = "surprised"; }
+          }));
+        }
+        if (el > 0.8) { c.self.setPose(c.e, "stand"); return true; }
+        return false;
+      }
+    };
+  }
+  EFFECTS.throw = flingEffect(true, 90);
+  EFFECTS.kick = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      if (isCreature(t.def)) {
+        // kicking a creature hurts: it says so, and nothing flies
+        c.self.setPose(c.e, "kick");
+        c.self.bubble(t, pick(HURT_LINES, c.self.random), 1.8); t.blinkUntil = c.self.time + 1.0; t.face = "surprised";
+        c.e.face = "sad"; c.hurt = true; return;
+      }
+      flingEffect(false, 60).begin(c);
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (c.hurt) { if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; }
+      return flingEffect(false, 60).update(c, el);
+    }
+  };
+  EFFECTS.catch = {
+    begin: function (c) {
+      var self = c.self;
+      var flying = c.target && c.target.inFlight ? c.target : self.nearest(c.e, function (o) { return o.inFlight; });
+      if (flying) { self.running = self.running.filter(function (task) { return task.e !== flying; }); flying.inFlight = false; self.attach(c.e, flying); }
+      else if (c.target && c.target !== c.e) self.attach(c.e, c.target);
+      c.e.face = "happy"; self.setPose(c.e, "wave");
+    },
+    update: function (c, el) { if (el > 0.6) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  function shoveEffect(pulling) {
+    return {
+      begin: function (c) {
+        var t = c.target;
+        if (!t || t === c.e) { c.done = true; return; }
+        if (t.heldBy) c.self.release(t);
+        c.dirn = t.x >= c.e.x ? 1 : -1;
+        if (pulling) c.dirn = -c.dirn;
+        c.e.facing = pulling ? -c.dirn : c.dirn;
+        c.self.setPose(c.e, pulling ? "pull" : "push");
+        c.dist = isCreature(t.def) ? 40 : 120;
+        c.moved = 0;
+        if (isCreature(t.def)) { t.face = "surprised"; c.self.bubble(t, "Hey!", 1.0); }
+        if (c.other && c.cmd.prep === "to") { c.dist = Math.max(10, Math.abs(c.other.x - t.x) - c.self.halfWidth(c.other) - c.self.halfWidth(t)); }
+      },
+      update: function (c, el, dt) {
+        if (c.done) return true;
+        var step = Math.min(c.dist - c.moved, 90 * dt);
+        if (step > 0) {
+          var t = c.target;
+          var nx = clampX(t.x + c.dirn * step);
+          step = Math.abs(nx - t.x);
+          t.x = nx; c.e.x = t.x - c.dirn * (c.self.halfWidth(t) + c.self.halfWidth(c.e) + 2);
+          c.moved += step;
+          if (t.pose !== "slide" && !isCreature(t.def)) c.self.setPose(t, "slide");
+          c.e.phase += dt * 6;
+          if (step <= 0.01) c.moved = c.dist;
+          return false;
+        }
+        c.self.setPose(c.e, "stand"); if (c.target.pose === "slide") c.self.setPose(c.target, "stand");
+        return true;
+      }
+    };
+  }
+  EFFECTS.push = shoveEffect(false);
+  EFFECTS.pull = shoveEffect(true);
+  function openEffect(open) {
+    return {
+      begin: function (c) {
+        var t = c.target;
+        if (!t || t === c.e) { c.done = true; return; }
+        t.state.open = open;
+        c.self.setPose(c.e, "open");
+        if (!open) c.self.entities.forEach(function (o) { if (o.inside === t.id && o.alive) { /* stays inside, hidden */ } });
+      },
+      update: function (c, el) { if (c.done) return true; if (el > 0.7) { c.self.setPose(c.e, "stand"); return true; } return false; }
+    };
+  }
+  EFFECTS.open = openEffect(true);
+  EFFECTS.close = openEffect(false);
+  EFFECTS.dig = {
+    begin: function (c) {
+      c.self.setPose(c.e, "dig");
+      c.spot = clampX(c.e.x + c.e.facing * (c.self.halfWidth(c.e) + 16));
+    },
+    update: function (c, el) {
+      if (el > 0.5 && !c.dug && L.nouns.hole) {
+        c.dug = true;
+        var hole = c.self.spawn({ type: "spawn", id: "hole_" + (c.self.order++), kind: "hole", parts: {}, scale: 1 });
+        if (hole) { hole.x = c.spot; }
+        c.self.spray("dirt", c.spot, G - 4, 8, 20, 40);
+      }
+      if (c.target && c.target !== c.e && el > 1.2 && !c.up) {
+        // dig up X: it comes out of the ground
+        c.up = true; c.target.x = c.spot; c.target.y = 0; c.target.state.planted = false; c.target.hidden = false; c.self.puff(c.spot, G - 10);
+      }
+      if (el > 1.6) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS["dig up"] = EFFECTS.dig;
+  EFFECTS.plant = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      if (t.heldBy) c.self.release(t);
+      t.x = clampX(c.e.x + c.e.facing * (c.self.halfWidth(c.e) + 14)); t.state.planted = true; t.state.grown = false; t.onTop = null;
+      if (t.family === "scenery") t.scale = Math.min(t.scale, 0.35);
+      c.self.setPose(c.e, "dig");
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 1.0) { c.self.setPose(c.e, "stand"); c.self.spray("dirt", c.target.x, G - 4, 6, 20, 30); return true; } return false; }
+  };
+  EFFECTS.water = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      c.self.setPose(c.e, "wash");
+      t.state.wet = true;
+      c.self.spray("drop", t.x, G - c.self.height(t) - 10, 8, 30, 10);
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      var t = c.target;
+      if (el > 0.8 && t.state.planted && !c.grown) {
+        c.grown = true; t.state.grown = true; t.state.planted = false;
+        if (t.kind === "seed" && L.nouns.flower) { var where = t.x; c.self.remove(t.id, "grown"); var fl = c.self.spawn({ type: "spawn", id: "flower_" + (c.self.order++), kind: "flower", parts: {}, scale: 1 }); if (fl) { fl.x = where; fl.growFrom = 0.1; fl.growTo = 1; fl.growK = 0; } }
+        else { t.growFrom = t.scale; t.growTo = Math.max(1, t.scale * 2); t.growK = 0; }
+      }
+      if (el > 1.4) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS.build = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      t.x = clampX(c.e.x + c.e.facing * (c.self.halfWidth(c.e) + c.self.halfWidth(t) + 8));
+      t.growFrom = 0.05; t.growTo = t.scale; t.growK = 0; t.scale = 0.05; t.growSlow = 2.0;
+      c.self.setPose(c.e, "paint"); c.e.facing = t.x >= c.e.x ? 1 : -1;
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 2.2) { c.self.setPose(c.e, "stand"); c.e.face = "proud"; return true; } if (Math.floor(el * 4) !== Math.floor((el - 0.02) * 4)) c.self.puff(c.target.x, G - c.self.height(c.target) * 0.5); return false; }
+  };
+  EFFECTS.break = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      if (isCreature(t.def)) { c.self.bubble(t, pick(HURT_LINES, c.self.random), 1.8); t.blinkUntil = c.self.time + 1; t.face = "surprised"; c.done = true; return; }
+      c.self.setPose(c.e, "kick");
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 0.4 && !c.did) { c.did = true; c.target.state.broken = true; c.self.puff(c.target.x, G - c.self.height(c.target) * 0.5); c.self.bubble(c.target, "CRACK!", 0.8, "big"); } if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.fix = {
+    begin: function (c) { if (!c.target || c.target === c.e) { c.done = true; return; } c.self.setPose(c.e, "paint"); },
+    update: function (c, el) { if (c.done) return true; if (el > 1.2) { c.target.state.broken = false; c.target.state.cut = false; c.self.puff(c.target.x, G - c.self.height(c.target) * 0.5); c.self.setPose(c.e, "stand"); c.target.face = "happy"; return true; } return false; }
+  };
+  EFFECTS.paint = {
+    begin: function (c) {
+      var t = c.target;
+      c.self.setPose(c.e, "paint");
+      if (!t || t === c.e) { c.self.spray("paint", c.e.x + c.e.facing * 30, G - 60, 6, 20, 20); return; }
+      var names = Object.keys(C.cartoon);
+      var colour = c.cmd.colour || names[Math.floor(c.self.random() * names.length)];
+      var d = t.def || {};
+      var part = d.person || d.monster ? "skin" : d.animal ? "fur" : (t.family === "scenery" && t.def.defaults && t.def.defaults.wall) ? "wall" : (t.def.defaults && t.def.defaults.leaves) ? "leaves" : "body";
+      t.specs[part] = { colour: colour, shade: c.cmd.shade, painted: true };
+      c.self.recolour(t);
+      c.self.spray("paint", t.x, G - c.self.height(t) * 0.6, 8, c.self.halfWidth(t) * 1.5, 20);
+    },
+    update: function (c, el) { if (el > 1.3) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.wash = {
+    begin: function (c) {
+      var t = c.target && c.target !== c.e ? c.target : c.e;
+      c.self.setPose(c.e, "wash"); c.what = t;
+      c.self.spray("bubble", t.x, G - c.self.height(t) * 0.7, 10, c.self.halfWidth(t) * 2, 30);
+    },
+    update: function (c, el) { if (el > 1.3) { c.what.state.dirty = false; c.what.state.wet = true; c.what.state.muddy = false; c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.cut = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      if (isCreature(t.def)) { c.self.bubble(t, pick(HURT_LINES, c.self.random), 1.8); t.blinkUntil = c.self.time + 1; t.face = "surprised"; c.e.face = "sad"; c.done = true; return; }
+      c.self.setPose(c.e, "cut");
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 0.5 && !c.did) { c.did = true; c.target.state.cut = true; c.self.puff(c.target.x, G - c.self.height(c.target) * 0.5); } if (el > 1.0) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+
+  // ---------- eating and drinking ----------
+
+  function eatEffect(kind) {
+    return {
+      begin: function (c) {
+        var t = c.target, e = c.e, self = c.self;
+        if (!t || !t.alive || t === e) { c.done = true; return; }
+        self.setPose(e, kind === "drink" ? "drink" : "eat");
+        c.protectedOne = isCreature(t.def) && !self.settings().cartoonGulp;
+        c.gulp = isCreature(t.def) && !!self.settings().cartoonGulp;
+        if (c.protectedOne) {
+          self.bubble(t, pick(HURT_LINES, self.random), 1.8);
+          t.blinkUntil = self.time + 1.0;
+          t.face = "surprised";
+        }
+        if (kind === "bite") c.until = (t.eatK || 0) + 0.3;
+      },
+      update: function (c, el, dt) {
+        if (c.done) return true;
+        var t = c.target, e = c.e, self = c.self;
+        if (!t.alive) { self.setPose(e, "stand"); return true; }
+        var T = c.protectedOne ? 1.0 : kind === "bite" || kind === "lick" ? 0.7 : 1.3;
+        var k = Math.min(1, el / T);
+        if (!c.protectedOne && kind !== "lick") {
+          var from = c.k0 === undefined ? (c.k0 = t.eatK || 0) : c.k0;
+          t.eatK = kind === "bite" ? Math.min(c.until, from + (c.until - from) * k) : from + (1 - from) * k;
+          var hp = SM.rigs ? SM.rigs.handPoint(e, self.time) : { x: e.x, y: G - 40 };
+          t.x += (hp.x - t.x) * Math.min(1, dt * 6);
+          t.eatY = hp.y;
+          if (t.heldBy) { var holder0 = self.get(t.heldBy); if (holder0 && holder0 !== e) holder0.held = null; t.heldBy = null; }
+          t.onTop = null;
+        }
+        if (k >= 1) {
+          if (!c.protectedOne && kind !== "bite" && kind !== "lick") {
+            if (c.gulp) {
+              // the cartoon gulp: swallowed whole and spat out again
+              t.eatK = 0; t.eatY = undefined; t.x = clampX(e.x + e.facing * (self.halfWidth(e) + self.halfWidth(t) + 20)); t.y = -30; t.blinkUntil = self.time + 1;
+              self.running.push(self.arcTask(t, t.x, 0, 0.4, 20, null));
+              self.bubble(e, "Ptooey!", 1.2);
+            } else { self.puff(t.x, t.eatY || (G - 30 * t.scale)); self.remove(t.id, "eaten"); }
+          }
+          if (kind === "bite" && t.eatK >= 0.98) { self.puff(t.x, t.eatY || (G - 30 * t.scale)); self.remove(t.id, "eaten"); }
+          if (kind === "lick") { t.state.wet = true; }
+          self.setPose(e, "stand");
+          e.face = c.protectedOne ? "sad" : "happy";
+          return true;
+        }
+        return false;
+      }
+    };
+  }
+  EFFECTS.eat = eatEffect("eat");
+  EFFECTS.drink = eatEffect("drink");
+  EFFECTS.bite = eatEffect("bite");
+  EFFECTS.lick = eatEffect("lick");
+  EFFECTS.cook = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      if (isCreature(t.def)) { c.self.bubble(t, pick(HURT_LINES, c.self.random), 1.8); t.face = "surprised"; c.e.face = "sad"; c.done = true; return; }
+      c.self.setPose(c.e, "cook");
+      c.pot = c.self.nearest(c.e, function (o) { return o.kind === "pot"; });
+      if (c.pot) { if (t.heldBy) c.self.release(t); t.x = c.pot.x; t.hidden = true; }
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (Math.floor(el * 3) !== Math.floor((el - 0.02) * 3)) c.self.spray("steam", (c.pot || c.target).x, G - c.self.height(c.pot || c.target) - 6, 2, 10, 30);
+      if (el > 1.8) {
+        var t = c.target, into = t.kind === "egg" || t.kind === "bread" ? "cake" : "soup";
+        if (L.nouns[into] && into !== t.kind) { var x = t.x; c.self.remove(t.id, "cooked"); var dish = c.self.spawn({ type: "spawn", id: into + "_" + (c.self.order++), kind: into, parts: {}, scale: 1 }); if (dish) { dish.x = x; dish.hidden = false; } }
+        else { t.hidden = false; t.state.cooked = true; }
+        c.self.setPose(c.e, "stand"); c.e.face = "happy"; return true;
+      }
+      return false;
+    }
+  };
+
+  // ---------- faces ----------
+
+  EFFECTS.smile = facePose("stand", "happy", 0.8, true);
+  EFFECTS.laugh = { begin: function (c) { c.self.setPose(c.e, "laugh"); c.e.face = "happy"; c.self.bubble(c.e, "Ha ha ha!", 1.4); }, update: function (c, el) { if (el > 1.4) { c.self.setPose(c.e, "stand"); return true; } return false; } };
+  EFFECTS.cry = { begin: function (c) { c.self.setPose(c.e, "cry"); c.e.face = "sad"; c.self.spray("tear", c.e.x, G - c.self.height(c.e) * 0.8, 4, 10, -20); }, update: function (c, el) { if (el > 1.6) { c.self.setPose(c.e, "stand"); return true; } return false; } };
+  EFFECTS.frown = facePose("stand", "grumpy", 0.8, true);
+  EFFECTS.yawn = facePose("yawn", "sleepy", 1.2, true);
+  EFFECTS.wink = { begin: function (c) { c.e.face = "silly"; c.e.winkUntil = c.self.time + 0.8; if (c.target && c.target !== c.e) c.e.facing = c.target.x >= c.e.x ? 1 : -1; }, update: function (c, el) { return el > 0.8; } };
+  EFFECTS.blush = { begin: function (c) { c.e.face = "shy"; c.self.setPose(c.e, "shy"); }, update: function (c, el) { if (el > 1.2) { c.self.setPose(c.e, "stand"); return true; } return false; } };
+  EFFECTS.shiver = facePose("shiver", "scared", 1.4, true);
+  EFFECTS.sweat = { begin: function (c) { c.self.spray("drop", c.e.x, G - c.self.height(c.e) * 0.9, 5, 20, 10); c.e.face = "sleepy"; c.self.setPose(c.e, "wave"); }, update: function (c, el) { if (el > 1.0) { c.self.setPose(c.e, "stand"); return true; } return false; } };
+  EFFECTS.nod = simplePose("nod", 1.0);
+  EFFECTS.shake = simplePose("shake", 1.0);
+  EFFECTS.shrug = simplePose("shrug", 1.0);
+
+  // ---------- talking ----------
+
+  function talkEffect(defaultText, size, notesToo) {
+    return {
+      begin: function (c) {
+        var e = c.e, self = c.self;
+        var t = c.target && c.target !== c.e ? c.target : null;
+        if (t) { e.facing = t.x >= e.x ? 1 : -1; if (!t.heldBy) t.facing = e.x >= t.x ? 1 : -1; }
+        var text = c.cmd.text;
+        if (!text) text = typeof defaultText === "function" ? defaultText(c) : defaultText;
+        self.setPose(e, notesToo ? "sing" : "talk");
+        self.bubble(e, text, Math.max(1.4, 0.9 + text.length * 0.06), c.cmd.volume || size);
+        if (notesToo) self.musicNotes(e.x, G - self.height(e) - 10, 4);
+        c.len = Math.max(1.2, 0.9 + text.length * 0.06);
+      },
+      update: function (c, el) { if (el > c.len) { c.self.setPose(c.e, "stand"); return true; } return false; }
+    };
+  }
+  EFFECTS.say = talkEffect("Hello!", "normal");
+  EFFECTS.shout = talkEffect("HEY!", "big");
+  EFFECTS.whisper = talkEffect("psst", "small");
+  EFFECTS.sing = talkEffect("La la la!", "normal", true);
+  EFFECTS.talk = talkEffect(function (c) { return c.target ? "Hello, " + c.target.kind + "!" : "Blah blah blah."; }, "normal");
+  EFFECTS.call = {
+    begin: function (c) {
+      var t = c.target && c.target !== c.e ? c.target : null;
+      c.self.setPose(c.e, "wave");
+      c.self.bubble(c.e, c.cmd.text || (t ? "Hey, " + t.kind + "!" : "Hello!"), 1.6, "big");
+      if (t) { t.facing = c.e.x >= t.x ? 1 : -1; t.face = "surprised"; c.come = c.self.makeMove(t, { type: "move", id: t.id, gait: "walk", to: { target: c.e.id, prep: "to" }, speed: 1 }); c.self.running.push(c.come); }
+    },
+    update: function (c, el) { if (el > 1.2) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  function soundEffect(fallback) {
+    return {
+      begin: function (c) {
+        var sound = (c.e.def.sound ? c.e.def.sound + "!" : null) || fallback;
+        c.self.setPose(c.e, "talk");
+        c.self.bubble(c.e, sound, 1.4, "big");
+        if (c.target && c.target !== c.e) { c.e.facing = c.target.x >= c.e.x ? 1 : -1; c.target.face = "surprised"; }
+      },
+      update: function (c, el) { if (el > 1.0) { c.self.setPose(c.e, "stand"); return true; } return false; }
+    };
+  }
+  Object.keys(SOUND_VERBS).forEach(function (v) { EFFECTS[v] = soundEffect(SOUND_VERBS[v]); });
+
+  // ---------- with others ----------
+
+  EFFECTS.hug = {
+    begin: function (c) {
+      var e = c.e, t = c.target, self = c.self;
+      if (!t || !t.alive || t === e) { c.done = true; return; }
+      self.setPose(e, "hug");
+      if (!t.heldBy && t.pose !== "sleep") {
+        t.facing = e.x >= t.x ? 1 : -1;
+        if (Math.abs(t.x - e.x) < 2) t.facing = -e.facing;
+        self.setPose(t, "hug");
+      }
+      t.face = "happy";
+      self.hearts((e.x + t.x) / 2, Math.min(self.baseline(e) - self.height(e) * 0.8, self.baseline(t) - self.height(t) * 0.8), 5);
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 1.4) { c.self.setPose(c.e, "stand"); c.e.face = "happy"; if (c.target.alive && c.target.pose === "hug") c.self.setPose(c.target, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS.wave = {
+    begin: function (c) { if (c.target && c.target !== c.e) { c.e.facing = c.target.x >= c.e.x ? 1 : -1; c.target.face = "happy"; } c.self.setPose(c.e, "wave"); },
+    update: function (c, el) { if (el > 1.3) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.point = {
+    begin: function (c) {
+      if (c.target && c.target !== c.e) { c.e.facing = c.target.x >= c.e.x ? 1 : -1; c.target.bounceUntil = c.self.time + 0.6; if (!c.target.inFlight && !c.target.heldBy) c.self.running.push(c.self.arcTask(c.target, c.target.x, c.target.y || 0, 0.4, 14, null)); }
+      if (c.cmd.dir === "up") c.e.lookUp = true;
+      c.self.setPose(c.e, "point");
+    },
+    update: function (c, el) { if (el > 1.2) { c.e.lookUp = false; c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.tickle = {
+    begin: function (c) {
+      var t = c.target; if (!t || t === c.e) { c.done = true; return; }
+      c.self.setPose(c.e, "tickle"); c.e.facing = t.x >= c.e.x ? 1 : -1;
+      if (!t.heldBy) t.facing = c.e.x >= t.x ? 1 : -1;
+      c.self.setPose(t, "laugh"); t.face = "happy"; c.self.bubble(t, "Hee hee hee!", 1.6);
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 1.6) { c.self.setPose(c.e, "stand"); if (c.target.alive) c.self.setPose(c.target, "stand"); return true; } return false; }
+  };
+  EFFECTS.scare = {
+    begin: function (c) {
+      var t = c.target; if (!t || t === c.e) { c.done = true; return; }
+      c.self.setPose(c.e, "scared"); c.e.face = "angry"; c.self.bubble(c.e, "BOO!", 1.0, "big");
+      c.e.facing = t.x >= c.e.x ? 1 : -1;
+      t.face = "scared"; c.self.setPose(t, "scared"); t.inFlight = true; t.y = -30 * t.scale;
+      c.self.running.push(c.self.arcTask(t, t.x, 0, 0.4, 10, function () { }));
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 1.2) { c.self.setPose(c.e, "stand"); c.e.face = "happy"; if (c.target.alive) c.self.setPose(c.target, "stand"); return true; } return false; }
+  };
+  EFFECTS.help = {
+    begin: function (c) {
+      var t = c.target; if (!t || t === c.e) { c.done = true; return; }
+      c.e.facing = t.x >= c.e.x ? 1 : -1;
+      c.self.setPose(c.e, "pull");
+      c.lift = t.pose === "lieDown" || t.pose === "fall" || t.pose === "sit" || t.pose === "sleep" || t.pose === "kneel" || t.pose === "melt";
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.7 && c.lift && c.target.alive) { c.self.setPose(c.target, "stand"); c.target.state.melted = false; c.target.onTop = null; c.lift = false; }
+      if (el > 1.1) { c.self.setPose(c.e, "stand"); c.target.face = "happy"; c.e.face = "happy"; c.self.bubble(c.target, "Thanks!", 1.0); return true; }
+      return false;
+    }
+  };
+  EFFECTS.play = {
+    begin: function (c) {
+      c.self.setPose(c.e, "dance"); c.e.face = "happy";
+      var t = c.target && c.target !== c.e ? c.target : null;
+      if (t) { c.e.facing = t.x >= c.e.x ? 1 : -1; if (!t.heldBy && t.pose !== "sleep") { t.facing = c.e.x >= t.x ? 1 : -1; c.self.setPose(t, "dance"); t.face = "happy"; } }
+    },
+    update: function (c, el) {
+      var e = c.e;
+      if (Math.floor(el / 0.7) % 2 === 1) { if (e.pose !== "jump") c.self.setPose(e, "jump"); e.y = -30 * e.scale * Math.abs(Math.sin(el * 9)); e.inFlight = true; }
+      else { if (e.pose !== "dance") c.self.setPose(e, "dance"); e.y = 0; e.inFlight = false; }
+      if (el > 2.6) { e.y = 0; e.inFlight = false; c.self.setPose(e, "stand"); if (c.target && c.target.alive && c.target.pose === "dance") c.self.setPose(c.target, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS.fight = {
+    begin: function (c) {
+      var e = c.e, t = c.target, self = c.self;
+      var held = self.get(e.held);
+      var pillowy = (held && (held.kind === "pillow" || held.kind === "snowball")) || (t && (t.kind === "pillow" || t.kind === "snowball"));
+      if (!pillowy) { self.bubble(e, SAFE_LINE, 2.4); self.setPose(e, "shrug"); c.refused = true; return; }
+      self.setPose(e, "throw"); e.face = "happy";
+      var who = t && isCreature(t.def) ? t : (c.with && self.get(c.with[0]));
+      if (who) { self.setPose(who, "dance"); who.face = "happy"; self.hearts((e.x + who.x) / 2, G - 100, 3); }
+      c.who = who;
+    },
+    update: function (c, el) { if (el > (c.refused ? 1.4 : 2.0)) { c.self.setPose(c.e, "stand"); if (c.who && c.who.alive) c.self.setPose(c.who, "stand"); return true; } return false; }
+  };
+  EFFECTS.share = {
+    begin: function (c) {
+      var thing = c.target, to = c.other || (c.with && c.self.get(c.with[0]));
+      if (thing && !to && c.cmd.prep === "with") { to = thing; thing = c.self.get(c.e.held); }
+      if (!thing || !to || to === c.e) { c.self.bubble(c.e, "Share what with whom?", 1.5); c.done = true; return; }
+      thing.scale = Math.max(0.3, thing.scale * 0.7);
+      var half = c.self.spawn({ type: "spawn", id: thing.kind + "_" + (c.self.order++), kind: thing.kind, parts: JSON.parse(JSON.stringify(thing.specs)), scale: thing.scale });
+      if (half) { half.eatK = thing.eatK; c.self.attach(to, half); }
+      if (thing.heldBy !== c.e.id) c.self.attach(c.e, thing);
+      to.face = "happy"; c.e.face = "happy"; c.self.setPose(c.e, "point"); c.self.bubble(to, "Thank you!", 1.2);
+      c.self.hearts((c.e.x + to.x) / 2, G - 110, 3);
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 1.0) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  function greetingEffect(pose, otherPose, line, seconds) {
+    return {
+      begin: function (c) {
+        var e = c.e, t = c.target, self = c.self;
+        if (t && t !== e) { e.facing = t.x >= e.x ? 1 : -1; if (!t.heldBy && t.pose !== "sleep") { t.facing = e.x >= t.x ? 1 : -1; self.setPose(t, otherPose); t.face = "happy"; } }
+        self.setPose(e, pose); e.face = "happy";
+        if (line) self.bubble(e, typeof line === "function" ? line(c) : line, 1.4);
+      },
+      update: function (c, el) { if (el > seconds) { c.self.setPose(c.e, "stand"); if (c.target && c.target.alive && c.target !== c.e) c.self.setPose(c.target, "stand"); return true; } return false; }
+    };
+  }
+  EFFECTS["high five"] = greetingEffect("wave", "wave", "High five!", 1.0);
+  EFFECTS["fist bump"] = greetingEffect("point", "point", "Boom!", 0.9);
+  EFFECTS["shake hands"] = greetingEffect("point", "point", null, 1.2);
+  EFFECTS.greet = greetingEffect("wave", "wave", "Hello!", 1.2);
+  EFFECTS.thank = greetingEffect("bow", "stand", "Thank you!", 1.2);
+  EFFECTS.meet = greetingEffect("point", "point", function (c) { return "Nice to meet you, " + (c.target ? c.target.kind : "friend") + "!"; }, 1.6);
+  EFFECTS.visit = greetingEffect("wave", "wave", "Hello! Can I come in?", 1.6);
+  EFFECTS.tease = {
+    begin: function (c) {
+      var t = c.target; if (!t || t === c.e) { c.done = true; return; }
+      c.e.facing = t.x >= c.e.x ? 1 : -1; c.e.face = "silly"; c.self.setPose(c.e, "dance"); c.self.bubble(c.e, "Na na na!", 1.2);
+      t.face = "grumpy"; if (!t.heldBy) t.facing = c.e.x >= t.x ? 1 : -1;
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 1.3) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.copy = {
+    begin: function (c) {
+      var t = c.target; if (!t || t === c.e) { c.done = true; return; }
+      c.e.facing = t.facing; c.e.face = t.face; c.self.setPose(c.e, t.pose === "stand" ? "dance" : t.pose);
+      if (t.pose === "stand") c.self.setPose(t, "dance");
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 1.6) { c.self.setPose(c.e, "stand"); if (c.target.alive && c.target.pose === "dance") c.self.setPose(c.target, "stand"); return true; } return false; }
+  };
+  EFFECTS.lead = {
+    begin: function (c) {
+      var t = c.target; if (!t || t === c.e) { c.done = true; return; }
+      t.following = c.e.id; t.chasing = false;
+      var dest = c.other ? { target: c.other.id, prep: c.cmd.prep || "to" } : { dir: "forward" };
+      c.walk = c.self.makeMove(c.e, { type: "move", id: c.e.id, gait: "walk", to: dest, speed: c.cmd.speed });
+    },
+    update: function (c, el, dt) { if (c.done) return true; if (c.walk.update(dt)) { return true; } return false; }
+  };
+  EFFECTS.race = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var other = c.target && c.target !== e ? c.target : (c.with && self.get(c.with[0]));
+      var goal = e.x > W / 2 ? 60 : W - 60;
+      c.runs = [self.makeMove(e, { type: "move", id: e.id, gait: "run", to: { dir: goal < e.x ? "left" : "right" }, speed: 1 })];
+      c.runs[0].goalX = goal;
+      if (other) { var r2 = self.makeMove(other, { type: "move", id: other.id, gait: "run", to: { dir: goal < other.x ? "left" : "right" }, speed: 0.9 + self.random() * 0.25 }); c.runs.push(r2); }
+      c.goal = goal; c.who = other;
+      self.bubble(e, "Ready, set, go!", 1.2);
+    },
+    update: function (c, el, dt) {
+      var allDone = true;
+      c.runs.forEach(function (run) {
+        var m = run.e;
+        if (run.finished) return;
+        var dx = c.goal - m.x;
+        if (Math.abs(dx) < 4) { run.finished = true; c.self.setPose(m, "stand"); if (!c.winner) { c.winner = m; m.face = "proud"; c.self.bubble(m, "I won!", 1.4); } return; }
+        allDone = false;
+        if (m.pose !== "run") c.self.setPose(m, "run");
+        m.facing = dx > 0 ? 1 : -1;
+        var sp = 260 * (run.speedMul || (run.speedMul = (c.self.random() * 0.3 + 0.85)));
+        m.x += Math.sign(dx) * Math.min(Math.abs(dx), sp * dt);
+        m.phase += dt * 9;
+      });
+      return allDone;
+    }
+  };
+  EFFECTS.tag = {
+    begin: function (c) {
+      var t = c.target; if (!t || t === c.e) { c.done = true; return; }
+      c.walk = c.self.needsApproach(c.e, t) ? c.self.makeMove(c.e, { type: "move", id: c.e.id, gait: "run", to: { target: t.id, prep: "to" }, speed: 1 }) : null;
+      c.stage = c.walk ? 0 : 1;
+    },
+    update: function (c, el, dt) {
+      if (c.done) return true;
+      if (c.stage === 0) { if (c.walk.update(dt)) { c.stage = 1; c.t1 = el; } return false; }
+      if (!c.tagged) {
+        c.tagged = true; var e = c.e, t = c.target, self = c.self;
+        self.setPose(e, "point"); self.bubble(e, "Tag! You are it!", 1.4); t.face = "surprised";
+        // now the other one chases back
+        t.following = e.id; t.chasing = true; e.fleeing = t.id;
+        self.running.push({ e: t, keepOnRemove: true, until: self.time + 3.5, update: function () {
+          if (self.time < this.until && e.fleeing) return false;
+          e.fleeing = null; t.following = null; t.chasing = false; self.setPose(e, "stand"); self.setPose(t, "stand"); return true;
+        } });
+      }
+      if (el - (c.t1 || 0) > 0.7) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  EFFECTS.feed = {
+    begin: function (c) {
+      var e = c.e, t = c.target, food = c.other, self = c.self;
+      if (t && !isCreature(t.def) && food && isCreature(food.def)) { var sw = t; t = food; food = sw; }
+      if (!t || t === e) { c.done = true; return; }
+      if (!food) food = self.get(e.held);
+      if (!food) food = self.nearest(e, function (o) { return o.def.edible && !o.heldBy; });
+      if (!food) { self.bubble(e, "I have no food.", 1.4); c.done = true; return; }
+      c.t = t; c.food = food;
+      if (food.heldBy !== e.id) self.attach(e, food);
+      e.facing = t.x >= e.x ? 1 : -1; if (!t.heldBy) t.facing = e.x >= t.x ? 1 : -1;
+      self.setPose(e, "point");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.6 && !c.gave) {
+        c.gave = true;
+        if (c.food.alive && c.t.alive) {
+          c.self.attach(c.t, c.food);
+          c.eat = c.self.makeAct(c.t, { type: "act", id: c.t.id, verb: "eat", target: c.food.id });
+          c.self.running.push(c.eat);
+        }
+        c.self.setPose(c.e, "stand"); return true;
+      }
+      return false;
+    }
+  };
+  EFFECTS.read = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var book = c.target && !isCreature(c.target.def) ? c.target : self.nearest(e, function (o) { return o.kind === "book" || o.kind === "letter" || o.kind === "map"; });
+      var to = c.other || (c.target && isCreature(c.target.def) && c.target !== e ? c.target : null);
+      if (book && book.heldBy !== e.id) self.attach(e, book);
+      if (book) book.state.open = true;
+      self.setPose(e, "look"); e.lookUp = false;
+      self.bubble(e, c.cmd.text || "Once upon a time ...", 2.0);
+      if (to) { to.facing = e.x >= to.x ? 1 : -1; self.setPose(to, "sit"); to.face = "happy"; c.to = to; }
+    },
+    update: function (c, el) { if (el > 2.0) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.show = {
+    begin: function (c) {
+      var e = c.e, thing = c.target, to = c.other, self = c.self;
+      if (thing && isCreature(thing.def) && !to) { to = thing; thing = self.get(e.held); }
+      if (!thing) { c.done = true; return; }
+      if (thing.heldBy !== e.id && !isCreature(thing.def) && thing.family !== "scenery") self.attach(e, thing);
+      self.setPose(e, "point");
+      if (to && to !== e) { e.facing = to.x >= e.x ? 1 : -1; if (!to.heldBy) to.facing = e.x >= to.x ? 1 : -1; to.face = "surprised"; self.bubble(to, "Wow!", 1.2); }
+      else { e.facing = thing.x >= e.x ? 1 : -1; }
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 1.3) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+
+  // ---------- changing ----------
+
+  EFFECTS.grow = { begin: function (c) { c.self.growTo(c.e, Math.min(4, (c.cmd.scale ? c.cmd.scale : c.e.scale * 1.5)), true); c.self.setPose(c.e, "grow"); }, update: function (c, el) { if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; } };
+  EFFECTS.shrink = { begin: function (c) { c.self.growTo(c.e, Math.max(0.2, (c.cmd.scale ? c.cmd.scale : c.e.scale * 0.6)), true); c.self.setPose(c.e, "shrinkPose"); }, update: function (c, el) { if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; } };
+  EFFECTS.appear = { begin: function (c) { c.e.hidden = false; c.e.offstage = false; c.e.appearT = c.self.time; c.self.puff(c.e.x, G - c.self.height(c.e) / 2); if (c.e.x < 0 || c.e.x > W) c.self.place(c.e); }, update: function (c, el) { return el > 0.5; } };
+  EFFECTS.disappear = { begin: function (c) { c.e.fadeFrom = c.self.time; }, update: function (c, el) { if (el > 0.6) { c.e.hidden = true; c.e.fadeFrom = undefined; c.self.puff(c.e.x, G - c.self.height(c.e) / 2); if (c.e.held) { c.self.release(c.self.get(c.e.held)); c.e.held = null; } return true; } return false; } };
+  EFFECTS["turn into"] = {
+    begin: function (c) {
+      var e = c.e, self = c.self, cmd = c.cmd;
+      var kind = cmd.kind || (c.target && c.target.kind);
+      var def = L.nouns[kind];
+      if (!def || def.family === "part") { c.done = true; return; }
+      self.puff(e.x, G - self.height(e) / 2);
+      e.kind = kind; e.def = def; e.family = def.family;
+      e.specs = {}; e.state = {}; e.pattern = cmd.pattern || null;
+      e.scale = cmd.scale || 1; e.eatK = 0; e.onTop = e.onTop; e.pose = "stand"; e.phase = 0;
+      if (cmd.states) Object.keys(cmd.states).forEach(function (s) { e.state[s] = true; });
+      self.applySpec(e, { parts: cmd.parts || {}, face: cmd.face });
+      e.appearT = self.time;
+      if (def.family === "sky") { e.skyY = 70; }
+    },
+    update: function (c, el) { return el > 0.5; }
+  };
+  EFFECTS.change = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var names = Object.keys(C.cartoon);
+      var d = e.def || {};
+      var part = c.cmd.part || (d.person ? "shirt" : d.monster ? "skin" : d.animal ? "fur" : "body");
+      var colour = c.cmd.colour || names[Math.floor(self.random() * names.length)];
+      e.specs[part] = { colour: colour, shade: c.cmd.shade, present: true };
+      self.recolour(e); self.puff(e.x, G - self.height(e) / 2);
+    },
+    update: function (c, el) { return el > 0.5; }
+  };
+  EFFECTS.melt = {
+    begin: function (c) { c.self.setPose(c.e, "melt"); c.e.face = "sad"; c.self.spray("drop", c.e.x, G - 10, 6, 40, 10); },
+    update: function (c, el) { if (el > 1.4) { c.e.state.melted = true; return true; } return false; }
+  };
+  EFFECTS.freeze = {
+    begin: function (c) { var who = c.target && c.target !== c.e ? c.target : c.e; who.state.frozen = true; c.self.setPose(who, "frozen"); who.face = "surprised"; c.self.spray("snow", who.x, G - c.self.height(who), 8, 40, 10); c.who = who; },
+    update: function (c, el) { return el > 1.0; }
+  };
+  EFFECTS.glow = { begin: function (c) { var who = c.target && c.target !== c.e ? c.target : c.e; who.state.glowing = !c.cmd.cancel; who.state.lit = true; c.self.spray("spark", who.x, G - c.self.height(who) / 2, 8, 40, 20); }, update: function (c, el) { return el > 0.6; } };
+  EFFECTS.explode = {
+    begin: function (c) {
+      var who = c.target && c.target !== c.e ? c.target : c.e;
+      if (isCreature(who.def) && who !== c.e) { c.self.bubble(who, pick(HURT_LINES, c.self.random), 1.8); c.done = true; return; }
+      c.who = who; c.self.setPose(who, "jump"); who.face = "surprised";
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.5 && !c.popped) {
+        c.popped = true; c.self.confetti(c.who.x, G - c.self.height(c.who) / 2); c.self.bubble(c.who, "POP!", 0.8, "big");
+        // confetti only, nothing is lost: it is back a moment later, looking silly
+        c.who.hidden = true;
+      }
+      if (el > 1.3 && c.who.hidden && c.who.alive) { c.who.hidden = false; c.who.appearT = c.self.time; c.self.setPose(c.who, "stand"); c.who.face = "silly"; c.self.puff(c.who.x, G - c.self.height(c.who) / 2); }
+      return el > 1.4;
+    }
+  };
+  EFFECTS.zot = {
+    begin: function (c) {
+      var t = c.target; if (!t || t === c.e) { c.done = true; return; }
+      c.self.setPose(c.e, "point"); c.e.facing = t.x >= c.e.x ? 1 : -1;
+      c.self.spray("spark", t.x, G - c.self.height(t) / 2, 10, 30, 40);
+      c.self.flash = 0.15;
+      if (isCreature(t.def)) { t.blinkUntil = c.self.time + 1.2; c.self.bubble(t, pick(HURT_LINES, c.self.random), 1.8); t.face = "surprised"; }
+      else { c.self.puff(t.x, G - c.self.height(t) / 2); c.self.remove(t.id, "zotted"); }
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.wiggle = simplePose("dance", 1.2);
+  EFFECTS.dance = {
+    begin: function (c) { c.self.setPose(c.e, "dance"); if (c.target && c.target !== c.e) { c.e.facing = c.target.x >= c.e.x ? 1 : -1; } },
+    update: function (c, el) { if (el > 2.0) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.stopped = {
+    begin: function () { },
+    update: function (c, el) { if (el > 1.6) { if (c.target.alive && c.target.pose === "stop") c.self.setPose(c.target, "stand"); return true; } return false; }
+  };
+
   World.prototype.makeAct = function (e, cmd) {
     var self = this;
     var target = cmd.target ? this.get(cmd.target) : null;
+    var other = cmd.other ? this.get(cmd.other) : null;
     var verb = cmd.verb;
     var def = L.verbs[verb] || {};
+    var effectName = def.effect || verb;
+    if (verb === "turn into") effectName = "turn into";
+    var effect = EFFECTS[effectName] || (def.pose ? stayPose(def.pose, 0.6) : def.face ? facePose("stand", def.face, 0.8, true) : simplePose("dance", 1.0));
+    var c = { e: e, target: target, other: other, cmd: cmd, self: this, with: cmd.with || null, done: false };
     var approach = null;
-    if (target && (def.needsObject || cmd.prep) && this.needsApproach(e, target)) {
-      approach = this.makeMove(e, { gait: "walk", to: { target: target.id, prep: cmd.prep && cmd.prep !== "on" ? cmd.prep : "to" }, speed: cmd.speed });
+    var goesThere = target && target !== e && (def.needsObject || cmd.prep || def.social || def.recipient || verb === "sit" || verb === "jump" || verb === "hide");
+    if (goesThere && !NO_APPROACH[effectName] && this.needsApproach(e, target) && !(target.heldBy === e.id) && !e.riding) {
+      var p = cmd.prep;
+      if (p === "on" || p === "onto" || p === "over" || p === "into" || p === "in" || p === "across" || p === "through") p = "to";
+      approach = this.makeMove(e, { gait: cmd.speed > 1.5 ? "run" : "walk", to: { target: target.id, prep: p || "to" }, speed: cmd.speed });
     }
     var phase = approach ? "approach" : "act";
     var t0 = null;
-    var done = false;
     var speedMul = cmd.speed || 1;
     // A creature about to be hurt may stop it first: hand up, "Do not do
     // that!", and the attacker halts short. Decided now, played out below.
-    var hurts = verb === "eat" && target && target !== e && isCreature(target.def);
+    var hurts = HURT_VERBS[verb] && target && target !== e && isCreature(target.def) && !this.settings().cartoonGulp;
     var stopsIt = hurts && self.random() < 0.5;
     var stopped = false;
     function stopIt() {
       stopped = true;
-      verb = "stopped";
+      effect = EFFECTS.stopped;
       self.setPose(e, "stand");
       e.face = "sad";
       target.facing = e.x >= target.x ? 1 : -1;
-      if (target.pose === "sit" || target.pose === "sleep") target.onTop = null;
+      if (SIT_POSES[target.pose]) target.onTop = null;
       self.setPose(target, "stop");
       self.bubble(target, pick(STOP_LINES, self.random), 2.0);
       target.stopUntil = self.time + 1.6;
@@ -372,157 +1812,64 @@
     function begin() {
       t0 = self.time;
       if (stopsIt && !stopped && target.alive) { stopIt(); return; }
-      if (target && target.alive && Math.abs(target.x - e.x) > 2) e.facing = target.x >= e.x ? 1 : -1;
-      switch (verb) {
-        case "jump": self.setPose(e, "jump"); break;
-        case "dance": self.setPose(e, "dance"); break;
-        case "wave": self.setPose(e, "wave"); break;
-        case "sit":
-          if (target && (cmd.prep === "on" || cmd.prep === "onto") && target.family !== "sky" && target.onTop !== e.id) e.onTop = target.id;
-          self.setPose(e, "sit"); break;
-        case "stand": e.onTop = null; self.setPose(e, "stand"); break;
-        case "sleep": self.setPose(e, "sleep"); e.face = "neutral"; break;
-        case "eat":
-          if (!target || !target.alive || target === e) { done = true; break; }
-          self.setPose(e, "eat");
-          if (isCreature(target.def)) {
-            self.bubble(target, pick(HURT_LINES, self.random), 1.8);
-            target.blinkUntil = self.time + 1.0;
-            target.face = "surprised";
-          }
-          break;
-        case "hug":
-          // both turn to each other and wrap their arms round
-          if (!target || !target.alive || target === e) { done = true; break; }
-          self.setPose(e, "hug");
-          if (!target.heldBy && target.pose !== "sleep") {
-            target.facing = e.x >= target.x ? 1 : -1;
-            if (Math.abs(target.x - e.x) < 2) target.facing = -e.facing;
-            self.setPose(target, "hug");
-          }
-          target.face = "happy";
-          self.hearts((e.x + target.x) / 2, Math.min(self.baseline(e) - self.height(e) * 0.8, self.baseline(target) - self.height(target) * 0.8), 5);
-          break;
-        case "pick up":
-          // anything can pick up anything; a thing bigger than its holder
-          // is lifted overhead
-          if (!target || !target.alive || target === e || target.held === e.id) { done = true; break; }
-          self.setPose(e, "bend");
-          break;
-        case "put down":
-          // put down X only works when X is what it is holding
-          if (target && target !== e && e.held !== target.id) {
-            if (target.heldBy === e.id) break;
-            if (e.heldBy === target.id) self.bubble(e, "I am not holding the " + target.kind + "!", 1.8);
-            else if (e.held) self.bubble(e, "I am holding the " + self.get(e.held).kind + ".", 1.8);
-            else self.bubble(e, "I am not holding the " + target.kind + ".", 1.8);
-            done = true; break;
-          }
-          if (!e.held) { self.bubble(e, "My hands are empty.", 1.6); done = true; break; }
-          self.setPose(e, "bend");
-          break;
-        default: done = true;
-      }
+      if (target && target.alive && target !== e && Math.abs(target.x - e.x) > 2 && !target.heldBy) e.facing = target.x >= e.x ? 1 : -1;
+      if (e.pose === "sleep" && verb !== "sleep" && verb !== "dream") self.setPose(e, "stand");
+      if (cmd.bow) { self.setPose(e, "bow"); e.bowUntil = self.time + 0.7; }
+      effect.begin(c);
     }
     if (phase === "act") begin();
-    return {
-      e: e,
+    var task = {
+      e: e, isThis: true,
       update: function (dt) {
         if (phase === "approach") {
           if (stopsIt && target.alive && Math.abs(target.x - e.x) <= self.halfWidth(target) + self.halfWidth(e) + 70) { stopIt(); return false; }
           if (approach.update(dt)) { phase = "act"; begin(); }
           return false;
         }
-        if (done) return true;
+        if (c.done) { return true; }
         var el = (self.time - t0) * speedMul;
-        switch (verb) {
-          case "stopped":
-            if (el > 1.6) { if (target.alive && target.pose === "stop") self.setPose(target, "stand"); return true; }
-            return false;
-          case "jump": {
-            var T = 0.75, k = Math.min(1, el / T);
-            e.y = -4 * 70 * e.scale * k * (1 - k);
-            if (k >= 1) { e.y = 0; self.setPose(e, "stand"); return true; }
-            return false;
-          }
-          case "dance": if (el > 2.0) { self.setPose(e, "stand"); return true; } return false;
-          case "wave": if (el > 1.3) { self.setPose(e, "stand"); return true; } return false;
-          case "sit": return el > 0.4;
-          case "stand": return el > 0.3;
-          case "sleep": return el > 1.0;
-          case "eat": {
-            if (!target.alive) { self.setPose(e, "stand"); return true; }
-            var protectedOne = isCreature(target.def);
-            var T2 = protectedOne ? 1.0 : 1.3;
-            var k2 = Math.min(1, el / T2);
-            if (!protectedOne) {
-              target.eatK = k2;
-              var hp = SM.rigs ? SM.rigs.handPoint(e, self.time) : { x: e.x, y: SM.STAGE.GROUND - 40 };
-              target.x += (hp.x - target.x) * Math.min(1, dt * 6);
-              target.eatY = hp.y;
-              if (target.heldBy) { var holder0 = self.get(target.heldBy); if (holder0 && holder0 !== e) holder0.held = null; target.heldBy = null; }
-            }
-            if (k2 >= 1) {
-              if (!protectedOne) { self.puff(target.x, target.eatY || (SM.STAGE.GROUND - 30 * target.scale)); self.remove(target.id); }
-              self.setPose(e, "stand");
-              e.face = "happy";
-              return true;
-            }
-            return false;
-          }
-          case "hug":
-            if (el > 1.4) {
-              self.setPose(e, "stand"); e.face = "happy";
-              if (target.alive && target.pose === "hug") self.setPose(target, "stand");
-              return true;
-            }
-            return false;
-          case "pick up":
-            if (el > 0.45) {
-              if (target.alive) {
-                if (target.heldBy) { var other = self.get(target.heldBy); if (other) other.held = null; }
-                if (e.held && e.held !== target.id) { var old = self.get(e.held); if (old) { old.heldBy = null; old.x = e.x - e.facing * (self.halfWidth(e) + 10); } }
-                e.held = target.id; target.heldBy = e.id; target.onTop = null; target.inside = null;
-                target.overhead = self.height(target) > self.height(e) * 0.9 || target.family === "scenery";
-                if (target.pose !== "stand") self.setPose(target, "stand");
-              }
-              self.setPose(e, "stand");
-              return true;
-            }
-            return false;
-          case "put down":
-            if (el > 0.4) {
-              var held = self.get(e.held);
-              if (held) self.release(held);
-              e.held = null;
-              self.setPose(e, "stand");
-              return true;
-            }
-            return false;
-        }
-        return true;
+        if (e.bowUntil && self.time < e.bowUntil) return false;
+        return effect.update(c, el, dt);
       }
     };
+    return task;
   };
+  var NO_APPROACH = { call: 1, point: 1, "look at": 1, look: 1, wave: 1, throw: 1, zot: 1, chase: 1, follow: 1, race: 1, scare: 0, show: 1, say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, lead: 1, copy: 1, ride: 0, enter: 1, carry: 0 };
+
+  // ---------- the clock ----------
 
   World.prototype.update = function (dt) {
     var self = this;
     this.time += dt;
+    if (this.flash > 0) this.flash -= dt;
     // start the next command when nothing is running
     while (this.running.length === 0 && this.queue.length) {
       this.startTask(this.queue.shift());
     }
-    this.running = this.running.filter(function (task) { return !task.update(dt); });
-    // held things follow hands; blends advance
+    // tasks started by a running task (a thrown ball's flight) are kept
+    var tasks = this.running;
+    this.running = [];
+    var kept = tasks.filter(function (task) { return !task.update(dt); });
+    this.running = kept.concat(this.running);
+    // held things follow hands; blends advance; followers follow
     this.entities.forEach(function (e) {
       if (!e.alive) return;
       if (e.blend) { e.blendK = Math.min(1, (e.blendK || 0) + dt / 0.28); if (e.blendK >= 1) e.blend = false; }
+      if (e.growTo !== undefined && e.growK !== undefined) {
+        e.growK = Math.min(1, e.growK + dt / (e.growSlow || 0.8));
+        e.scale = lerp(e.growFrom, e.growTo, e.growK);
+        if (e.growK >= 1) { e.scale = e.growTo; e.growTo = undefined; e.growK = undefined; e.growSlow = undefined; }
+      }
+      if (e.fallUntil && self.time > e.fallUntil) { e.fallUntil = 0; if (e.pose === "fall") self.setPose(e, "stand"); }
+      if (e.bowUntil && self.time > e.bowUntil) { e.bowUntil = 0; if (e.pose === "bow") self.setPose(e, "stand"); }
+      if (e.catchUntil && self.time > e.catchUntil) { e.catchUntil = 0; if (e.pose === "wave") self.setPose(e, "stand"); }
+      if (e.stopUntil && self.time > e.stopUntil) { e.stopUntil = 0; if (e.pose === "stop") self.setPose(e, "stand"); }
       if (e.heldBy) {
         var holder = self.get(e.heldBy);
         if (!holder) { e.heldBy = null; return; }
         var hp;
         if (e.overhead) hp = { x: holder.x, y: self.baseline(holder) - self.height(holder) - 4 + (holder.y || 0) };
-        else hp = SM.rigs ? SM.rigs.handPoint(holder, self.time) : { x: holder.x, y: SM.STAGE.GROUND - 40 };
+        else hp = SM.rigs ? SM.rigs.handPoint(holder, self.time) : { x: holder.x, y: G - 40 };
         e.x = hp.x;
         e.heldY = hp.y;
         e.facing = holder.facing;
@@ -530,14 +1877,56 @@
       // things on top ride along with whatever they sit on
       if (e.onTop) {
         var base = self.get(e.onTop);
-        if (!base || base.heldBy === e.id || base.onTop === e.id) e.onTop = null;
-        else { e.x = base.x; e.facing = base.pose === "walk" || base.pose === "run" || base.pose === "hop" ? base.facing : e.facing; }
+        if (!base || base.heldBy === e.id || base.onTop === e.id) { e.onTop = null; e.riding = null; }
+        else { e.x = base.x + (e.sway || 0) * 0.3; e.facing = MOVE_POSES[base.pose] ? base.facing : e.facing; }
       }
-      if (e.kind === "cloud") { e.x += dt * 6; if (e.x > W + 60) e.x = -60; }
+      if (e.inside) { var box = self.get(e.inside); if (box) e.x = box.x; }
+      if (e.behind) { var wall = self.get(e.behind); if (!wall) e.behind = null; }
+      self.follow(e, dt);
+      self.gravity(e, dt);
+      if (e.kind === "cloud" && !e.animate) { e.x += dt * 6; if (e.x > W + 60) e.x = -60; }
+      if (e.inWaterId && !self.get(e.inWaterId)) { e.inWaterId = null; if (e.pose === "swim") self.setPose(e, "stand"); }
     });
-    this.particles.forEach(function (p) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind === "heart") p.vy -= 10 * dt; });
+    this.particles.forEach(function (p) {
+      p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.kind === "heart" || p.kind === "note" || p.kind === "steam" || p.kind === "bubble") p.vy -= 10 * dt;
+      else if (p.kind === "confetti" || p.kind === "drop" || p.kind === "dirt" || p.kind === "tear") p.vy += 300 * dt;
+    });
     this.particles = this.particles.filter(function (p) { return p.age < p.life; });
     this.bubbles = this.bubbles.filter(function (b) { return b.until > self.time; });
+  };
+
+  // following, chasing and running away, every frame
+  World.prototype.follow = function (e, dt) {
+    var self = this;
+    if (e.fleeing) {
+      var chaser = this.get(e.fleeing);
+      if (!chaser) { e.fleeing = null; return; }
+      var away = e.x >= chaser.x ? 1 : -1;
+      var nx = e.x + away * 200 * dt;
+      if (nx < 40 || nx > W - 40) { nx = clampX(nx); }
+      else { if (e.pose !== "run") this.setPose(e, "run"); e.facing = away; e.phase += dt * 9; }
+      e.x = nx;
+      if (SIT_POSES[e.pose]) this.setPose(e, "run");
+      return;
+    }
+    if (e.following) {
+      var leader = this.get(e.following);
+      if (!leader) { e.following = null; return; }
+      var gap = this.halfWidth(leader) + this.halfWidth(e) + (e.chasing ? 6 : 30);
+      var dx = leader.x - e.x;
+      if (Math.abs(dx) > gap) {
+        var sp = e.chasing ? 230 : 110;
+        if (e.pose !== (e.chasing ? "run" : "walk")) this.setPose(e, e.chasing ? "run" : "walk");
+        e.facing = dx > 0 ? 1 : -1;
+        e.x += Math.sign(dx) * Math.min(Math.abs(dx) - gap, sp * dt);
+        e.phase += dt * (e.chasing ? 9 : 5);
+        if (e.heldBy) this.release(e);
+      } else if (MOVE_POSES[e.pose]) {
+        this.setPose(e, "stand");
+        if (e.chasing && leader.fleeing === e.id) { leader.fleeing = null; e.following = null; e.chasing = false; this.setPose(leader, "stand"); leader.face = "surprised"; this.bubble(e, "Got you!", 1.2); }
+      }
+    }
   };
 
   SM.World = World;
@@ -546,4 +1935,7 @@
   SM.isCreature = isCreature;
   SM.HURT_LINES = HURT_LINES;
   SM.STOP_LINES = STOP_LINES;
+  SM.HURT_VERBS = HURT_VERBS;
+  SM.SAFE_LINE = SAFE_LINE;
+  SM.EFFECTS = EFFECTS;
 })();

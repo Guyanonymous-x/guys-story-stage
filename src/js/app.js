@@ -143,6 +143,7 @@
     applySpawns(res);
     var index = story.length;
     world.enqueue([{ type: "mark", sentence: index }].concat(res.actions));
+    (res.names || []).forEach(function (n) { names[n.name] = n.id; names[n.name.toLowerCase()] = n.id; });
     story.push({ text: text, spawns: res.spawns, actions: res.actions, notes: res.notes, corrections: res.corrections, unknown: res.unknown });
     provisional = {};
     input.value = "";
@@ -192,7 +193,7 @@
     story = [];
     currentSentence = -1;
     editing = -1;
-    world.reset();
+    world.reset(true);
     world.onSentence = function (i) { currentSentence = i; renderStory(); };
     provisional = {};
     input.value = "";
@@ -203,7 +204,7 @@
   }
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, story: story })); } catch (err) { /* private mode */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, story: story, tones: world.tones })); } catch (err) { /* private mode */ }
   }
   function load() {
     try {
@@ -212,6 +213,7 @@
       var data = JSON.parse(raw);
       if (data && data.story && data.story.length) {
         story = data.story;
+        if (data.tones) world.tones = data.tones;
         // keep new ids clear of the saved ones
         story.forEach(function (s) {
           s.spawns.forEach(function (c) {
@@ -270,7 +272,7 @@
   });
   document.getElementById("version").textContent = "v" + VERSION;
 
-  buildWall();
+  if (!(SM.ui && SM.ui.wall)) buildWall();
   load();
   input.focus();
   requestAnimationFrame(frame);

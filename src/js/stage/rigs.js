@@ -142,7 +142,7 @@
 
   // ---------- quadruped ----------
 
-  var QUAD = { bodyLen: 68, bodyH: 30, legSeg: 18, headR: 15, standH: 36 };
+  var QUAD = { bodyLen: 68, bodyH: 30, legSeg: 18, headR: 15, standH: 47 };
 
   function quadPosture(e, t) {
     var P = { tilt: 0, bounce: 0, bodyH: QUAD.standH, legFN: [0, 0], legFF: [0, 0], legBN: [0, 0], legBF: [0, 0],
@@ -200,10 +200,11 @@
 
   function quadJoints(e, t) {
     var P = quadPosture(e, t);
-    var u = e.scale || 1;
+    var u = (e.scale || 1) * (e.def && e.def.size ? e.def.size : 1);
     var airY = e.y || 0;
     var bodyC = { x: 0, y: -(P.bodyH + P.bounce) * u + airY };
-    function at(dx, dy) { var r = rot({ x: dx * u, y: dy * u }, -P.tilt); return { x: bodyC.x + r.x, y: bodyC.y + r.y }; }
+    // tilt is + nose down
+    function at(dx, dy) { var r = rot({ x: dx * u, y: dy * u }, P.tilt); return { x: bodyC.x + r.x, y: bodyC.y + r.y }; }
     var hipF = at(QUAD.bodyLen / 2 - 8, QUAD.bodyH / 2 - 4);
     var hipB = at(-(QUAD.bodyLen / 2 - 8), QUAD.bodyH / 2 - 4);
     function leg(hip, a) {
@@ -298,11 +299,11 @@
       var J = bipedJoints(e, t);
       return { x: e.x + e.facing * J.handF.x, y: G + J.handF.y };
     }
+    if (SM.rigs.handPoints && SM.rigs.handPoints[e.family]) return SM.rigs.handPoints[e.family](e, t);
     if (e.family === "quadruped") {
       var Q = quadJoints(e, t);
       return { x: e.x + e.facing * (Q.headC.x + Q.headR * 0.9), y: G + Q.headC.y + Q.headR * 0.4 };
     }
-    if (SM.rigs.handPoints && SM.rigs.handPoints[e.family]) return SM.rigs.handPoints[e.family](e, t);
     var baseY = e.family === "sky" ? (e.skyY || 70) : G;
     var fp = propFacePoint(e, t, baseY);
     return { x: fp.x + (e.facing || 1) * fp.r * 0.9, y: fp.y + fp.r * 0.6 };

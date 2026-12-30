@@ -1,6 +1,6 @@
-# Guyanonymous' Story Machine
+# Guy's Story Stage
 
-A modern version of Spinnaker's The Story Machine (1982). A child types a
+The modern Story Machine, by Guyanonymous. A modern version of Spinnaker's The Story Machine (1982). A child types a
 story, and the story is acted out on a stage above the text as they type.
 "The boy" makes a boy appear. "The boy walks to the tree and eats an apple."
 makes him walk over and eat it.

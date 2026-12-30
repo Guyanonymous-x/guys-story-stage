@@ -134,8 +134,8 @@ test("misspelling is corrected and reported, text untouched", function () {
   assert.strictEqual(r.corrections[0].from, "jumpd");
   var r2 = parse("The elefant runs.");
   assert.strictEqual(r2.corrections[0].to, "elephant");
-  var r3 = parse("The boy zibbles.");
-  assert.ok(r3.unknown.indexOf("zibbles") >= 0);
+  var r3 = parse("The boy glorphulates.");
+  assert.ok(r3.unknown.indexOf("glorphulates") >= 0);
 });
 
 test("unknown word is reported without crashing", function () {

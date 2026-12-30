@@ -22,7 +22,8 @@ function makeWorld() {
   return w;
 }
 
-var nouns = Object.keys(SM.lexicon.nouns);
+// body parts (head, tail) are not things of their own on the stage
+var nouns = Object.keys(SM.lexicon.nouns).filter(function (n) { return SM.lexicon.nouns[n].family !== "part"; });
 var verbs = Object.keys(SM.lexicon.verbs).filter(function (v) { return SM.lexicon.verbs[v].kind !== "be"; });
 
 function third(verb) {
@@ -44,7 +45,12 @@ test("everything: every noun does every verb alone and finishes", function () {
       for (var i = 0; i < 60 * 12 && w.busy(); i++) { w.update(1 / 60); poses[actor.pose] = true; }
       assert.ok(!w.busy(), text + " never finished");
       assert.ok(actor.alive, text + " killed the actor");
-      if (SM.lexicon.verbs[verb].kind === "move") assert.ok(poses[SM.lexicon.verbs[verb].gait], text + " never showed the " + SM.lexicon.verbs[verb].gait + " gait");
+      if (SM.lexicon.verbs[verb].kind === "move") {
+        var gait = SM.lexicon.verbs[verb].gait;
+        // the gentle rule: things without wings get a short hop instead of a flight
+        if (gait === "fly" && !w.canFly(actor)) gait = "hop";
+        assert.ok(poses[gait], text + " never showed the " + gait + " gait");
+      }
       if (verb === "jump") assert.ok(poses.jump, text + " never jumped");
       if (verb === "dance") assert.ok(poses.dance, text + " never danced");
       if (verb === "sleep") assert.strictEqual(actor.pose, "sleep", text);

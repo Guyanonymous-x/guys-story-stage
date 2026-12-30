@@ -101,6 +101,8 @@
   act("pick up", "1", "pick up", OBJECT);
   act("put down", "1", "put down");
   act("hold", "K", "hold", OBJECT);
+  act("put on", "K", "put on", OBJECT);
+  act("take off", "K", "take off", OBJECT);
   act("carry", "1", "carry", AIMED);
   act("drop", "1", "drop");
   act("give", "K", "give", join(AIMED, { recipient: true }));
@@ -170,7 +172,7 @@
   act("help", "K", "help", AIMED_TOGETHER);
   act("play", "K", "play", join(BOTH, { face: "happy" }));
   act("fight", "2", "fight", BOTH);
-  act("share", "1", "share", AIMED_TOGETHER);
+  act("share", "1", "share", join(AIMED_TOGETHER, { recipient: true }));
   act("high five", "1", "high five", join(AIMED_TOGETHER, { face: "happy" }));
 
   // ---------- doing things with and for others ----------
@@ -232,6 +234,8 @@
   }
 
   forms("run", ["ran", "running"]);
+  forms("put on", ["puts on", "putting on"]);
+  forms("take off", ["takes off", "taking off", "took off", "taken off"]);
   forms("eat", ["ate", "eaten"]);
   forms("go", ["went", "gone"]);
   forms("come", ["came"]);

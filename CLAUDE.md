@@ -1,4 +1,4 @@
-# Guyanonymous' Story Machine - rules for sessions working here
+# Guy's Story Stage (Guyanonymous' Story Machine) - rules for sessions working here
 
 Read with Dave's global rules, which come first.
 
