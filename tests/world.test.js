@@ -39,9 +39,9 @@ test("world: eating an apple removes it, eating a dog only says OUCH", function 
   var ouch = false;
   for (var i = 0; i < 600; i++) {
     w.update(1 / 60);
-    if (w.bubbles.some(function (b) { return b.text === "OUCH!"; })) ouch = true;
+    if (w.bubbles.some(function (b) { return SM.HURT_LINES.indexOf(b.text) >= 0; })) ouch = true;
   }
-  assert.ok(ouch, "OUCH bubble shown");
+  assert.ok(ouch, "a hurt line is shown");
   assert.strictEqual(dog.alive, true);
   assert.ok(!w.busy());
 });

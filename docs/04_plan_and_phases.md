@@ -83,6 +83,18 @@ interests research in docs/07_children_interests_k6.md:
 - crafting
 - science
 
+## Build mode (versions after 1)
+
+Build a person, build a monster, build an outfit: the child describes
+what they want in sentences and watches it assemble, part by part, then
+names it and uses it in stories. Examples: "He has three eyes and a long
+purple tail." "She wears a striped shirt, a green cape and big boots."
+"It has six legs and wings." The rig system has to allow a variable
+number of each part (eyes, arms, legs, tails, wings, horns) and parts
+drawn in layers over the body, which is why the paper-doll rigs are kept
+as joint lists rather than fixed drawings. Built characters are saved
+with the story and can be shared between stories. (Dave, 2026-12-30.)
+
 ## Phase 6. The open layer (later, after the model decision)
 - Tier 2 parser against the same command format.
 - On-demand props in the locked style with a sketch placeholder and a

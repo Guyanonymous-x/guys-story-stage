@@ -194,6 +194,64 @@
     };
   }
 
+  // ---------- things without limbs ----------
+  // Anything can act. A rock walks by rocking along, dances by swaying,
+  // sleeps by lying down, kisses by leaning in. The posture is a small
+  // transform of the whole cutout about its base: shift, turn, squash.
+  // Where each shape's face sits, in the shape's own frame at scale 1:
+  // [x, y, radius]. The face is also the mouth, where held or eaten
+  // things go.
+  var PROP_FACE = {
+    apple: [0, -13, 9], ball: [0, -15, 10], box: [0, -20, 13], rock: [0, -14, 10],
+    flower: [0, -50, 6.5], tree: [0, -44, 10], house: [0, -62, 12], fence: [0, -34, 8],
+    sun: [0, 0, 16], cloud: [0, -2, 12]
+  };
+  var PROP_WIDTH = { apple: 14, ball: 16, box: 24, rock: 24, flower: 14, tree: 52, house: 72, fence: 62, sun: 30, cloud: 40 };
+
+  function propPose(e, t) {
+    var P = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, lie: 0, eyesClosed: false };
+    var ph = e.phase || 0;
+    var s = Math.sin(ph), c = Math.cos(ph);
+    var air = (e.y || 0) < -2;
+    switch (e.pose) {
+      case "walk": P.rot = 7 * s; P.dy = -3 * Math.abs(c); break;
+      case "run": P.rot = 12 + 6 * s; P.dy = -6 * Math.abs(c); P.sx = 1.06; P.sy = 0.96; break;
+      case "hop": if (air) { P.sx = 0.9; P.sy = 1.12; } else { P.sx = 1.1; P.sy = 0.9; } break;
+      case "jump": P.sx = 0.92; P.sy = 1.1; break;
+      case "sit": P.sx = 1.12; P.sy = 0.82; break;
+      case "sleep": P.lie = 1; P.eyesClosed = true; break;
+      case "dance": {
+        var tt = t * 6;
+        P.rot = 14 * Math.sin(tt * 0.7); P.dy = -5 * Math.abs(Math.sin(tt * 0.5));
+        P.sy = 1 + 0.05 * Math.sin(tt); P.sx = 1 - 0.04 * Math.sin(tt); break;
+      }
+      case "eat": P.rot = 10; P.sy = 1 + 0.06 * Math.sin(t * 12); break;
+      case "lean": P.rot = 22; break;
+      case "bend": P.rot = 32; P.sy = 0.92; break;
+      case "wave": P.rot = 8 * Math.sin(t * 10); break;
+      default: P.sy = 1 + 0.012 * Math.sin(t * 2.2);
+    }
+    if (e.blend && e.blendFrom && e.blendK < 1 && e.blendFrom.sx !== undefined) {
+      var Q = e.blendFrom, k = e.blendK;
+      ["dx", "dy", "rot", "sx", "sy", "lie"].forEach(function (key) { P[key] = lerp(Q[key], P[key], k); });
+    }
+    return P;
+  }
+
+  // Where a prop's face (and mouth) is, in stage coordinates, after its
+  // pose. baseY is the ground line or the sky line the prop stands on.
+  function propFacePoint(e, t, baseY) {
+    var f = PROP_FACE[e.kind] || [0, -14, 10];
+    var k = e.family === "sky" ? 1 : (e.scale || 1);
+    var P = propPose(e, t);
+    var hw = (PROP_WIDTH[e.kind] || 20) * k;
+    var fx = f[0] * k * P.sx, fy = f[1] * k * P.sy;
+    var ang = (P.rot - 80 * P.lie) * RAD * (e.facing || 1);
+    var rx = fx * Math.cos(ang) - fy * Math.sin(ang);
+    var ry = fx * Math.sin(ang) + fy * Math.cos(ang);
+    return { x: e.x + (e.facing || 1) * (rx + P.dx), y: baseY + ry + P.dy - hw * P.lie + (e.y || 0), r: f[2] * k };
+  }
+
   // The point a held thing hangs from, in stage coordinates.
   function handPoint(e, t) {
     var G = SM.STAGE.GROUND;
@@ -205,9 +263,12 @@
       var Q = quadJoints(e, t);
       return { x: e.x + e.facing * (Q.headC.x + Q.headR * 0.9), y: G + Q.headC.y + Q.headR * 0.4 };
     }
-    return { x: e.x + e.facing * 10 * (e.scale || 1), y: G - 20 * (e.scale || 1) };
+    var baseY = e.family === "sky" ? (e.skyY || 70) : G;
+    var fp = propFacePoint(e, t, baseY);
+    return { x: fp.x + (e.facing || 1) * fp.r * 0.9, y: fp.y + fp.r * 0.6 };
   }
 
   SM.rigs = { bipedJoints: bipedJoints, quadJoints: quadJoints, handPoint: handPoint,
+              propPose: propPose, propFacePoint: propFacePoint, PROP_FACE: PROP_FACE, PROP_WIDTH: PROP_WIDTH,
               BIPED: BIPED, QUAD: QUAD, dir: dir, clamp01: clamp01 };
 })();

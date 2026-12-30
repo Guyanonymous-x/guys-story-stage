@@ -328,15 +328,15 @@
         rrect(ctx, -58 * k, -16 * k, 116 * k, 6 * k, 2 * k, body);
         break;
       case "sun":
-        ctx.strokeStyle = "#ffe082"; ctx.lineWidth = 4; ctx.lineCap = "round";
+        ctx.strokeStyle = "#ffe082"; ctx.lineWidth = 4 * k; ctx.lineCap = "round";
         for (var s = 0; s < 10; s++) {
           var sa = s / 10 * Math.PI * 2 + time * 0.2;
-          ctx.beginPath(); ctx.moveTo(Math.cos(sa) * 34, Math.sin(sa) * 34); ctx.lineTo(Math.cos(sa) * 46, Math.sin(sa) * 46); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(Math.cos(sa) * 34 * k, Math.sin(sa) * 34 * k); ctx.lineTo(Math.cos(sa) * 46 * k, Math.sin(sa) * 46 * k); ctx.stroke();
         }
-        disc(ctx, 0, 0, 28, body);
+        disc(ctx, 0, 0, 28 * k, body);
         break;
       case "cloud":
-        disc(ctx, -22, 4, 18, body); disc(ctx, 22, 6, 16, body); disc(ctx, 0, -6, 24, body);
+        disc(ctx, -22 * k, 4 * k, 18 * k, body); disc(ctx, 22 * k, 6 * k, 16 * k, body); disc(ctx, 0, -6 * k, 24 * k, body);
         break;
       default:
         disc(ctx, 0, -14 * k, 14 * k, body);
@@ -346,11 +346,45 @@
   // ---------- the frame ----------
 
   Renderer.prototype.baseY = function (world, e) {
-    if (e.heldBy && e.heldY !== undefined) return e.heldY + 6 * e.scale;
+    if (e.heldBy && e.heldY !== undefined) return e.heldY + (e.overhead ? 0 : 6 * e.scale);
     if (e.eatK && e.eatY !== undefined) return e.eatY + 6 * e.scale;
-    if (e.onTop) { var t = world.get(e.onTop); if (t) return G - world.height(t); }
+    if (e.onTop) { var t = world.get(e.onTop); if (t) return this.baseY(world, t) - world.height(t) + (t.y || 0); }
+    if (e.family === "sky") return e.skyY || 70;
     return G;
   };
+
+  // A front-on face for things without a head of their own.
+  function faceFront(ctx, cx, cy, r, e, closed) {
+    var ex1 = cx - r * 0.38, ex2 = cx + r * 0.38, ey = cy - r * 0.15;
+    ctx.fillStyle = "#2b2b2b"; ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = Math.max(1.5, r * 0.12); ctx.lineCap = "round";
+    if (closed) {
+      ctx.beginPath(); ctx.moveTo(ex1 - r * 0.16, ey); ctx.lineTo(ex1 + r * 0.16, ey); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex2 - r * 0.16, ey); ctx.lineTo(ex2 + r * 0.16, ey); ctx.stroke();
+    } else {
+      var er = e.face === "surprised" ? r * 0.2 : r * 0.14;
+      disc(ctx, ex1, ey, er + r * 0.08, "#ffffff", true); disc(ctx, ex2, ey, er + r * 0.08, "#ffffff", true);
+      disc(ctx, ex1, ey, er, "#2b2b2b", true); disc(ctx, ex2, ey, er, "#2b2b2b", true);
+      disc(ctx, ex1 + er * 0.3, ey - er * 0.3, er * 0.3, "#ffffff", true);
+      disc(ctx, ex2 + er * 0.3, ey - er * 0.3, er * 0.3, "#ffffff", true);
+      if (e.face === "angry") {
+        ctx.beginPath(); ctx.moveTo(ex1 - r * 0.2, ey - r * 0.4); ctx.lineTo(ex1 + r * 0.15, ey - r * 0.25); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ex2 + r * 0.2, ey - r * 0.4); ctx.lineTo(ex2 - r * 0.15, ey - r * 0.25); ctx.stroke();
+      }
+    }
+    var my = cy + r * 0.38;
+    ctx.beginPath();
+    switch (e.face) {
+      case "happy": ctx.arc(cx, my - r * 0.1, r * 0.34, 0.15 * Math.PI, 0.85 * Math.PI); break;
+      case "sad": ctx.arc(cx, my + r * 0.3, r * 0.3, 1.15 * Math.PI, 1.85 * Math.PI); break;
+      case "surprised": ctx.arc(cx, my, r * 0.16, 0, Math.PI * 2); break;
+      case "angry": ctx.moveTo(cx - r * 0.28, my); ctx.lineTo(cx + r * 0.28, my); break;
+      case "scared": ctx.arc(cx, my + r * 0.05, r * 0.18, 0, Math.PI * 2); break;
+      case "silly": ctx.arc(cx, my - r * 0.1, r * 0.36, 0.1 * Math.PI, 0.9 * Math.PI); break;
+      default: ctx.arc(cx, my - r * 0.05, r * 0.26, 0.25 * Math.PI, 0.75 * Math.PI);
+    }
+    ctx.stroke();
+    if (e.face === "silly") { ctx.fillStyle = "#e57373"; ctx.beginPath(); ctx.ellipse(cx + r * 0.12, my + r * 0.2, r * 0.12, r * 0.18, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
 
   Renderer.prototype.bubble = function (ctx, x, y, text, age) {
     ctx.font = "bold 16px 'Segoe UI', Arial, sans-serif";
@@ -378,7 +412,7 @@
     var alive = world.entities.filter(function (e) { return e.alive; });
     var order = { sky: 0, scenery: 1, prop: 2, quadruped: 3, biped: 3 };
     var sorted = alive.slice().sort(function (a, b) {
-      var oa = a.heldBy ? 4 : order[a.family], ob = b.heldBy ? 4 : order[b.family];
+      var oa = a.heldBy ? (a.overhead ? 5 : 4) : order[a.family], ob = b.heldBy ? (b.overhead ? 5 : 4) : order[b.family];
       if (oa !== ob) return oa - ob;
       return a.lastTouched - b.lastTouched;
     });
@@ -405,22 +439,17 @@
     world.bubbles.forEach(function (b) {
       var e = world.get(b.id);
       if (!e) return;
-      var y = self.baseY(world, e) - world.height(e) - 14;
+      var y = self.baseY(world, e) - (e.family === "sky" ? world.height(e) * 0.5 : world.height(e)) - 14 + (e.y || 0);
       self.bubble(ctx, e.x, y, b.text, time - b.born);
     });
   };
 
   Renderer.prototype.entity = function (ctx, world, e, time) {
     var baseY = this.baseY(world, e);
+    var limbed = e.family === "biped" || e.family === "quadruped";
     ctx.save();
-    if (e.family === "sky") {
-      ctx.translate(e.x, e.skyY || 70);
-      this.prop(ctx, e, time);
-      ctx.restore();
-      return;
-    }
-    // shadow
-    if (!e.heldBy && !e.eatK) {
+    // shadow on the ground
+    if (!e.heldBy && !e.eatK && e.family !== "sky") {
       var hw = world.halfWidth(e);
       ellipse(ctx, e.x, baseY + 3, hw * 1.05, 5, "rgba(0,0,0,0.13)");
     }
@@ -432,18 +461,39 @@
     if (e.blinkUntil > time) alpha = Math.sin(time * 40) > 0 ? 1 : 0.3;
     if (e.inside) alpha = Math.min(alpha, 0.35);
     ctx.globalAlpha = alpha;
+    var PP = null;
     if (e.family === "biped") this.biped(ctx, e, SM.rigs.bipedJoints(e, time), time);
     else if (e.family === "quadruped") this.quadruped(ctx, e, SM.rigs.quadJoints(e, time), time);
-    else this.prop(ctx, e, time);
+    else {
+      // a thing without limbs acts with its whole body
+      PP = SM.rigs.propPose(e, time);
+      var k = e.family === "sky" ? 1 : e.scale;
+      var hwp = (SM.rigs.PROP_WIDTH[e.kind] || 20) * k;
+      ctx.translate(PP.dx, PP.dy - hwp * PP.lie + (e.y || 0));
+      ctx.rotate((PP.rot - 80 * PP.lie) * Math.PI / 180);
+      ctx.scale(PP.sx, PP.sy);
+      this.prop(ctx, e, time);
+      var shrink = 1 - (e.eatK || 0);
+      if ((e.animate || e.face !== "neutral") && shrink > 0.3) {
+        var f = SM.rigs.PROP_FACE[e.kind] || [0, -14, 10];
+        ctx.save();
+        ctx.scale(e.facing, 1);
+        faceFront(ctx, f[0] * k * shrink, f[1] * k * shrink, f[2] * k * shrink, e, PP.eyesClosed);
+        ctx.restore();
+      }
+    }
     ctx.globalAlpha = 1;
     // sleeping z's
     if (e.pose === "sleep") {
-      ctx.scale(e.facing, 1);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.translate(e.x, baseY);
+      var zx = limbed ? 30 * e.scale : (SM.rigs.PROP_WIDTH[e.kind] || 20) * e.scale * 0.6;
+      var zy = limbed ? 30 * e.scale : Math.min(40, world.height(e) * 0.5);
       ctx.fillStyle = "#5c6bc0"; ctx.font = "bold 14px 'Segoe UI', Arial, sans-serif";
       for (var i = 0; i < 3; i++) {
         var ph = (time * 0.8 + i * 0.33) % 1;
         ctx.globalAlpha = 1 - ph;
-        ctx.fillText("z", e.facing * (30 * e.scale + i * 8) , -30 * e.scale - ph * 30 - i * 8);
+        ctx.fillText("z", e.facing * (zx + i * 8), -zy - ph * 30 - i * 8);
       }
       ctx.globalAlpha = 1;
     }

@@ -8,7 +8,16 @@
 
   var HALF_WIDTH = { biped: 24, quadruped: 40, apple: 14, ball: 16, box: 24, rock: 24, flower: 14,
                      tree: 52, house: 72, fence: 62, sun: 30, cloud: 40 };
-  var HEIGHT = { box: 36, rock: 28, house: 95, fence: 46, tree: 170, apple: 26, ball: 30, flower: 60 };
+  var HEIGHT = { box: 36, rock: 28, house: 95, fence: 46, tree: 170, apple: 26, ball: 30, flower: 60, sun: 56, cloud: 44 };
+
+  // People, animals and monsters are creatures: nobody eats them, they
+  // only say OUCH, as in 1982. Everything else can be eaten.
+  function isCreature(def) { return !!(def.person || def.animal || def.monster); }
+
+  // What a creature says when something tries to hurt it (Dave, 2026-12-30):
+  // OUCH as in 1982, or a line a child can take to heart.
+  var HURT_LINES = ["OUCH!", "That is not nice.", "That hurts.", "STOP.", "OUCH!"];
+  function hurtLine() { return HURT_LINES[Math.floor(Math.random() * HURT_LINES.length)]; }
   var SLOTS = [200, 520, 360, 700, 110, 620, 450, 800, 270, 880, 560, 60, 740, 330];
   var SPEED = { walk: 120, run: 260, hop: 150 };
 
@@ -189,10 +198,18 @@
 
   World.prototype.busy = function () { return this.running.length > 0 || this.queue.length > 0; };
 
+  World.prototype.baseline = function (e) {
+    return e.family === "sky" ? (e.skyY || 70) : SM.STAGE.GROUND;
+  };
+
   World.prototype.setPose = function (e, pose) {
     if (e.pose === pose) return;
     if (SM.rigs && e.family === "biped") {
       e.blendFrom = SM.rigs.bipedJoints(e, this.time).P;
+      e.blendK = 0;
+      e.blend = true;
+    } else if (SM.rigs && e.family !== "quadruped") {
+      e.blendFrom = SM.rigs.propPose(e, this.time);
       e.blendK = 0;
       e.blend = true;
     }
@@ -212,6 +229,8 @@
     if (!e) return;
     e.lastTouched = this.order++;
     if (cmd.face) e.face = cmd.face;
+    // once a thing acts, it is alive: from then on it has a face
+    e.animate = true;
     var task = null;
     if (cmd.type === "move") task = this.makeMove(e, cmd);
     else if (cmd.type === "act") task = this.makeAct(e, cmd);
@@ -222,6 +241,8 @@
     var side = prep === "behind" ? -1 : 1;
     var gap = this.halfWidth(target) + this.halfWidth(e) + 4;
     if (prep === "on" || prep === "onto" || prep === "in" || prep === "into" || prep === "under") return target.x;
+    // a thing in the sky is reached by standing under it
+    if (target.family === "sky" && e.family !== "sky") return target.x;
     var dirn = target.x >= e.x ? 1 : -1;
     return target.x - dirn * gap * side;
   };
@@ -258,7 +279,8 @@
           if (!target.alive) return true;
           if (fixedSide === null) fixedSide = target.x >= e.x ? 1 : -1;
           tx = self.standingX(e, target, prep);
-          if (prep !== "on" && prep !== "onto" && prep !== "in" && prep !== "into" && prep !== "under") {
+          var under = target.family === "sky" && e.family !== "sky";
+          if (!under && prep !== "on" && prep !== "onto" && prep !== "in" && prep !== "into" && prep !== "under") {
             tx = target.x - fixedSide * (self.halfWidth(target) + self.halfWidth(e) + 4) * (prep === "behind" ? -1 : 1);
           }
         } else tx = goalX;
@@ -267,7 +289,7 @@
           e.x = tx;
           self.setPose(e, "stand");
           e.y = 0;
-          if (target && (prep === "on" || prep === "onto")) { e.onTop = target.id; }
+          if (target && (prep === "on" || prep === "onto") && target.family !== "sky" && target.onTop !== e.id) { e.onTop = target.id; }
           if (target && (prep === "in" || prep === "into") && target.def.container) { e.inside = target.id; }
           else e.inside = null;
           e.facing = target ? (target.x >= e.x ? 1 : -1) : e.facing;
@@ -296,7 +318,7 @@
     var verb = cmd.verb;
     var def = L.verbs[verb] || {};
     var approach = null;
-    if (target && target.family !== "sky" && (def.needsObject || cmd.prep) && this.needsApproach(e, target)) {
+    if (target && (def.needsObject || cmd.prep) && this.needsApproach(e, target)) {
       approach = this.makeMove(e, { gait: "walk", to: { target: target.id, prep: cmd.prep && cmd.prep !== "on" ? cmd.prep : "to" }, speed: cmd.speed });
     }
     var phase = approach ? "approach" : "act";
@@ -305,38 +327,35 @@
     var speedMul = cmd.speed || 1;
     function begin() {
       t0 = self.time;
-      if (target && target.alive && target.family !== "sky") e.facing = target.x >= e.x ? 1 : -1;
+      if (target && target.alive && Math.abs(target.x - e.x) > 2) e.facing = target.x >= e.x ? 1 : -1;
       switch (verb) {
         case "jump": self.setPose(e, "jump"); break;
         case "dance": self.setPose(e, "dance"); break;
         case "wave": self.setPose(e, "wave"); break;
         case "sit":
-          if (target && (cmd.prep === "on" || cmd.prep === "onto") && target.family === "prop") e.onTop = target.id;
+          if (target && (cmd.prep === "on" || cmd.prep === "onto") && target.family !== "sky" && target.onTop !== e.id) e.onTop = target.id;
           self.setPose(e, "sit"); break;
         case "stand": e.onTop = null; self.setPose(e, "stand"); break;
         case "sleep": self.setPose(e, "sleep"); e.face = "neutral"; break;
         case "eat":
-          if (!target || !target.alive) { done = true; break; }
-          self.setPose(e, e.family === "quadruped" ? "eat" : "eat");
-          if (target.def.person || target.def.animal) {
-            self.bubble(target, "OUCH!", 1.4);
+          if (!target || !target.alive || target === e) { done = true; break; }
+          self.setPose(e, "eat");
+          if (isCreature(target.def)) {
+            self.bubble(target, hurtLine(), 1.8);
             target.blinkUntil = self.time + 1.0;
             target.face = "surprised";
           }
           break;
         case "kiss":
-          if (!target || !target.alive) { done = true; break; }
+          if (!target || !target.alive || target === e) { done = true; break; }
           self.setPose(e, "lean");
           target.face = "happy";
-          self.hearts((e.x + target.x) / 2, SM.STAGE.GROUND - Math.min(self.height(e), self.height(target)) * 0.8, 5);
+          self.hearts((e.x + target.x) / 2, Math.min(self.baseline(e) - self.height(e) * 0.8, self.baseline(target) - self.height(target) * 0.8), 5);
           break;
         case "pick up":
-          if (!target || !target.alive) { done = true; break; }
-          if (target.family === "scenery" || target.family === "sky") { self.bubble(e, "Too big!", 1.4); done = true; break; }
-          if (target.family === "biped" || target.family === "quadruped") {
-            if (target.scale > e.scale * 0.8) { self.bubble(e, "Too heavy!", 1.4); done = true; break; }
-          }
-          if (self.height(target) > self.height(e) * 0.9) { self.bubble(e, "Too heavy!", 1.4); done = true; break; }
+          // anything can pick up anything; a thing bigger than its holder
+          // is lifted overhead
+          if (!target || !target.alive || target === e || target.held === e.id) { done = true; break; }
           self.setPose(e, "bend");
           break;
         case "put down":
@@ -370,7 +389,7 @@
           case "sleep": return el > 1.0;
           case "eat": {
             if (!target.alive) { self.setPose(e, "stand"); return true; }
-            var protectedOne = target.def.person || target.def.animal;
+            var protectedOne = isCreature(target.def);
             var T2 = protectedOne ? 1.0 : 1.3;
             var k2 = Math.min(1, el / T2);
             if (!protectedOne) {
@@ -378,9 +397,10 @@
               var hp = SM.rigs ? SM.rigs.handPoint(e, self.time) : { x: e.x, y: SM.STAGE.GROUND - 40 };
               target.x += (hp.x - target.x) * Math.min(1, dt * 6);
               target.eatY = hp.y;
+              if (target.heldBy) { var holder0 = self.get(target.heldBy); if (holder0 && holder0 !== e) holder0.held = null; target.heldBy = null; }
             }
             if (k2 >= 1) {
-              if (!protectedOne) { self.puff(target.x, SM.STAGE.GROUND - 30 * target.scale); self.remove(target.id); }
+              if (!protectedOne) { self.puff(target.x, target.eatY || (SM.STAGE.GROUND - 30 * target.scale)); self.remove(target.id); }
               self.setPose(e, "stand");
               e.face = "happy";
               return true;
@@ -394,7 +414,8 @@
                 if (target.heldBy) { var other = self.get(target.heldBy); if (other) other.held = null; }
                 if (e.held && e.held !== target.id) { var old = self.get(e.held); if (old) { old.heldBy = null; old.x = e.x - e.facing * (self.halfWidth(e) + 10); } }
                 e.held = target.id; target.heldBy = e.id; target.onTop = null; target.inside = null;
-                if (target.family === "biped" || target.family === "quadruped") self.setPose(target, "stand");
+                target.overhead = self.height(target) > self.height(e) * 0.9 || target.family === "scenery";
+                if (target.pose !== "stand") self.setPose(target, "stand");
               }
               self.setPose(e, "stand");
               return true;
@@ -403,7 +424,7 @@
           case "put down":
             if (el > 0.4) {
               var held = self.get(e.held);
-              if (held) { held.heldBy = null; held.x = Math.max(30, Math.min(W - 30, e.x + e.facing * (self.halfWidth(e) + self.halfWidth(held) + 6))); held.y = 0; }
+              if (held) { held.heldBy = null; held.overhead = false; held.x = Math.max(30, Math.min(W - 30, e.x + e.facing * (self.halfWidth(e) + self.halfWidth(held) + 6))); held.y = 0; }
               e.held = null;
               self.setPose(e, "stand");
               return true;
@@ -430,7 +451,9 @@
       if (e.heldBy) {
         var holder = self.get(e.heldBy);
         if (!holder) { e.heldBy = null; return; }
-        var hp = SM.rigs ? SM.rigs.handPoint(holder, self.time) : { x: holder.x, y: SM.STAGE.GROUND - 40 };
+        var hp;
+        if (e.overhead) hp = { x: holder.x, y: self.baseline(holder) - self.height(holder) - 4 + (holder.y || 0) };
+        else hp = SM.rigs ? SM.rigs.handPoint(holder, self.time) : { x: holder.x, y: SM.STAGE.GROUND - 40 };
         e.x = hp.x;
         e.heldY = hp.y;
         e.facing = holder.facing;
@@ -444,4 +467,7 @@
 
   SM.World = World;
   SM.HALF_WIDTH = HALF_WIDTH;
+  SM.HEIGHT = HEIGHT;
+  SM.isCreature = isCreature;
+  SM.HURT_LINES = HURT_LINES;
 })();

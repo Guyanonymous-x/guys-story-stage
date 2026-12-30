@@ -67,6 +67,19 @@ bottom of each day. Nothing here is undone without a newer entry.
   can dance, a house can eat an apple, a flower can pick up a ball. Props
   and scenery get their own ways of walking, jumping, bending, holding
   and showing a face, and tests walk every noun through every verb.
+- D19. Future addition, build mode: "future addtions: build a monster/build
+  an outfit, build a person where they use sentences to describe a more
+  detailed person/creature/outfit, etc." A child describes a person,
+  creature or outfit in sentences (three eyes, a long purple tail, a
+  striped shirt, big boots) and the rig and its parts are assembled from
+  the description, then used in stories. Planned in
+  docs/04_plan_and_phases.md.
+- D20. Hurt lines: "If students use actions that can hurt a character
+  (e.g., the dog eats the boy, having it say ouch, or respond with suitable
+  lines about 'That is not nice.' or 'That hurts.' or 'STOP.'" A creature
+  that something tries to hurt says one of: OUCH!, That is not nice., That
+  hurts., STOP. (picked at random, OUCH twice as often). The same list
+  will serve hit, kick, bite and the like when those verbs arrive.
 
 ## Standing rules carried in from Dave's global rules
 

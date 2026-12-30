@@ -40,6 +40,18 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   - Story list, word wall, Watch the story (replay), New story, saving in
     the browser between visits.
   - Tests: 34 parser and world tests, run with node tests/run.js.
+- 2026-12-30: Anything can do anything the grammar allows. Every noun now
+  plays every verb: a rock dances, a house eats an apple, a flower picks
+  up a ball, a boy lifts a house overhead, a cloud carries a boy, the sun
+  sleeps. Things without limbs act with their whole body (rock along to
+  walk, sway to dance, lie down to sleep, lean in to kiss), and once a
+  thing has acted or has a feeling it shows a small face. The "Too big"
+  and "Too heavy" refusals are gone: a thing bigger than its holder is
+  lifted overhead. People, animals and the monster are creatures: nobody
+  eats them, they say OUCH. Things walk up and stand under sky things.
+  Tests: every noun through every verb (tests/everything.test.js).
+- 2026-12-30: When something tries to hurt a creature it now says one of
+  OUCH!, That is not nice., That hurts., STOP. instead of always OUCH.
 - 2026-12-30: The monster's default colour is teal green, so it shares
   nothing with the 1982 bumpus (a squat purple blob). New colour words
   teal, lime, silver, with turquoise, aqua and cyan as synonyms of teal.
