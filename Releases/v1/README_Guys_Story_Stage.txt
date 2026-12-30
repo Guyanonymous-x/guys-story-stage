@@ -68,10 +68,13 @@ black hair." names a character.
 
 Printing
 --------
-The word list by grade is in word_list_v1.0.0.pdf in this folder. Print
-on the wall shows the whole word bank in columns on two letter sheets
-(8.5 x 11) or one tabloid sheet (11 x 17), in the grade band chosen in
-Settings.
+The word posters are ready to print in the posters folder: Word_Posters_
+All, K-2 and 3-5, each as Letter (two landscape sheets, 8.5 x 11) and
+Tabloid (one landscape sheet, 11 x 17). The word list by grade is in
+word_list_v1.0.0.pdf. The Print button on the word wall makes the same
+posters from the app, in the grade band chosen in Settings. Print from a
+browser with a print preview (Chrome, Edge, Firefox) if you want to see
+the sheets before they print.
 
 Licence
 -------

@@ -14,6 +14,11 @@ release. Nothing is released until Dave says release.
     to open it, what it does, the settings, the licence line.
   - CHANGELOG.txt: the changelog up to this version.
   - word_list_v<version>.pdf: the printable vocabulary by grade.
+  - Word_Posters_<band>_<paper>_v<version>.pdf: the word bank posters
+    for All, K-2 and 3-5 on Letter and Tabloid, made with
+    `node tools/make_word_posters.js Releases/v<n> <version>` (a headless
+    Chrome prints them through the app's own Print path). They also go
+    in the zip under posters/.
   - RELEASE_NOTES.md: what is new in this version, in plain words.
 - R3. Before a release: all tests pass; every sentence in the vocabulary
   examples plays; the changelog's Unreleased section is moved under the
@@ -27,7 +32,7 @@ release. Nothing is released until Dave says release.
   resets of main.
 - R6. The release commit message is "Release v<version>" and the commit
   is tagged v<version>. The same tag is a GitHub release on
-  https://github.com/Guyanonymous-x/guys-story-stage with the zip and the
-  release notes attached, and the live page at
+  https://github.com/Guyanonymous-x/guys-story-stage with the zip, the
+  poster and word list PDFs and the release notes attached, and the live page at
   https://guyanonymous-x.github.io/guys-story-stage/ is served from main.
 - R7. Plain characters only in every release file. No AI or Claude marks.

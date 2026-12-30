@@ -4,6 +4,9 @@
 
 Live page: https://guyanonymous-x.github.io/guys-story-stage/
 Download: unzip Guys_Story_Stage_v1.0.0.zip and open index.html.
+Word posters: Word_Posters_All, Word_Posters_K-2 and Word_Posters_3-5,
+each as Letter (two landscape sheets) and Tabloid (one sheet), are
+attached as PDFs and inside the zip under posters/.
 
 ## What you get
 

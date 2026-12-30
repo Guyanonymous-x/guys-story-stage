@@ -12,6 +12,11 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   were lost when the posters were restyled. A test now checks they are
   there. (Dave: "printing doesn't work. no preview, and a single white
   page comes out of the printer.")
+- 2026-12-30: The word posters as PDFs to download: All, K-2 and 3-5,
+  each on Letter and Tabloid, in Releases/v1, inside the zip under
+  posters/, and attached to the release. tools/make_word_posters.js
+  makes them with a headless Chrome through the app's own Print path.
+  (Dave: "Include the PDFs as well for users to download.")
 
 ## 1.0.0 - 2026-12-30
 

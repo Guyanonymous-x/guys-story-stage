@@ -79,6 +79,11 @@ said in a speech bubble.
   `python -m http.server 8765 --directory src` and open
   http://localhost:8765.
 - Run the tests with `node tests/run.js` (Node 18 or newer, no packages).
+- Word posters to print or hand out, ready made as PDFs in Releases/v1
+  and attached to the release: Word_Posters_All, Word_Posters_K-2 and
+  Word_Posters_3-5, each as Letter (two landscape sheets, 8.5 x 11) and
+  Tabloid (one landscape sheet, 11 x 17). The Print button on the word
+  wall makes the same posters from the app.
 
 Works in current Chrome, Edge, Firefox and Safari on a PC, Mac,
 Chromebook, tablet or phone. Read-aloud and the microphone depend on what
