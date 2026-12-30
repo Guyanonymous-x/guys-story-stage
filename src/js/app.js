@@ -63,6 +63,14 @@
   function commit(text) {
     text = text.trim();
     if (!text) return;
+    // two or more sentences typed or pasted at once become separate lines
+    var pieces = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+    if (pieces.length > 1) { pieces.forEach(function (p) { commitOne(p.trim()); }); return; }
+    commitOne(text);
+  }
+
+  function commitOne(text) {
+    if (!text) return;
     if (!/[.!?]$/.test(text)) text += ".";
     var res = SM.parser.parse(text, parserContext(), {});
     applySpawns(res);

@@ -17,10 +17,10 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
     flower, tree, house, fence, sun, cloud. Things appear as soon as the
     word is typed, before the sentence is finished.
   - Verbs: walk, run, hop, go, come, jump, dance, sit, stand, sleep, wake,
-    eat, kiss, pick up, put down, wave, is, are, has. Actions play when the
+    eat, hug, pick up, put down, wave, is, are, has. Actions play when the
     period is typed.
   - Jointed paper-doll rigs for two-legged and four-legged characters,
-    with walk, run, hop, sit, sleep, jump, dance, eat, kiss, bend and wave
+    with walk, run, hop, sit, sleep, jump, dance, eat, hug, bend and wave
     poses, soft blending between poses, and held things that follow the
     hand.
   - World rules: walk to a thing before acting on it, eat removes a thing
@@ -44,12 +44,17 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   plays every verb: a rock dances, a house eats an apple, a flower picks
   up a ball, a boy lifts a house overhead, a cloud carries a boy, the sun
   sleeps. Things without limbs act with their whole body (rock along to
-  walk, sway to dance, lie down to sleep, lean in to kiss), and once a
+  walk, sway to dance, lie down to sleep, lean in to hug), and once a
   thing has acted or has a feeling it shows a small face. The "Too big"
   and "Too heavy" refusals are gone: a thing bigger than its holder is
   lifted overhead. People, animals and the monster are creatures: nobody
   eats them, they say OUCH. Things walk up and stand under sky things.
   Tests: every noun through every verb (tests/everything.test.js).
+- 2026-12-30: Two or more sentences typed or pasted at once become
+  separate story lines.
+- 2026-12-30: kiss is out; hug is in. The hugger walks up, both turn to
+  each other and wrap their arms round (four-legged ones rear up), hearts
+  rise. cuddle, embrace and squeeze mean hug.
 - 2026-12-30: Half the time a creature about to be hurt stops it first:
   it turns, holds up a hand (four-legged ones rear up with a paw out),
   says "Do not do that!" or "STOP.", and the attacker halts short and

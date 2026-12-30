@@ -86,6 +86,11 @@ bottom of each day. Nothing here is undone without a newer entry.
   turns, holds up a hand (a dog or cat rears up with a paw out) and says
   "Do not do that!" or "STOP."; the attacker halts short and looks sorry.
   The other half it happens and the creature says a hurt line (D20).
+- D22. "remove kiss as a verb. add hug." Kiss is out of the vocabulary
+  (the 1982 program had it). Hug is in: the hugger walks up, both turn to
+  each other and wrap their arms round, hearts rise; cuddle, embrace and
+  squeeze mean hug. The count in the "Being with others" group stays at
+  ten with high five added to the list for later.
 
 ## Standing rules carried in from Dave's global rules
 

@@ -19,7 +19,7 @@ browser to try it. See CHANGELOG.md.
 - A large built-in vocabulary (about 530 core words plus synonyms), every
   word of which does something on the stage: see docs/02_vocabulary_v1.md.
 - Characters are jointed paper cutouts: arms, legs and heads bend and move.
-- Anything can act. A rock can dance, a fence can kiss a store.
+- Anything can act. A rock can dance, a fence can hug a store.
 - Nobody gets hurt: eating a person or animal gets OUCH and a blink, as in
   1982. A parent or teacher setting controls how strict that is.
 - Write your own story, take turns with the computer, watch the finished

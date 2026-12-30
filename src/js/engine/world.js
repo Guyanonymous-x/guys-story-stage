@@ -370,9 +370,15 @@
             target.face = "surprised";
           }
           break;
-        case "kiss":
+        case "hug":
+          // both turn to each other and wrap their arms round
           if (!target || !target.alive || target === e) { done = true; break; }
-          self.setPose(e, "lean");
+          self.setPose(e, "hug");
+          if (!target.heldBy && target.pose !== "sleep") {
+            target.facing = e.x >= target.x ? 1 : -1;
+            if (Math.abs(target.x - e.x) < 2) target.facing = -e.facing;
+            self.setPose(target, "hug");
+          }
           target.face = "happy";
           self.hearts((e.x + target.x) / 2, Math.min(self.baseline(e) - self.height(e) * 0.8, self.baseline(target) - self.height(target) * 0.8), 5);
           break;
@@ -435,7 +441,13 @@
             }
             return false;
           }
-          case "kiss": if (el > 0.9) { self.setPose(e, "stand"); e.face = "happy"; return true; } return false;
+          case "hug":
+            if (el > 1.4) {
+              self.setPose(e, "stand"); e.face = "happy";
+              if (target.alive && target.pose === "hug") self.setPose(target, "stand");
+              return true;
+            }
+            return false;
           case "pick up":
             if (el > 0.45) {
               if (target.alive) {

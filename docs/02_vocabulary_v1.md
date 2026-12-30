@@ -173,9 +173,10 @@ say, shout, whisper, sing, talk, call, roar, bark, meow, moo
   - sing: music notes; animals make their own noise bubble
 
 ### Being with others (10)
-kiss, hug, wave, point, tickle, scare, help, play, fight (pillow only),
-share
-  - kiss: lean in, hearts; hug: arms around; wave at X: hand up
+hug, wave, point, tickle, scare, help, play, fight (pillow only),
+share, high five
+  - hug: both turn to each other, arms around, hearts; wave at X: hand up
+  - (kiss was removed on 2026-12-30: decision D22)
   - point at X: arm out, X gets a little bounce
   - tickle X: X laughs and wriggles; scare X: X jumps and goes wide-eyed
   - help X up: pulls X to standing; play with X: both bounce and toss a

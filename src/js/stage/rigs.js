@@ -53,6 +53,9 @@
         P.armF = [95 + 8 * Math.sin(t * 12), 128]; P.armB = [-5, 10]; P.lean = 5; P.headTilt = 6; break;
       case "lean":
         P.lean = 24; P.headTilt = 12; P.armF = [38, 20]; P.armB = [25, 20]; break;
+      case "hug":
+        // arms out and round, a small lean in, head tipped
+        P.lean = 10; P.headTilt = 10; P.armF = [62 + 3 * Math.sin(t * 4), 78]; P.armB = [48, 90]; P.legF = [4, 2]; P.legB = [-4, 2]; break;
       case "bend":
         P.lean = 58; P.armF = [75, 10]; P.armB = [65, 10]; P.legF = [6, 28]; P.legB = [-6, 28]; break;
       case "wave":
@@ -151,6 +154,10 @@
       }
       case "lean":
         P.tilt = -10; P.headDip = 0.2; P.tailWag = 20 * Math.sin(t * 10); break;
+      case "hug":
+        // up on the back legs, both front legs reaching round
+        P.tilt = -35; P.bodyH = QUAD.standH + 2; P.legBN = [-28, 36]; P.legBF = [-30, 36];
+        P.legFN = [70 + 3 * Math.sin(t * 4), 30]; P.legFF = [60, 35]; P.tailWag = 25 * Math.sin(t * 10); break;
       case "wave":
         P.legFN = [80 + 15 * Math.sin(t * 10), 10]; P.tilt = -15; break;
       case "stop":
@@ -203,7 +210,7 @@
 
   // ---------- things without limbs ----------
   // Anything can act. A rock walks by rocking along, dances by swaying,
-  // sleeps by lying down, kisses by leaning in. The posture is a small
+  // sleeps by lying down, hugs by leaning in. The posture is a small
   // transform of the whole cutout about its base: shift, turn, squash.
   // Where each shape's face sits, in the shape's own frame at scale 1:
   // [x, y, radius]. The face is also the mouth, where held or eaten
@@ -234,6 +241,7 @@
       }
       case "eat": P.rot = 10; P.sy = 1 + 0.06 * Math.sin(t * 12); break;
       case "lean": P.rot = 22; break;
+      case "hug": P.rot = 16; P.sx = 1.04; P.sy = 0.98; break;
       case "bend": P.rot = 32; P.sy = 0.92; break;
       case "wave": P.rot = 8 * Math.sin(t * 10); break;
       case "stop": P.rot = -6; P.sy = 1.06; break;

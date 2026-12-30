@@ -54,7 +54,7 @@ test("everything: every noun does every verb alone and finishes", function () {
 });
 
 test("everything: every noun does every verb to an apple and to a boy", function () {
-  var objectVerbs = ["eat", "kiss", "pick up"];
+  var objectVerbs = ["eat", "hug", "pick up"];
   nouns.forEach(function (noun) {
     objectVerbs.forEach(function (verb) {
       ["apple", "boy"].forEach(function (object) {
@@ -75,7 +75,7 @@ test("everything: every noun does every verb to an apple and to a boy", function
           assert.strictEqual(actor.held, target.id, text + " should hold the " + object);
           assert.strictEqual(target.heldBy, actor.id, text);
         }
-        if (verb === "kiss") assert.strictEqual(target.face, "happy", text);
+        if (verb === "hug") { assert.strictEqual(target.face, "happy", text); assert.strictEqual(actor.pose, "stand", text); assert.strictEqual(target.pose, "stand", text); }
       });
     });
   });

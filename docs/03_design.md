@@ -134,7 +134,7 @@ same idea gives every quadruped its colour, pattern and ears.
   gallop, trot, waddle, slither, swim, fly. Each is a small function of
   time and speed that sets joint angles, so any character of the family
   can do any gait at any speed and size.
-- Keyed poses: sit, kneel, bow, lie down, sleep, wave, point, hug, kiss,
+- Keyed poses: sit, kneel, bow, lie down, sleep, wave, point, hug, stop,
   pick up, throw, kick, dig, and the face set for every feeling.
 - Tweens between poses with a little overshoot, which is what makes paper
   cutouts feel alive rather than slid about.

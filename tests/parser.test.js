@@ -109,7 +109,10 @@ test("regular past and ing: walked, hopping, danced", function () {
   assert.strictEqual(SM.parser.lookup("walked").word, "walk");
   assert.strictEqual(SM.parser.lookup("hopping").word, "hop");
   assert.strictEqual(SM.parser.lookup("danced").word, "dance");
-  assert.strictEqual(SM.parser.lookup("kisses").word, "kiss");
+  assert.strictEqual(SM.parser.lookup("hugs").word, "hug");
+  assert.strictEqual(SM.parser.lookup("hugged").word, "hug");
+  assert.strictEqual(SM.parser.lookup("cuddles").word, "hug");
+  assert.strictEqual(SM.parser.lookup("kiss").unknown, true);
 });
 
 test("plural nouns make a group of three", function () {
@@ -210,7 +213,7 @@ test("pronoun with nobody known gives a note, not a crash", function () {
 test("her as determiner and as pronoun", function () {
   var c = ctx([{ id: "girl_1", kind: "girl", gender: "f", person: true, scale: 1 },
                { id: "boy_1", kind: "boy", gender: "m", person: true, scale: 1 }]);
-  var r = parse("The boy kisses her.", c);
+  var r = parse("The boy hugs her.", c);
   assert.strictEqual(r.actions[0].target, "girl_1");
   var r2 = parse("Her red hat.", c);
   assert.strictEqual(spawnsOf(r2).length, 0);
