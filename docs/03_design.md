@@ -1,0 +1,192 @@
+# Design
+
+How Guyanonymous' Story Machine is put together. Version 1 is the closed
+vocabulary; the design leaves the sockets for the open layer.
+
+## 1. The one rule that makes the later switch cheap
+
+Everything that understands language produces the same thing: a short
+list of stage commands. The stage never knows whether a command came from
+the built-in grammar, from a language model, or from a replay file.
+
+    Command = spawn | move | act | set | remove | say | scene | wait
+
+    spawn  { id, kind: "boy", parts: { shirt: { colour: "green", shade: "dark" } }, size: 1.3, at: "left" }
+    move   { id, to: { target: "tree", side: "near" }, gait: "walk", manner: "quickly" }
+    act    { id, verb: "eat", object: "apple" }
+    set    { id, part: "face", state: "happy" }
+    remove { id, how: "eaten" }
+    say    { id, text: "Hello", volume: "shout" }
+    scene  { weather: "rain", time: "night" }
+
+Everything in version 1 is written against this. The open layer, later, is
+a second producer of the same commands.
+
+## 2. Layers
+
+1. Input: a text box under the stage. Each keystroke goes to the parser.
+   Voice input (later) feeds the same box.
+2. Parser (tier 1, built in): tokeniser, synonym and spelling normaliser,
+   phrase builder, binder (adjective to part), sentence grammar, and the
+   given-list that resolves pronouns. Emits commands at word boundaries
+   (spawn as soon as a noun phrase is complete) and at the period (actions).
+3. Parser (tier 2, later): a language model with a strict output schema
+   that is exactly the command list above. Called only when tier 1 fails,
+   or always in "open" mode. Not in version 1.
+4. World engine: entities with position, size, facing, parts and state;
+   groups for plurals; containers; distance and blocking rules; the OUCH
+   rule; gravity for jumps and falls; water areas; weather.
+5. Stage renderer: 2D canvas, side view, one ground line with depth rows
+   so things can stand in front of or behind each other. Layered paper
+   cutouts with a soft drop shadow, the look of the agreed style render.
+6. Rigs and animation: paper-doll skeletons, tweened poses, procedural
+   gaits. See section 4.
+7. Sound: a short signature per character family, a sting per action
+   family, optional text to speech reading each finished sentence.
+8. Story: the list of sentences and the commands they produced, saved as
+   one JSON file; replay runs the commands again. Export to video, GIF
+   and a picture book come from replay.
+9. Settings for parents and teachers: strict grammar on or off, the OUCH
+   rule, word wall by grade, open layer on or off (later).
+
+## 3. The parser, tier 1
+
+### Tokens and normalising
+- Lower case, split on spaces and punctuation, keep the period and quote
+  marks as tokens.
+- Compound words joined first (ice cream, hot dog, police officer).
+- Each token looked up in the lexicon; then the synonym table; then, for
+  words of four letters or more, a nearest match within two edits. The
+  child's text is never changed; the corrected word shows in a soft colour
+  under it.
+- Verb forms: -s, -es, -ed, -ing and a table of irregular pasts all map
+  to the base verb; plurals and irregular plurals map to the noun with
+  count 2 or more.
+
+### Phrases and binding
+- A noun phrase is: determiner? number? (shade? colour | size | pattern |
+  feeling | state)* noun ( in | with | wearing | holding | on ) noun-phrase*
+- Each adjective binds to the head noun of its own phrase. The words in,
+  with, wearing, holding, on and the possessive 's start a new phrase whose
+  head is a part or a thing the character carries.
+- A colour on a person or animal with no part named goes to the body
+  (skin or fur). A colour on a thing goes to its main surface.
+- Shade words (light, dark, pale, bright, deep, dull) attach to the colour
+  that follows them; alone, they lighten or darken the thing's defaults.
+- Natural palettes: hair colour words pick from a natural hair palette,
+  skin colour words from a natural skin palette. A non-natural colour, or
+  the words painted or dyed, switches to the cartoon palette on purpose.
+
+### Sentences
+- Subject verb (object) (preposition phrase)* (adverb)* .
+- Compound sentences with and, then, but, so, because, while, until,
+  when, if. "and" between two subjects makes a group; between two verbs
+  makes a sequence.
+- Imperatives are allowed ("Run, dog!") and address the last named actor.
+- Pronouns resolve to the most recent matching entity in the given-list
+  (gender, number, person or animal or thing). "It" never resolves to a
+  person.
+- Strict mode (classroom switch): the 1982 behaviour, an ungrammatical
+  sentence is marked and must be fixed before it plays. Default mode: the
+  program does its best and shows the corrected sentence beneath.
+
+### What tier 1 cannot do (and the open layer will)
+- Sentences with words outside the lexicon and synonym table.
+- Long chains of clauses, reported speech beyond "says", metaphor.
+- New kinds of thing that need a new picture.
+Tier 1 reports these as a "could not understand" command with the words it
+did not know, which the stage shows as a gentle hint. That same report is
+the trigger for tier 2 later.
+
+## 4. Rigs and animation
+
+### Rig families
+- biped: people, monsters, robot, troll, alien, penguin, kangaroo on two
+  legs. Bones: pelvis, spine, chest, neck, head, upper arm L/R, forearm L/R,
+  hand L/R, thigh L/R, shin L/R, foot L/R. Optional: tail, wings, cape,
+  hat, held item sockets in each hand.
+- quadruped: dog, cat, horse, cow, lion and the rest. Bones: pelvis,
+  spine, chest, neck, head, four legs in two segments each, tail (chain of
+  three), ears.
+- bird: body, neck, head, two legs, two wings (two segments), tail.
+- swimmer: body, head, tail (chain), fins.
+- crawler: a chain of five to eight segments (snake, worm, caterpillar);
+  insects are a body with six short legs and optional wings.
+- prop: no skeleton; a pivot at the base, squash and stretch, hop and
+  wobble, and pop-on arms and legs for when a prop acts (the dancing rock).
+Octopus and spider get their own small rigs.
+
+### How a bend works
+Each bone is a cutout piece pinned at its parent's joint. Hinge joints
+rotate the piece. Where a soft curve is wanted (tails, stems, long necks,
+the crawler body) the piece is cut into a chain of short bones and each
+bends a little, which reads as a curve.
+
+### Characters from a template
+A person is a set of parts on the biped rig: head shape, hair piece, face
+set (eyes, mouth, eyebrows, cheeks), skin colour, torso clothing, leg
+clothing, shoes, and optional hat, glasses, cape, backpack. All parts are
+drawn to the same joint positions, so every combination animates. The
+same idea gives every quadruped its colour, pattern and ears.
+
+### Poses and gaits
+- Procedural gaits: walk, run, skip, march, tiptoe, sneak, crawl, hop,
+  gallop, trot, waddle, slither, swim, fly. Each is a small function of
+  time and speed that sets joint angles, so any character of the family
+  can do any gait at any speed and size.
+- Keyed poses: sit, kneel, bow, lie down, sleep, wave, point, hug, kiss,
+  pick up, throw, kick, dig, and the face set for every feeling.
+- Tweens between poses with a little overshoot, which is what makes paper
+  cutouts feel alive rather than slid about.
+
+### Making the art
+- Agreed look: docs/art-style-examples/style_1_flat_cutout.png.
+- Parts are vector shapes (SVG) so they scale cleanly and recolour by
+  part. Tools: VectorCraft and the other ArtCraft apps on Dave's system,
+  Blender for any rig or animation work that is easier there, Forge Neo
+  for concept renders only when it is free (docs/06_tooling.md).
+- Each part is drawn once in a neutral pose on a shared template sheet
+  with the joint positions marked.
+
+## 5. The world engine rules (from 1982, kept and extended)
+
+- Must be close enough: an action on another thing first walks the actor
+  there, instead of refusing as in 1982. In strict mode it refuses with the
+  original message, MUST BE CLOSER.
+- Blocked path: the actor goes around if there is room, otherwise says
+  CAN'T DO IT FROM HERE.
+- Containers: boxes, bags, houses, caves, tents have room for a number of
+  things by size; IT'S FULL when not.
+- Four actors at once was the 1982 limit; here the stage holds as many as
+  fit, and plurals make groups of three to five.
+- Eat and zot remove things; people and animals say OUCH and blink. A
+  parent setting allows the cartoon gulp and spit out.
+- Fly: wings, capes, planes, rockets, balloons and the fairy fly; everyone
+  else gets a short hop and lands.
+- Swim: only in water; others wade and get wet.
+- Grow and shrink change size with no limit except the stage.
+- Weather and time change the backdrop and add particles; wind blows hats
+  off; rain makes puddles; night makes the stars come out.
+
+## 6. Files and formats
+
+- lexicon: assets/lexicon/*.tsv, one row per word: word, class, maps-to,
+  grade, notes. Synonyms are rows whose maps-to is another word.
+- rigs: assets/rigs/<family>.json, bone tree with pivots and part slots.
+- parts: assets/parts/<family>/<slot>/<name>.svg
+- props: assets/props/<name>.svg with states as groups (whole, broken,
+  open, closed, full, empty).
+- sounds: assets/sounds/*.ogg
+- stories: saved as JSON, { title, sentences: [{ text, commands }] }
+- The whole program is static files; no server, no build step. Tests run
+  in the browser and from the command line with Node.
+
+## 7. Safety and privacy (public and classroom use)
+
+- Version 1 sends nothing anywhere. Stories are saved on the device.
+- The vocabulary itself is the content filter in version 1. The verbs fight
+  (pillows or snowballs only) and explode (confetti) are the only edge.
+- The open layer, when it comes, needs: a child-safe filter on commands
+  and pictures, no child text leaving the device without a parent or
+  school choosing that, and a local model option. Decided later with the
+  model choice.

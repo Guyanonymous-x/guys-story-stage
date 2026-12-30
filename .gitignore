@@ -1,0 +1,18 @@
+# working files
+*.tmp
+*.bak
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# node, if tests ever pull a package
+node_modules/
+
+# private test material never goes in git
+private/
+tests/private/
+
+# editor
+.vscode/
+.idea/

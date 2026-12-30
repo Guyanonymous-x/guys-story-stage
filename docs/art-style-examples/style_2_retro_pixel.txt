@@ -1,0 +1,5 @@
+Retro 16-bit pixel art style, chunky visible square pixels, limited bright palette, crisp sprite edges, side-scrolling video game stage, nostalgic early computer game look, no anti-aliasing. A side-view stage scene for a children's story app, everything on one flat ground line like a theatre stage, plain pale sky background, no text. From left to right: a small white wooden house, a girl named Mina with brown braids in a yellow dress standing by a white picket fence, a boy named Tomas in a red striped shirt and blue shorts walking toward a round green apple tree, a bright red apple on the ground under the tree, a cheerful brown dog named Pip sitting, a plain cardboard box, a grey rock, and a single tall sunflower. Simple, friendly, clear shapes, bright but natural colours, each object separate and easy to read, suitable for children aged 5 to 10.
+
+Negative: text, letters, words, watermark, signature, photo, photorealistic, 3d render, blurry, extra limbs, deformed, nsfw
+
+Settings: 30 steps, CFG 4, Euler Simple, 1216x704, seed 20261230
