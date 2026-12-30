@@ -40,6 +40,11 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   - Story list, word wall, Watch the story (replay), New story, saving in
     the browser between visits.
   - Tests: 34 parser and world tests, run with node tests/run.js.
+- 2026-12-30: docs/07_children_interests_k6.md: research on the themes
+  and interests of children from kindergarten to grade 6, grade by grade,
+  with a ranked list of eighteen candidate vocabulary packs and about
+  ninety sources. Written by a research helper, checked for plain
+  characters.
 - 2026-12-30: Repository created. Research on the 1982 original, the
   proposed functional vocabulary (version 1), three art style test renders
   (flat cutout, retro pixel, painted storybook), design document, build
