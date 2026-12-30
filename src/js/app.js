@@ -182,4 +182,14 @@
   load();
   input.focus();
   requestAnimationFrame(frame);
+
+  // for checking the stage from the console: step the world by hand
+  SM.app = {
+    world: world, renderer: renderer, commit: commit, newStory: newStory,
+    step: function (seconds) {
+      var steps = Math.ceil(seconds * 60);
+      for (var i = 0; i < steps; i++) world.update(1 / 60);
+      renderer.draw(world);
+    }
+  };
 })();

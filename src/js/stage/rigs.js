@@ -57,6 +57,9 @@
         P.lean = 58; P.armF = [75, 10]; P.armB = [65, 10]; P.legF = [6, 28]; P.legB = [-6, 28]; break;
       case "wave":
         P.armF = [165 + 15 * Math.sin(t * 10), 25]; P.armB = [-8, 10]; break;
+      case "stop":
+        // hand up, palm out, feet planted: "Do not do that!"
+        P.armF = [100, 80]; P.armB = [-12, 8]; P.lean = -4; P.legF = [10, 4]; P.legB = [-10, 4]; break;
       default:
         P.bounce = 1.2 * Math.sin(t * 2.2);
     }
@@ -150,6 +153,10 @@
         P.tilt = -10; P.headDip = 0.2; P.tailWag = 20 * Math.sin(t * 10); break;
       case "wave":
         P.legFN = [80 + 15 * Math.sin(t * 10), 10]; P.tilt = -15; break;
+      case "stop":
+        // up on the back legs, a front paw held out
+        P.tilt = -40; P.bodyH = QUAD.standH + 4; P.legBN = [-30, 40]; P.legBF = [-32, 40];
+        P.legFN = [85, 0]; P.legFF = [45, 20]; break;
       default:
         P.bounce = 0.8 * Math.sin(t * 2.5); P.tailWag = 8 * Math.sin(t * 3);
     }
@@ -229,6 +236,7 @@
       case "lean": P.rot = 22; break;
       case "bend": P.rot = 32; P.sy = 0.92; break;
       case "wave": P.rot = 8 * Math.sin(t * 10); break;
+      case "stop": P.rot = -6; P.sy = 1.06; break;
       default: P.sy = 1 + 0.012 * Math.sin(t * 2.2);
     }
     if (e.blend && e.blendFrom && e.blendK < 1 && e.blendFrom.sx !== undefined) {

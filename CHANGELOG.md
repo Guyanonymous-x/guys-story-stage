@@ -50,6 +50,10 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   lifted overhead. People, animals and the monster are creatures: nobody
   eats them, they say OUCH. Things walk up and stand under sky things.
   Tests: every noun through every verb (tests/everything.test.js).
+- 2026-12-30: Half the time a creature about to be hurt stops it first:
+  it turns, holds up a hand (four-legged ones rear up with a paw out),
+  says "Do not do that!" or "STOP.", and the attacker halts short and
+  looks sorry. New stop pose for all rigs.
 - 2026-12-30: When something tries to hurt a creature it now says one of
   OUCH!, That is not nice., That hurts., STOP. instead of always OUCH.
 - 2026-12-30: The monster's default colour is teal green, so it shares

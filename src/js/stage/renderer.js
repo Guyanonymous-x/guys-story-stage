@@ -211,7 +211,13 @@
     // front arm
     limb(ctx, J.shoulder, J.elbowF, armW, upperArmCol);
     limb(ctx, J.elbowF, J.handF, armW, skin);
-    disc(ctx, J.handF.x, J.handF.y, 5 * u, skin, true);
+    if (e.pose === "stop") {
+      // an open palm, fingers up
+      disc(ctx, J.handF.x, J.handF.y, 8 * u, skin);
+      for (var fi = -1; fi <= 1; fi++) limb(ctx, { x: J.handF.x + fi * 3.5 * u, y: J.handF.y - 4 * u }, { x: J.handF.x + fi * 4.5 * u, y: J.handF.y - 12 * u }, 4 * u, skin);
+    } else {
+      disc(ctx, J.handF.x, J.handF.y, 5 * u, skin, true);
+    }
   };
 
   Renderer.prototype.quadruped = function (ctx, e, Q, time) {

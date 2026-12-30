@@ -30,6 +30,7 @@ test("world: the boy walks to the tree and arrives beside it", function () {
 
 test("world: eating an apple removes it, eating a dog only says OUCH", function () {
   var w = new SM.World();
+  w.random = function () { return 0.9; }; // the hurt path, not the stop
   sentence(w, "The boy eats the apple.");
   run(w, 10);
   var apple = w.entities.filter(function (e) { return e.kind === "apple"; })[0];
@@ -44,6 +45,36 @@ test("world: eating an apple removes it, eating a dog only says OUCH", function 
   assert.ok(ouch, "a hurt line is shown");
   assert.strictEqual(dog.alive, true);
   assert.ok(!w.busy());
+});
+
+test("world: the girl can hold up her hand and stop the dog before it bites", function () {
+  var w = new SM.World();
+  w.random = function () { return 0.1; };
+  sentence(w, "The dog eats the girl.");
+  var dog = w.entities[0], girl = w.entities[1];
+  var sawStop = false, sawPose = false, closest = 1e9;
+  for (var i = 0; i < 600; i++) {
+    w.update(1 / 60);
+    if (w.bubbles.some(function (b) { return SM.STOP_LINES.indexOf(b.text) >= 0; })) sawStop = true;
+    if (girl.pose === "stop") sawPose = true;
+    closest = Math.min(closest, Math.abs(dog.x - girl.x));
+  }
+  assert.ok(sawStop, "the stop line is said");
+  assert.ok(sawPose, "the girl held up her hand");
+  assert.ok(closest > w.halfWidth(dog) + w.halfWidth(girl) + 20, "the dog stopped short, closest " + closest);
+  assert.strictEqual(girl.alive, true);
+  assert.strictEqual(girl.face, "neutral");
+  assert.strictEqual(dog.face, "sad");
+  assert.ok(!w.busy());
+  assert.strictEqual(girl.pose, "stand");
+
+  var w2 = new SM.World();
+  w2.random = function () { return 0.9; };
+  sentence(w2, "The dog eats the girl.");
+  var hurt = false;
+  for (var j = 0; j < 600; j++) { w2.update(1 / 60); if (w2.bubbles.some(function (b) { return SM.HURT_LINES.indexOf(b.text) >= 0; })) hurt = true; }
+  assert.ok(hurt, "with the other coin toss the girl is hurt and says so");
+  assert.strictEqual(w2.entities[1].alive, true);
 });
 
 test("world: picking up a ball attaches it to the hand, putting down releases it", function () {

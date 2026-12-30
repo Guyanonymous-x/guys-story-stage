@@ -17,11 +17,16 @@
   // What a creature says when something tries to hurt it (Dave, 2026-12-30):
   // OUCH as in 1982, or a line a child can take to heart.
   var HURT_LINES = ["OUCH!", "That is not nice.", "That hurts.", "STOP.", "OUCH!"];
-  function hurtLine() { return HURT_LINES[Math.floor(Math.random() * HURT_LINES.length)]; }
+  // Or the creature sees it coming, holds up a hand and stops it first.
+  var STOP_LINES = ["Do not do that!", "Do not do that!", "STOP."];
+  function pick(list, rnd) { return list[Math.floor(rnd() * list.length)]; }
   var SLOTS = [200, 520, 360, 700, 110, 620, 450, 800, 270, 880, 560, 60, 740, 330];
   var SPEED = { walk: 120, run: 260, hop: 150 };
 
   function World() { this.reset(); }
+
+  // chance; tests replace it
+  World.prototype.random = function () { return Math.random(); };
 
   World.prototype.reset = function () {
     this.entities = [];
@@ -325,8 +330,27 @@
     var t0 = null;
     var done = false;
     var speedMul = cmd.speed || 1;
+    // A creature about to be hurt may stop it first: hand up, "Do not do
+    // that!", and the attacker halts short. Decided now, played out below.
+    var hurts = verb === "eat" && target && target !== e && isCreature(target.def);
+    var stopsIt = hurts && self.random() < 0.5;
+    var stopped = false;
+    function stopIt() {
+      stopped = true;
+      verb = "stopped";
+      self.setPose(e, "stand");
+      e.face = "sad";
+      target.facing = e.x >= target.x ? 1 : -1;
+      if (target.pose === "sit" || target.pose === "sleep") target.onTop = null;
+      self.setPose(target, "stop");
+      self.bubble(target, pick(STOP_LINES, self.random), 2.0);
+      target.stopUntil = self.time + 1.6;
+      phase = "act";
+      t0 = self.time;
+    }
     function begin() {
       t0 = self.time;
+      if (stopsIt && !stopped && target.alive) { stopIt(); return; }
       if (target && target.alive && Math.abs(target.x - e.x) > 2) e.facing = target.x >= e.x ? 1 : -1;
       switch (verb) {
         case "jump": self.setPose(e, "jump"); break;
@@ -341,7 +365,7 @@
           if (!target || !target.alive || target === e) { done = true; break; }
           self.setPose(e, "eat");
           if (isCreature(target.def)) {
-            self.bubble(target, hurtLine(), 1.8);
+            self.bubble(target, pick(HURT_LINES, self.random), 1.8);
             target.blinkUntil = self.time + 1.0;
             target.face = "surprised";
           }
@@ -370,12 +394,16 @@
       e: e,
       update: function (dt) {
         if (phase === "approach") {
+          if (stopsIt && target.alive && Math.abs(target.x - e.x) <= self.halfWidth(target) + self.halfWidth(e) + 70) { stopIt(); return false; }
           if (approach.update(dt)) { phase = "act"; begin(); }
           return false;
         }
         if (done) return true;
         var el = (self.time - t0) * speedMul;
         switch (verb) {
+          case "stopped":
+            if (el > 1.6) { if (target.alive && target.pose === "stop") self.setPose(target, "stand"); return true; }
+            return false;
           case "jump": {
             var T = 0.75, k = Math.min(1, el / T);
             e.y = -4 * 70 * e.scale * k * (1 - k);
@@ -470,4 +498,5 @@
   SM.HEIGHT = HEIGHT;
   SM.isCreature = isCreature;
   SM.HURT_LINES = HURT_LINES;
+  SM.STOP_LINES = STOP_LINES;
 })();

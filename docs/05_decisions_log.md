@@ -80,6 +80,12 @@ bottom of each day. Nothing here is undone without a newer entry.
   that something tries to hurt says one of: OUCH!, That is not nice., That
   hurts., STOP. (picked at random, OUCH twice as often). The same list
   will serve hit, kick, bite and the like when those verbs arrive.
+- D21. Stopping it first: "Or the boy or girl can hold up their hand and
+  stop the person before it happens, 'Do not do that!'" When something
+  sets out to hurt a creature, half the time the creature sees it coming,
+  turns, holds up a hand (a dog or cat rears up with a paw out) and says
+  "Do not do that!" or "STOP."; the attacker halts short and looks sorry.
+  The other half it happens and the creature says a hurt line (D20).
 
 ## Standing rules carried in from Dave's global rules
 
