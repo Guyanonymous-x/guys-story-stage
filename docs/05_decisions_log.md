@@ -165,7 +165,8 @@ bottom of each day. Nothing here is undone without a newer entry.
   the rest of the sentence, look and all; from then on the name, "she",
   "he" or "they" find it, and "is wearing", "is dancing" and the rest
   act on it.
-- D35. Page defaults chosen by the page helper, to confirm with Dave:
+- D35. Page defaults chosen by the page helper, confirmed by Dave on
+  2026-12-30 ("Yes, keep them"):
   grade band 3-5 shows every word with the 3-5 words first; voice input
   off until a parent or teacher turns it on; read-aloud off, sound on;
   "Watch a story" asks before clearing a story; a GIF is saved at half
