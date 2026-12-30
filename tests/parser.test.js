@@ -133,7 +133,9 @@ test("misspelling is corrected and reported, text untouched", function () {
   assert.strictEqual(r.corrections.length, 1);
   assert.strictEqual(r.corrections[0].from, "jumpd");
   var r2 = parse("The elefant runs.");
-  assert.ok(r2.unknown.indexOf("elefant") >= 0);
+  assert.strictEqual(r2.corrections[0].to, "elephant");
+  var r3 = parse("The boy zibbles.");
+  assert.ok(r3.unknown.indexOf("zibbles") >= 0);
 });
 
 test("unknown word is reported without crashing", function () {
@@ -216,7 +218,8 @@ test("her as determiner and as pronoun", function () {
   var r = parse("The boy hugs her.", c);
   assert.strictEqual(r.actions[0].target, "girl_1");
   var r2 = parse("Her red hat.", c);
-  assert.strictEqual(spawnsOf(r2).length, 0);
+  assert.strictEqual(spawnsOf(r2).length, 1);
+  assert.strictEqual(spawnsOf(r2)[0].kind, "hat");
 });
 
 test("the sun and a cloud spawn in the sky", function () {

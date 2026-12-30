@@ -1,1 +1,114 @@
 /* ui.css: styles for the version 1 page pieces (modes, settings, word wall, export). */
+
+/* big tap targets and focus rings you can see */
+button { min-height: 44px; min-width: 44px; }
+input[type="text"], input[type="search"], select { min-height: 44px; font-family: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 3px solid #f08c00; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; }
+
+header { flex-wrap: wrap; gap: 8px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tools button { margin-left: 0; }
+
+/* mode buttons and the Save menu, above the stage */
+.uiBar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.modeGroup { display: flex; flex-wrap: wrap; gap: 4px; background: #fff; border: 2px solid var(--edge);
+  border-radius: 14px; padding: 4px; }
+.modeButton { background: #fff; color: var(--ink); }
+.modeButton:hover { background: #eef5ff; }
+.modeButton[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: bold; }
+#stopWatching { background: #d9480f; }
+.saveMenu { position: relative; margin-left: auto; }
+.saveList { position: absolute; right: 0; top: 100%; z-index: 30; display: flex; flex-direction: column;
+  gap: 4px; min-width: 240px; background: #fff; border: 2px solid var(--edge); border-radius: 12px;
+  padding: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.saveList button { text-align: left; }
+
+#nameRow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.nameTag { background: #fff6cc; border: 2px solid #f0d97a; border-radius: 999px; padding: 4px 14px; font-size: 16px; }
+
+#micButton { font-size: 22px; }
+#micButton.listening { background: #d9480f; }
+
+/* dialogs */
+.uiDialog { border: 2px solid var(--edge); border-radius: 16px; padding: 18px 22px; width: min(560px, 94vw);
+  max-height: 90vh; overflow-y: auto; background: var(--paper); color: var(--ink);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3); }
+.uiDialog::backdrop { background: rgba(40, 36, 30, 0.45); }
+.uiDialog.fallback { display: block; position: fixed; top: 5vh; left: 0; right: 0; margin: 0 auto; z-index: 60; }
+.uiBackdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; background: rgba(40, 36, 30, 0.45); }
+.uiDialog h2 { margin: 0 0 10px 0; font-size: 21px; }
+.uiRow { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 3px 0; }
+.uiRow input[type="checkbox"] { width: 26px; height: 26px; flex: none; }
+.uiRow input[type="text"] { flex: 1; min-width: 0; font-size: 18px; padding: 6px 10px;
+  border: 2px solid var(--edge); border-radius: 10px; }
+.uiRow select { font-size: 17px; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 10px; }
+.uiDialog fieldset { border: 2px solid var(--edge); border-radius: 10px; margin: 8px 0; }
+.uiActions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.uiWarning { color: #a13d00; min-height: 20px; margin: 6px 0; }
+
+/* word wall */
+.wallTop { display: flex; gap: 6px; position: sticky; top: -10px; background: var(--wall); padding: 6px 0; z-index: 2; }
+#wallSearch { flex: 1; min-width: 0; font-size: 17px; padding: 6px 12px; border: 2px solid var(--edge); border-radius: 10px; }
+.wallClose, .wallToggle { display: none; }
+.wallGroup h3 { margin: 4px 0; }
+.wallGroup button.wallHead { background: transparent; border: 0; color: var(--ink); width: 100%; text-align: left;
+  font-size: 14px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; padding: 4px 2px; }
+.wallGroup button.wallHead:before { content: "\25BE  "; }
+.wallGroup button.wallHead[aria-expanded="false"]:before { content: "\25B8  "; }
+.wallGroup button.wallWord { font-size: 16px; }
+
+@media (max-width: 899px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  header { padding: 8px 10px; }
+  .wallToggle, .wallClose { display: inline-block; }
+  .wall { position: fixed; top: 0; right: 0; bottom: 0; width: min(340px, 90vw); max-height: none;
+    border-radius: 14px 0 0 14px; z-index: 40; box-shadow: -8px 0 28px rgba(0, 0, 0, 0.25);
+    visibility: hidden; transform: translateX(105%); transition: transform 0.2s, visibility 0.2s; }
+  body.wallOpen .wall { visibility: visible; transform: none; transition: transform 0.2s; }
+  #sentence { min-width: 0; font-size: 19px; }
+  .saveMenu { margin-left: 0; }
+  .saveList { right: auto; left: 0; }
+}
+@media (max-width: 899px), (pointer: coarse) {
+  #storyList { max-height: 220px; }
+  #storyList li button.small { min-height: 44px; min-width: 44px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .wall { transition: none; } }
+
+/* big text */
+body.bigText { font-size: 23px; }
+body.bigText h1 { font-size: 29px; }
+body.bigText button { font-size: 21px; }
+body.bigText #storyList { font-size: 25px; max-height: 210px; }
+body.bigText .hint { font-size: 20px; }
+body.bigText #sentence { font-size: 29px; }
+body.bigText .wallGroup button.wallWord { font-size: 21px; }
+body.bigText .wallGroup button.wallHead, body.bigText .nameTag { font-size: 19px; }
+body.bigText #wallSearch, body.bigText .uiRow select, body.bigText .uiRow input[type="text"] { font-size: 23px; }
+body.bigText .uiDialog h2 { font-size: 27px; }
+
+/* high contrast */
+body.highContrast { --paper: #ffffff; --ink: #000000; --soft: #222222; --accent: #00338f;
+  --accent-dark: #001d52; --edge: #000000; --wall: #ffffff; }
+body.highContrast .hint { color: #7a2b00; font-weight: bold; }
+body.highContrast #sentence::placeholder { color: #333333; }
+body.highContrast .wallGroup button.wallWord, body.highContrast .modeButton,
+body.highContrast #storyList li button.small { border: 2px solid #000000; color: #000000; }
+body.highContrast .modeButton[aria-pressed="true"] { color: #ffffff; }
+body.highContrast button:focus-visible, body.highContrast input:focus-visible,
+body.highContrast select:focus-visible { outline: 4px solid #b30000; }
+
+/* printing: the story, large */
+@media print {
+  header .tools, canvas, .wall, .uiBar, .uiDialog, .uiBackdrop, .inputRow, .hint, #nameRow,
+  #storyList li button.small { display: none !important; }
+  main { display: block; max-width: none; padding: 0; }
+  body { background: #ffffff; color: #000000; }
+  .story { border: 0; padding: 0; }
+  #storyList, body.bigText #storyList { max-height: none; overflow: visible; font-size: 28pt; line-height: 1.6; }
+  #storyList li.current, #storyList li.editing { background: none; outline: none; }
+}

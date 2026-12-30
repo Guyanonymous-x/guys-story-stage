@@ -1,2 +1,186 @@
-// js/ui/sound.js: placeholder until the version 1 file lands here.
-(function () { var SM = globalThis.SM = globalThis.SM || {}; })();
+// Short sounds made with WebAudio, no sound files. Every kind of thing has
+// its own little tune, made from its name, as in 1982.
+(function () {
+  var SM = globalThis.SM = globalThis.SM || {};
+  SM.ui = SM.ui || {};
+
+  var app = null;
+  var audio = null;
+  var master = null;
+  var rain = null;
+  var seen = {};
+  var poses = {};
+  var lastStep = 0;
+  var lastPoll = 0;
+  var waiting = null;   // kind whose tune is due when the line has finished
+  var lastHurt = 0;
+  // a major pentatonic scale, so any order of notes sounds friendly
+  var SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
+
+  // 3 to 5 note frequencies for a kind, always the same for the same name
+  function phrase(kind) {
+    var hash = 2166136261;
+    for (var i = 0; i < kind.length; i++) {
+      hash ^= kind.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    var count = 3 + (hash % 3);
+    var notes = [];
+    var at = (hash >>> 3) % SCALE.length;
+    for (var n = 0; n < count; n++) {
+      hash = Math.imul(hash ^ (hash >>> 13), 1540483477) >>> 0;
+      at = (at + SCALE.length + (hash % 7) - 3) % SCALE.length;
+      notes.push(SCALE[at]);
+    }
+    return notes;
+  }
+
+  function on() { return !!(audio && audio.state === "running" && SM.settings.sound && !SM.ui.quiet); }
+
+  // browsers allow sound only after the child has touched the page
+  function wake() {
+    var Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!audio) {
+      try {
+        audio = new Ctx();
+        master = audio.createGain();
+        master.gain.value = 0.25;
+        master.connect(audio.destination);
+      } catch (err) { audio = null; return; }
+    }
+    if (audio.state === "suspended") audio.resume();
+  }
+
+  function tone(freq, when, length, type, volume, slideTo) {
+    var osc = audio.createOscillator();
+    var gain = audio.createGain();
+    var t = audio.currentTime + when;
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + length);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume || 0.5, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start(t);
+    osc.stop(t + length + 0.05);
+  }
+
+  var stings = {
+    pop: function () { tone(300, 0, 0.12, "sine", 0.5, 900); },
+    step: function () { tone(120, 0, 0.06, "triangle", 0.25, 70); },
+    crunch: function () {
+      tone(180, 0, 0.07, "square", 0.25, 90);
+      tone(150, 0.12, 0.07, "square", 0.25, 70);
+      tone(200, 0.26, 0.08, "square", 0.2, 80);
+    },
+    boing: function () { tone(180, 0, 0.18, "sawtooth", 0.3, 520); tone(520, 0.18, 0.25, "sawtooth", 0.2, 200); },
+    chime: function () { tone(523, 0, 0.4, "sine", 0.35); tone(659, 0.1, 0.4, "sine", 0.35); tone(784, 0.2, 0.55, "sine", 0.35); },
+    thud: function () { tone(140, 0, 0.22, "sine", 0.8, 40); }
+  };
+
+  function play(name) { if (on()) stings[name](); }
+
+  function playPhrase(kind) {
+    if (!on()) return;
+    phrase(kind).forEach(function (freq, i) { tone(freq, i * 0.13, 0.16, "triangle", 0.3); });
+  }
+
+  // a soft looping hiss while it rains
+  function setRain(wanted) {
+    if (wanted && !rain) {
+      var buffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      var source = audio.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      var filter = audio.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 2500;
+      var gain = audio.createGain();
+      gain.gain.value = 0.08;
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(master);
+      source.start();
+      rain = source;
+    } else if (!wanted && rain) {
+      rain.stop();
+      rain = null;
+    }
+  }
+
+  function raining(world) {
+    var weather = world.weather;
+    if (!weather) return false;
+    return weather === "rain" || weather === "storm" || !!weather.rain || !!weather.storm;
+  }
+
+  // look at the stage about twelve times a second
+  function poll(now) {
+    requestAnimationFrame(poll);
+    if (now - lastPoll < 80) return;
+    lastPoll = now;
+    var world = app.world;
+    var walking = false;
+    var present = {};
+    var cues = {};
+    world.entities.forEach(function (e) {
+      if (!e.alive) return;
+      present[e.id] = true;
+      if (!seen[e.id]) cues.pop = true;
+      if (poses[e.id] !== e.pose) {
+        if (e.pose === "eat") cues.crunch = true;
+        if (e.pose === "hug") cues.chime = true;
+        if (e.pose === "fall") cues.thud = true;
+      }
+      poses[e.id] = e.pose;
+      if (e.pose === "walk" || e.pose === "run" || e.pose === "march") walking = true;
+    });
+    seen = present;
+    if (!on()) { if (rain) setRain(false); waiting = null; return; }
+    Object.keys(cues).forEach(function (name) { play(name); });
+    if (walking && now - lastStep > 320) { lastStep = now; play("step"); }
+    setRain(raining(world));
+    if (waiting && !world.busy()) { playPhrase(waiting); waiting = null; }
+  }
+
+  // the first thing in a line that does something, else the first named
+  function actorOf(result) {
+    var ids = [];
+    (result.actions || []).forEach(function (action) {
+      (action.type === "parallel" ? action.items : [action]).forEach(function (item) { if (item.id) ids.push(item.id); });
+    });
+    (result.spawns || []).forEach(function (cmd) { if (cmd.id) ids.push(cmd.id); });
+    for (var i = 0; i < ids.length; i++) {
+      var thing = app.world.get(ids[i]);
+      if (thing) return thing.kind;
+      var spawned = (result.spawns || []).filter(function (cmd) { return cmd.id === ids[i] && cmd.kind; })[0];
+      if (spawned) return spawned.kind;
+    }
+    return null;
+  }
+
+  function start(theApp) {
+    app = theApp;
+    if (!(globalThis.AudioContext || globalThis.webkitAudioContext)) return;
+    document.addEventListener("pointerdown", wake, true);
+    document.addEventListener("keydown", wake, true);
+    app.onLine(function (line) { waiting = actorOf(line.result); });
+    app.onBubble(function (bubble) {
+      if (!SM.HURT_LINES || SM.HURT_LINES.indexOf(bubble.text) < 0) return;
+      // rebuilding a story says many lines at once: one boing is enough
+      var now = Date.now();
+      if (now - lastHurt < 500) return;
+      lastHurt = now;
+      play("boing");
+    });
+    // things already on the stage do not pop
+    app.world.entities.forEach(function (e) { seen[e.id] = true; });
+    requestAnimationFrame(poll);
+  }
+
+  SM.ui.sound = { start: start, phrase: phrase };
+})();

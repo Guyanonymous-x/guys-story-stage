@@ -200,8 +200,10 @@
     patterns: patterns, states: states, amounts: amounts, manners: manners,
     colourWords: colourWords, data: data,
     allWords: function () { return Object.keys(index).concat(Object.keys(synonyms)); },
-    // the word wall groups
-    wall: {
+    grades: data.grades || null,
+    negations: data.negations || null,
+    // the word wall groups (the full data file's wall when it is loaded)
+    wall: data.wall || {
       Things: Object.keys(nouns),
       Doing: Object.keys(verbs).filter(function (v) { return verbs[v].kind !== "be"; }),
       Looks: Object.keys(sizes).slice(0, 6).concat(colourWords.slice(0, 11)).concat(Object.keys(shades).slice(0, 2)),
