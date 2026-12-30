@@ -6,7 +6,12 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
-Nothing yet.
+- 2026-12-30: Fixed printing the word bank. The print came out as one
+  blank page (and the print preview was empty) because the rules that
+  show the poster sheets and hide the rest of the page while printing
+  were lost when the posters were restyled. A test now checks they are
+  there. (Dave: "printing doesn't work. no preview, and a single white
+  page comes out of the printer.")
 
 ## 1.0.0 - 2026-12-30
 

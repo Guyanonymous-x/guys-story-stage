@@ -139,6 +139,13 @@ body.highContrast select:focus-visible { outline: 4px solid #b30000; }
 #printWall .printPanel li.area { font-weight: bold; font-size: 1.05em; margin: 0.07in 0 0.02in 0; padding-bottom: 0.01in; border-bottom: 1px solid; break-after: avoid; }
 #printWall .printPanel li.area:first-child { margin-top: 0; }
 
+/* printing the word bank: only the poster sheets are on the paper */
+@media print {
+  body.printingWall > *:not(#printWall) { display: none !important; }
+  body.printingWall { background: #ffffff; margin: 0; padding: 0; }
+  body.printingWall #printWall { display: block !important; position: static; left: auto; top: auto; }
+}
+
 /* printing: the story, large */
 @media print {
   header .tools, canvas, .wall, .uiBar, .uiDialog, .uiBackdrop, .inputRow, .hint, #nameRow,

@@ -205,6 +205,9 @@ test("the word bank prints as posters: two letter sheets or one tabloid sheet", 
   assert.ok(tabloid.indexOf("width:17in;height:11in") > 0, "tabloid landscape");
   assert.ok(tabloid.indexOf("Kindergarten to grade 2") > 0);
   assert.ok((tabloid.match(/<li>/g) || []).length < all, "the K-2 band prints fewer words");
+  var css = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "css", "ui.css"), "utf8");
+  var printRules = css.slice(css.indexOf("body.printingWall > *:not(#printWall)"));
+  assert.ok(printRules.indexOf("body.printingWall #printWall { display: block !important") > 0, "the sheets show on paper");
   assert.strictEqual(wall.pageStyle("letter"), "@page { size: 11in 8.5in; margin: 0; }");
   assert.strictEqual(wall.pageStyle("tabloid"), "@page { size: 17in 11in; margin: 0; }");
 });
