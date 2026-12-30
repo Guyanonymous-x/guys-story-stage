@@ -107,6 +107,13 @@ bottom of each day. Nothing here is undone without a newer entry.
   something runs or moves, the things it is holding or are on top of it
   should move with it." Held things already followed the hand; things on
   top now follow their base too, the whole stack moves together.
+- D26. Pack order: "Use this ranking." The vocabulary packs are built in
+  the order of the children's interests research: animals and creatures,
+  fantasy and magic, adventure, Minecraft-style building, friends and
+  family and school and cooperation, superheroes, dinosaurs, sports and
+  playground games, mystery, science, space, scary and spooky, crafting
+  and collecting, vehicles, planet and fairness. Humour runs through
+  every pack. Full list in docs/04_plan_and_phases.md.
 
 ## Standing rules carried in from Dave's global rules
 

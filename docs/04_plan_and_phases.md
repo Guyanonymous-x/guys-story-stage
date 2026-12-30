@@ -67,21 +67,48 @@ Each pack is its own word table (assets/lexicon/packs/<name>.tsv), its own
 parts and props, and where needed its own rigs, loaded on top of the core.
 A pack never changes a core word; it can add synonyms to core words. The
 lexicon loader merges packs in order, so a classroom can turn packs on and
-off. Planned packs (Dave, 2026-12-30), order to be set from the children's
-interests research in docs/07_children_interests_k6.md:
+off.
 
-- dinosaurs
-- other animals and creatures
-- playground games
-- superheroes
-- space
-- Minecraft-style building
-- fantasy
-- mystery
-- adventure
-- cooperation
-- crafting
-- science
+Order of building, set from the children's interests research in
+docs/07_children_interests_k6.md (Dave, 2026-12-30: "Use this ranking").
+Strongest grades in brackets.
+
+1. Animals and creatures: pets, farm, wild, sea, insects, baby animals
+   (all grades, peak K-3)
+2. Fantasy and magic: unicorns, mermaids, fairies, dragons, wizards,
+   castles, princesses, spells (K-3)
+3. Adventure and survival: quests, maps, islands, jungles, storms,
+   treasure, escape (2-6)
+4. Minecraft-style building and game worlds: blocks, mine, craft, portal,
+   level, creeper, zombie, respawn, boss (1-6, peak 3-6)
+5. Friends, family, school and cooperation: teams, best friends,
+   siblings, teachers, fairness, kindness, help, share, team up (all)
+6. Superheroes: capes, powers, villains, lairs, rescue, transform (K-3)
+7. Dinosaurs and prehistoric: dinosaur names, eggs, fossils, volcanoes
+   (K-2)
+8. Sports and playground games: soccer, basketball, races, goals,
+   trophies, with a K-3 sub-pack of tag, hide and seek, freeze tag,
+   hopscotch (2-6)
+9. Mystery and detective: clues, suspects, footprints, codes, disguises,
+   traps (3-6)
+10. Science: experiments, inventions, machines, the body, weather,
+    nature, labs, robots, potions that bubble and go wrong (2-5)
+11. Space: rockets, planets, astronauts, aliens, moon, stars (2-5)
+12. Scary and spooky: ghosts, haunted houses, zombies, friendly monsters
+    for the young ones (4-6)
+13. Crafting, making and collecting: drawing, slime, blocks, baking,
+    costumes, trading cards (K-4)
+14. Vehicles and machines: cars, trucks, diggers, trains, planes, boats
+    (K-1)
+15. Planet and fairness: oceans, plastic, recycling, endangered animals,
+    peace (3-6)
+
+Running through every pack, not a pack of its own: humour. Slapstick,
+silly names, burps and pranks are the top wish of seven children in ten,
+so every pack carries funny verbs, props and reactions. Princesses and
+fairies live inside Fantasy. Cooperation lives inside pack 5 and in the
+verbs of packs 3, 6 and 8 rather than as a pack of its own. Pop culture
+and YouTube are left out: they date too fast for a program meant to last.
 
 ## Build mode (versions after 1)
 

@@ -96,8 +96,11 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   right part (a green boy in a shirt vs a boy in a green shirt), close
   synonyms work, light and dark shade words work per part.
 - Vocabulary packs planned for future versions, each adding its own
-  nouns, verbs and rigs on top of the core: dinosaurs, other animals and
-  creatures, playground games, superheroes, space, Minecraft-style
-  building, fantasy, mystery, adventure, cooperation, crafting, science.
+  nouns, verbs and rigs on top of the core, now in the order set by the
+  children's interests research (decision D26): animals and creatures,
+  fantasy and magic, adventure, Minecraft-style building, friends and
+  family and school and cooperation, superheroes, dinosaurs, sports and
+  playground games, mystery, science, space, scary and spooky, crafting
+  and collecting, vehicles, planet and fairness. Humour runs through all.
 - Still open: where the language model for the later open layer runs
   (cloud or local).
