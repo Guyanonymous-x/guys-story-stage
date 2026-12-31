@@ -531,6 +531,16 @@ bottom of each day. Nothing here is undone without a newer entry.
   itself. On hold with packs 6 to 15 until Dave says go; docs/09 "Packs
   still to build" lists it.
 
+- D71. Release 1.3.0 (2026-12-31: "after pack 5 get things tidied up and
+  stop making new packs for now. make sure everything is added correctly
+  to the app, and that it gets pushed, published, released, a live version
+  etc."; "it still is adding the special interactions using the
+  vocabulary packs can have with each other too.  After that is done, then
+  realease."). Water (D63), day and night (D64), packs 3, 4 and 5 (D65 to
+  D67), the pack rule (D68), the cross-pack surprises (D69) and the
+  tidy-up (D70) go out as version 1.3.0, with the release files in
+  Releases/v1.3, the tag v1.3.0, the GitHub release and the live page.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

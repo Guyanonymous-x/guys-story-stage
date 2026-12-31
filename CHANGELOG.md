@@ -6,6 +6,15 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-31
+
+Three new word packs (Adventure and survival, Building and game worlds,
+Friends, family and school), the surprises that come from mixing them with
+the core and the earlier packs, water to swim in, and day, night, sunset
+and sunrise written into the story. The word list PDF now covers the pack
+words too.
+Live page: https://guyanonymous-x.github.io/guys-story-stage/
+
 - Tidy-up before v1.3.0 (2026-12-31). The word list PDF (tools/make_word_list_pdf.py)
   now carries the word packs: after the core pages, one section per pack, titled with
   the pack's title, its words by grade and group, with a line saying the pack can be

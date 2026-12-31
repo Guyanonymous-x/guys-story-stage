@@ -8,7 +8,7 @@ boy walks to the tree and eats an apple." makes him walk over and eat it.
 Try it now: https://guyanonymous-x.github.io/guys-story-stage/
 
 For children from kindergarten to grade 5, at home, in class and in
-public settings. Version 1.2.1, released 2026-12-31. See CHANGELOG.md.
+public settings. Version 1.3.0, released 2026-12-31. See CHANGELOG.md.
 
 ## What it does
 
@@ -91,7 +91,7 @@ said in a speech bubble.
   `python -m http.server 8765 --directory src` and open
   http://localhost:8765.
 - Run the tests with `node tests/run.js` (Node 18 or newer, no packages).
-- Word posters to print or hand out, ready made as PDFs in Releases/v1.2.1
+- Word posters to print or hand out, ready made as PDFs in Releases/v1.3
   and attached to the release: Word_Posters_All, Word_Posters_K-2 and
   Word_Posters_3-5, each as Letter (two landscape sheets, 8.5 x 11) and
   Tabloid (one landscape sheet, 11 x 17). The Print button on the word

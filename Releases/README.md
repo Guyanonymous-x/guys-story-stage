@@ -15,3 +15,7 @@ release notes for that version. See ../RELEASE_RULES.md.
 - v1.2.1/ version 1.2.1, 2026-12-31. A patch: swear words are read aloud
   as bleep (D61). Also at
   https://github.com/Guyanonymous-x/guys-story-stage/releases/tag/v1.2.1
+- v1.3/ version 1.3.0, 2026-12-31. Word packs 3, 4 and 5 (adventure,
+  building and game worlds, friends and school), the cross-pack surprises,
+  water to swim in, day and night (D63 to D70). Also at
+  https://github.com/Guyanonymous-x/guys-story-stage/releases/tag/v1.3.0
