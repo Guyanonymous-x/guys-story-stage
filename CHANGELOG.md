@@ -6,6 +6,23 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Standing rules and conditions (D79, 2026-12-31). "Whenever the dog barks,
+  the cat jumps.", "The cat jumps every time the dog barks.", "each time"
+  and "any time" make a rule that plays each time the trigger plays, until
+  "Stop." or a new story. "If" with a deed waits for the next time and
+  plays once ("If the dog barks, the cat runs."). "When" or "if" with a
+  state plays at once if it is already true ("When it is night, the bat
+  flies."), otherwise it waits ("When it gets dark, the owl sings.").
+  "Unless it rains, the boy plays." plays now or not at all.
+  Triggers can be one creature, any of a kind ("a dog"), a group word
+  ("anyone"), the weather or the time of day; "it" and "they" in the result
+  are the one that set it off. A rule cannot set itself off, rules chain at
+  most 3 deep and at most 20 live at a time. New words whenever, unless,
+  every time, each time, any time. New command rule (docs/03 section 1).
+  "When the dog barks, the cat jumps." stays as in version 1, present or
+  past: the bark and then the jump, at once. Tests in tests/standing.test.js;
+  examples in docs/11 section 14.
+
 - Describing clauses (D78, 2026-12-31). "The dog that is red jumps." picks the red dog,
   "The boy who has a hat waves." the boy with the hat, "The girl holding the kite runs."
   the girl holding it, "The dog with the ball sits." the dog holding the ball (no second

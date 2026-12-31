@@ -1016,7 +1016,7 @@ endobj
 << /Type /Page /Parent 25 0 R /MediaBox [0 0 612 792] /Contents 21 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
 endobj
 23 0 obj
-<< /Length 789 >>
+<< /Length 3977 >>
 stream
 BT /F1 9.6 Tf 56.0 725.5 Td (-) Tj ET
 BT /F2 9.6 Tf 68.0 725.5 Td (A boy wearing a red hat walks.) Tj ET
@@ -1024,9 +1024,55 @@ BT /F1 9.6 Tf 210.5 725.5 Td (He comes in a red hat.) Tj ET
 BT /F1 9.6 Tf 56.0 710.5 Td (-) Tj ET
 BT /F2 9.6 Tf 68.0 710.5 Td (There is a girl who is happy.) Tj ET
 BT /F1 9.6 Tf 199.3 710.5 Td (A happy girl comes. "There are two dogs." brings two.) Tj ET
-BT /F2 12.5 Tf 54.0 687.5 Td (Switching surprises off) Tj ET
-BT /F1 9.6 Tf 54.0 671.1 Td (Settings has a Surprises checkbox. With it off, sections 4 to 9 give the plain animation only; sections 1 to 3 and 10 to) Tj ET
-BT /F1 9.6 Tf 54.0 658.6 Td (13 always work, and so do the vampire's rules and the swimmers' pond rule in section 9.) Tj ET
+BT /F2 12.5 Tf 54.0 687.5 Td (14. Whenever, if and unless \(always on\)) Tj ET
+BT /F1 9.6 Tf 54.0 671.1 Td (A rule waits for something to happen and then plays. One example of each shape.) Tj ET
+BT /F1 9.6 Tf 56.0 654.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 654.6 Td (Whenever the dog barks, the cat jumps.) Tj ET
+BT /F1 9.6 Tf 252.1 654.6 Td (Nothing yet. Each time the dog barks from now on, the cat jumps.) Tj ET
+BT /F1 9.6 Tf 68.0 642.1 Td ("every time", "each time" and "any time" say the same; "The cat jumps every time the dog barks." too.) Tj ET
+BT /F1 9.6 Tf 56.0 627.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 627.1 Td (If the dog barks, the cat runs.) Tj ET
+BT /F1 9.6 Tf 204.6 627.1 Td (Waits for the next bark, then the cat runs once.) Tj ET
+BT /F1 9.6 Tf 56.0 612.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 612.1 Td (When the dog barks, the cat jumps.) Tj ET
+BT /F1 9.6 Tf 232.3 612.1 Td (Told as it happens, as in version 1: the dog barks and the cat jumps, right) Tj ET
+BT /F1 9.6 Tf 68.0 599.7 Td (away. "When the dog barked, the cat jumped." is the same.) Tj ET
+BT /F1 9.6 Tf 56.0 584.7 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 584.7 Td (When it is night, the bat flies.) Tj ET
+BT /F1 9.6 Tf 203.5 584.7 Td (At night the bat flies at once; by day it waits for the dark. "If it is night, ..." is the) Tj ET
+BT /F1 9.6 Tf 68.0 572.2 Td (same.) Tj ET
+BT /F1 9.6 Tf 56.0 557.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 557.2 Td (When it gets dark, the owl sings.) Tj ET
+BT /F1 9.6 Tf 219.5 557.2 Td (The owl sings as night comes.) Tj ET
+BT /F1 9.6 Tf 56.0 542.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 542.2 Td (Whenever it rains, the boy runs.) Tj ET
+BT /F1 9.6 Tf 216.3 542.2 Td (Each time the rain starts.) Tj ET
+BT /F1 9.6 Tf 56.0 527.3 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 527.3 Td (When the dog is hungry, it eats the apple.) Tj ET
+BT /F1 9.6 Tf 260.6 527.3 Td (Once "The dog is hungry." is told, the dog eats the apple.) Tj ET
+BT /F1 9.6 Tf 56.0 512.3 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 512.3 Td (Unless it rains, the boy plays.) Tj ET
+BT /F1 9.6 Tf 205.7 512.3 Td (Plays now if it is dry; if it is raining, nothing happens. "The boy plays unless it) Tj ET
+BT /F1 9.6 Tf 68.0 499.8 Td (rains." is the same.) Tj ET
+BT /F1 9.6 Tf 56.0 484.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 484.8 Td (Whenever a dog barks, it jumps.) Tj ET
+BT /F1 9.6 Tf 217.9 484.8 Td (Any dog: the one that barked jumps.) Tj ET
+BT /F1 9.6 Tf 56.0 469.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 469.8 Td (If anyone runs, they fall.) Tj ET
+BT /F1 9.6 Tf 180.6 469.8 Td (The next one to run falls over.) Tj ET
+BT /F1 9.6 Tf 56.0 454.9 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 454.9 Td (Whenever anyone jumps, the cat laughs.) Tj ET
+BT /F1 9.6 Tf 256.3 454.9 Td (Each jump by anyone.) Tj ET
+BT /F1 9.6 Tf 56.0 439.9 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 439.9 Td (Stop.) Tj ET
+BT /F1 9.6 Tf 94.7 439.9 Td (Ends every rule that stays.) Tj ET
+BT /F1 9.6 Tf 56.0 424.9 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 424.9 Td (Whenever the dog barks, the dog barks.) Tj ET
+BT /F1 9.6 Tf 253.1 424.9 Td (One bark more, never on and on: a rule cannot set itself off. Rules) Tj ET
+BT /F1 9.6 Tf 68.0 412.4 Td (setting each other off stop after three, and the oldest goes when there are more than twenty.) Tj ET
+BT /F2 12.5 Tf 54.0 389.4 Td (Switching surprises off) Tj ET
+BT /F1 9.6 Tf 54.0 372.9 Td (Settings has a Surprises checkbox. With it off, sections 4 to 9 give the plain animation only; sections 1 to 3 and 10 to) Tj ET
+BT /F1 9.6 Tf 54.0 360.5 Td (14 always work, and so do the vampire's rules and the swimmers' pond rule in section 9.) Tj ET
 BT /F1 7.5 Tf 54.0 46.0 Td (Guy's Story Stage: special sentences. Page 11 of 11.) Tj ET
 endstream
 endobj
@@ -1065,11 +1111,11 @@ xref
 0000066203 00000 n 
 0000073314 00000 n 
 0000073453 00000 n 
-0000074294 00000 n 
-0000074433 00000 n 
-0000074560 00000 n 
+0000077483 00000 n 
+0000077622 00000 n 
+0000077749 00000 n 
 trailer
 << /Size 27 /Root 26 0 R >>
 startxref
-74611
+77800
 %%EOF

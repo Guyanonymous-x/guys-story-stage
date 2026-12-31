@@ -80,6 +80,7 @@
     this.particles = [];
     this.bubbles = [];
     this.rules = [];
+    this.ruleNo = 0;        // D79: standing rules are numbered as they come
     this.time = 0;
     this.order = 0;
     this.onSentence = null;
@@ -927,6 +928,7 @@
     }
     if (cmd.type === "mark") { this.sentenceNo++; if (this.onSentence) this.onSentence(cmd.sentence); return; }
     if (cmd.type === "when") { this.rules.push(cmd); return; }
+    if (cmd.type === "rule") { this.addRule(cmd); return; }
     if (cmd.type === "again") { if (this.lastBlock) this.startTask(JSON.parse(JSON.stringify(this.lastBlock))); return; }
     if (cmd.type === "wait") { this.running.push(this.waitTask(cmd)); return; }
     if (cmd.type === "for" || cmd.type === "until") { this.running.push(this.loopTask(cmd)); return; }
@@ -941,7 +943,7 @@
     // once a thing acts, it is alive: from then on it has a face
     e.animate = true;
     if (cmd.sudden) this.flash = 0.25;
-    this.fireRules(e, cmd.type === "move" ? cmd.gait : cmd.verb);
+    this.fireRules(e, cmd.type === "move" ? cmd.gait : cmd.verb, cmd);
     var task = null;
     if (cmd.type === "move") task = this.makeMove(e, cmd);
     else if (cmd.type === "act") task = this.makeAct(e, cmd);
@@ -1065,16 +1067,123 @@
     });
   };
 
-  // "if the dog barks, the cat runs": rules that wait for a thing to act
-  World.prototype.fireRules = function (e, verb) {
+  // ---------- standing rules and conditions (D79) ----------
+  // rule { trigger, blocks, once, unless }: "Whenever the dog barks, the cat jumps." stays
+  // to the end of the story, "Stop." or a new story; "If/When ..." plays once, the next
+  // time; "Unless it rains, ..." plays now or not at all. A trigger is a deed ({ id, kind
+  // or group, verb }), a creature's state ({ id, kind or group, state }) or the sky and
+  // weather ({ state }). A rule never sets itself off, rules set each other off at most 3
+  // deep, and at most 20 live at a time (the oldest goes). The old "when" rule of the v1
+  // sentences ("When the dog barked, the cat jumped.") still fires once on its creature.
+  var RULE_DEPTH = 3, RULE_MAX = 20;
+  var SKY_STATES = { night: 1, day: 1, sunset: 1, sunrise: 1 };
+
+  World.prototype.addRule = function (cmd) {
+    if (cmd.stop) { this.rules = this.rules.filter(function (rule) { return rule.type !== "rule"; }); return; }
+    var rule = JSON.parse(JSON.stringify(cmd));
+    rule.no = ++this.ruleNo;
+    var trig = rule.trigger || {};
+    var now = trig.state ? this.stateWho(trig) : null;
+    if (rule.unless) {
+      // "Unless it rains, the boy plays.": now, or not at all
+      if (!now && !(trig.verb && this.doingNow(trig))) this.queueRule(rule, null, []);
+      return;
+    }
+    // "If it is night, the bat flies.": already true, so it plays at once
+    if (now) this.queueRule(rule, now.e, []);
+    if (now && rule.once) return;
+    rule.was = !!now;
+    this.rules.push(rule);
+    var live = this.rules.filter(function (other) { return other.type === "rule"; });
+    if (live.length > RULE_MAX) this.rules.splice(this.rules.indexOf(live[0]), 1);
+  };
+
+  // is this creature one the trigger means?
+  World.prototype.ruleFits = function (trig, e) {
+    if (!e || !e.alive) return false;
+    if (trig.id) return e.id === trig.id;
+    if (trig.kind) return e.kind === trig.kind;
+    if (trig.group === "anyone") return !!(e.def.person || e.def.animal || e.def.monster);
+    var spec = trig.group && L.groups ? L.groups[trig.group] : null;
+    return !!(spec && spec.test(e.def, e.kind));
+  };
+
+  // the state a trigger names, if it is true now: { e } (the creature, or null for the sky)
+  World.prototype.stateWho = function (trig) {
+    var name = trig.state, self = this;
+    if (trig.id || trig.kind || trig.group) {
+      var found = this.entities.filter(function (o) {
+        return self.ruleFits(trig, o) && ((o.state && o.state[name]) || o.face === name);
+      })[0];
+      return found ? { e: found } : null;
+    }
+    if (SKY_STATES[name]) return this.sky === name ? { e: null } : null;
+    if (name === "clear") return this.weather ? null : { e: null };
+    return this.weather === name ? { e: null } : null;
+  };
+
+  World.prototype.doingNow = function (trig) {
     var self = this;
-    var left = [];
-    this.rules.forEach(function (rule) {
+    return this.entities.some(function (o) { return self.ruleFits(trig, o) && o.pose === trig.verb; });
+  };
+
+  // the rule's blocks go first in the queue, with "it" made the one that set it off
+  World.prototype.queueRule = function (rule, who, chain) {
+    var text = JSON.stringify(rule.blocks || []);
+    if (text.indexOf('"$who"') >= 0) {
+      if (!who) return;
+      text = text.split('"$who"').join(JSON.stringify(who.id));
+    }
+    var blocks = JSON.parse(text);
+    var tag = chain.concat([rule.no]);
+    (function mark(list) {
+      (list || []).forEach(function (block) {
+        if (!block) return;
+        block.ruleChain = tag;
+        mark(block.items); mark(block.blocks);
+      });
+    })(blocks);
+    this.queue = blocks.concat(this.queue);
+  };
+
+  // a deed has started: the rules waiting for it play after it
+  World.prototype.fireRules = function (e, verb, cmd) {
+    var self = this;
+    var chain = (cmd && cmd.ruleChain) || [];
+    var fired = [];
+    this.rules = this.rules.filter(function (rule) {
       var t = rule.trigger || {};
-      if (t.id === e.id && (!t.verb || t.verb === verb)) self.queue = rule.then.concat(self.queue);
-      else left.push(rule);
+      if (rule.type !== "rule") {
+        if (t.id === e.id && (!t.verb || t.verb === verb)) { fired.push({ old: rule }); return false; }
+        return true;
+      }
+      if (t.state || (t.verb && t.verb !== verb) || !self.ruleFits(t, e)) return true;
+      // never itself, at most 3 deep, and not again while the last time still waits to play
+      if (chain.indexOf(rule.no) >= 0 || chain.length >= RULE_DEPTH) return true;
+      if (self.queue.some(function (block) { return block.ruleChain && block.ruleChain[block.ruleChain.length - 1] === rule.no; })) return true;
+      fired.push({ rule: rule });
+      return !rule.once;
     });
-    this.rules = left;
+    fired.reverse().forEach(function (item) {
+      if (item.old) self.queue = item.old.then.concat(self.queue);
+      else self.queueRule(item.rule, e, chain);
+    });
+  };
+
+  // the sky, the weather or a creature's state has changed: the rules waiting for it play
+  World.prototype.checkStateRules = function () {
+    var self = this;
+    var fired = [];
+    this.rules = this.rules.filter(function (rule) {
+      if (rule.type !== "rule" || !rule.trigger || !rule.trigger.state) return true;
+      var now = self.stateWho(rule.trigger);
+      var was = rule.was;
+      rule.was = !!now;
+      if (!now || was) return true;
+      fired.push({ rule: rule, who: now.e });
+      return !rule.once;
+    });
+    fired.reverse().forEach(function (item) { self.queueRule(item.rule, item.who, []); });
   };
 
   World.prototype.standingX = function (e, target, prep, side) {
@@ -5131,6 +5240,8 @@
       if (nextCmd.type !== "mark" && (nextCmd.sudden || (nextCmd.type === "parallel" && jumpsIn(nextCmd) && !nextCmd.meanwhile))) this.cutShort();
       this.startTask(nextCmd);
     }
+    // D79: rules that wait for the sky, the weather or a creature's state
+    if (this.rules.length) this.checkStateRules();
     // tasks started by a running task (a thrown ball's flight) are kept
     var tasks = this.running;
     this.running = [];

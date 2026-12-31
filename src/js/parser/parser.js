@@ -338,7 +338,12 @@
   // "the cat runs after the dog barks": the barking comes first, as with because (D76);
   // "the dog runs until the cat comes": the running goes on until the cat has come (D76)
   var JOIN = { and: "then", then: "then", but: "then", so: "then", because: "cause", after: "cause",
-               while: "parallel", until: "until", when: "when", if: "when", before: "before", or: "then" };
+               while: "parallel", until: "until", when: "when", "if": "if", before: "before", or: "then",
+               // D79: standing rules: "whenever", "every time" stay; "if" and "when" wait once; "unless"
+               whenever: "always", "every time": "always", "each time": "always", "any time": "always",
+               unless: "unless" };
+  // the joiners that make a rule (D79)
+  var RULE_JOINS = { always: 1, "if": 1, when: 1, "when-after": 1, unless: 1 };
 
   function Parser(tokens, ctx, options) {
     this.T = tokens;
@@ -1514,6 +1519,13 @@
     return vp;
   };
 
+  // "barked", "ran", "was": told as past ("gets dark" is read as one word, still the present) (D79)
+  function pastTense(tok) {
+    if (!tok || tok.form !== "past") return false;
+    var first = String(tok.raw || "").toLowerCase().split(" ")[0];
+    return first === "was" || first === "were" || !/s$/.test(first);
+  }
+
   Parser.prototype.parseSubjects = function () {
     var subjects = [];
     var subj = this.parseNP("outer");
@@ -1546,9 +1558,12 @@
     }
     var wait = 0, cutIn = false;
     for (;;) {
+      var verbTok = this.at();
       var vp = this.parseVP();
       if (!vp) break;
-      clauses.push({ subjects: subjects, vp: vp, join: join, word: join ? this.joinWord : null, wait: wait, cutIn: cutIn });
+      // D79: "When the dog barked, the cat jumped." tells what happened; the present waits for it
+      clauses.push({ subjects: subjects, vp: vp, join: join, word: join ? this.joinWord : null, wait: wait, cutIn: cutIn,
+                     past: pastTense(verbTok), from: verbTok ? this.T.indexOf(verbTok) : -1, to: this.p });
       wait = 0; cutIn = false;
       this.joinWord = null;
       if (isComma(this.at()) && has(this.at(this.p + 1), "conj")) this.p++;
@@ -1983,34 +1998,18 @@
   }
   function asItems(block) { return block.type === "parallel" ? block.items : [block]; }
 
-  Parser.prototype.run = function () {
+  // the clauses of a sentence, one after the other, joined by their joiners
+  Parser.prototype.emitClauses = function (clauses, leadWord) {
     var self = this;
-    // "There is a girl who is happy.", "There are two dogs.": they come on (D78)
-    var t0 = this.at(0);
-    if (t0 && String(t0.raw || "").toLowerCase() === "there" && isBeTok(this.at(1)) && startsNP(this.at(2))) this.p = 2;
-    // "A moment later, ...", "First, ...", "Meanwhile ...", "Suddenly ...": time words that start the sentence (D76)
-    var leadAdvs = [], lt;
-    while ((lt = this.at()) && has(lt, "adverb") && !isDegree(lt) && L.adverbs[lt.word] && !L.adverbs[lt.word].dir &&
-           !(has(lt, "conj") && lt.word !== "then") && (!has(lt, "verb") || lt.word === "then")) {
-      leadAdvs.push(lt.word); this.p++;
-      if (isComma(this.at())) this.p++;
-    }
-    var leadWord = this.at() && has(this.at(), "conj") && JOIN[this.at().word] ? this.at().word : null;
-    this.leadClause = !!leadWord && leadWord !== "and" && leadWord !== "then" && leadWord !== "but" && leadWord !== "so";
-    var sentence = this.parseSentence();
-    this.leadClause = false;
-    if (leadAdvs.length && sentence.clauses.length) sentence.clauses[0].vp.advs = leadAdvs.concat(sentence.clauses[0].vp.advs);
-    // subjects with no verb still appear ("The boy.")
-    sentence.subjects.forEach(function (np) { self.resolveNP(np); });
     var blocks = [];
     var lastLen = 0;
-    sentence.clauses.forEach(function (c, i) {
+    clauses.forEach(function (c, i) {
       var out = self.emitClause(c);
       if (!out) return;
       var join = i === 0 ? null : (c.join || "then");
       // "The girl chases the boy and the boy runs away.": the one acted on
       // reacts at the same time, so "and" plays both together
-      if (join === "then" && c.word === "and" && reacts(sentence.clauses[i - 1], c)) join = "parallel";
+      if (join === "then" && c.word === "and" && reacts(clauses[i - 1], c)) join = "parallel";
       // D76: "Before the sun sets, the boy goes home": the going comes first; "Until the cat comes, the dog runs"
       if (i === 1 && leadWord === "before") join = "cause";
       if (i === 1 && leadWord === "until") join = "until-after";
@@ -2054,6 +2053,167 @@
       }
       lastLen = out.length;
     });
+    return blocks;
+  };
+
+  // ---------- standing rules and conditions (D79) ----------
+  // "Whenever the dog barks, the cat jumps." "The cat jumps every time the dog barks."
+  // "If the dog barks, the cat runs." "When it gets dark, the owl hoots." "Unless it rains,
+  // the boy plays." The sentence makes one rule command (docs/03 section 1); the world
+  // keeps it and plays its blocks when the trigger deed plays or the state comes true.
+  var SCENE_STATES = { night: "night", nighttime: "night", "night time": "night", dark: "night", day: "day",
+                       daytime: "day", light: "day", morning: "sunrise", sunrise: "sunrise", dawn: "sunrise",
+                       evening: "sunset", sunset: "sunset", dusk: "sunset", raining: "rain", rainy: "rain",
+                       snowing: "snow", snowy: "snow", windy: "wind", stormy: "storm", sunny: "clear", clear: "clear" };
+  var WHO_PRONOUNS = { it: 1, he: 1, she: 1, they: 1, him: 1, her: 1, them: 1 };
+  // "Whenever the boy claps, he ..." but not "she"; a group ("anyone") takes any of them
+  function pronounFits(word, def) {
+    if (!def) return true;
+    if (word === "he" || word === "him") return def.gender === "m" || (!def.gender && !def.person);
+    if (word === "she" || word === "her") return def.gender === "f" || (!def.gender && !def.person);
+    if (word === "it") return !def.person;
+    return true;
+  }
+
+  Parser.prototype.ruleSentence = function (sentence, leadWord) {
+    var clauses = sentence.clauses, at = -1;
+    for (var i = 1; i < clauses.length; i++) if (RULE_JOINS[clauses[i].join]) { at = i; break; }
+    if (at < 0) return null;
+    var lead = clauses[at].join === "when-after" || (at === 1 && !!leadWord && !!RULE_JOINS[JOIN[leadWord]]);
+    var how = clauses[at].join === "when-after" ? "when" : clauses[at].join;
+    var trigC = lead ? clauses[at - 1] : clauses[at];
+    function asBefore() {
+      // "if" waits as "when" always did (v1)
+      clauses.forEach(function (c) { if (c.join === "if") c.join = lead && c === clauses[at] ? "when-after" : "when"; });
+      return null;
+    }
+    // "When the dog barked, the cat jumped.": told as it happened, both play (v1)
+    if ((how === "when" || how === "if") && trigC.past) return asBefore();
+    // "When the dog barks, the cat jumps.": children tell stories in the present, so "when"
+    // with a deed stays v1 narration too; only "when" with a state ("when it is night",
+    // "when the dog is hungry", "when the sun sets") is a rule. Checked before ruleTrigger,
+    // which settles the trigger's creature as it reads it.
+    if (how === "when" && this.deedClause(trigC)) return asBefore();
+    var trig = this.ruleTrigger(trigC);
+    if (!trig) return asBefore();
+    var results = lead ? clauses.slice(at) : clauses.slice(0, at);
+    var rest = lead ? [] : clauses.slice(at + 1);
+    results[0].join = null;
+    // "Whenever a dog barks, it wags its tail.": it is the one that barked
+    var stand = null;
+    var whoId = trig.who ? "$who" : trig.trigger.id;
+    var whoKind = trig.trigger.kind || (this.entityById(trig.trigger.id) || {}).kind;
+    var whoDef = whoKind ? L.nouns[whoKind] || {} : null;
+    if (whoId) {
+      results.forEach(function (c) {
+        c.subjects.concat(c.vp.object ? [c.vp.object] : []).forEach(function (np) {
+          if (np.pronoun && WHO_PRONOUNS[np.pronoun] && !np.resolved && pronounFits(np.pronoun, whoDef)) np.resolved = [whoId];
+        });
+      });
+      var kindDef = trig.who && trig.trigger.kind ? whoDef : null;
+      if (kindDef) {
+        stand = { id: "$who", kind: trig.trigger.kind, gender: kindDef.gender, person: !!kindDef.person, animal: !!kindDef.animal,
+                  monster: !!kindDef.monster, scale: 1, colourWords: {} };
+        this.local.unshift(stand);
+      }
+    }
+    var blocks = this.emitClauses(results, null);
+    if (stand) this.local = this.local.filter(function (e) { return e.id !== "$who"; });
+    var out = [];
+    if (blocks.length) {
+      var rule = { type: "rule", trigger: trig.trigger, blocks: blocks, once: how !== "always" };
+      if (how === "unless") rule.unless = true;
+      out.push(rule);
+    }
+    return out.concat(this.emitClauses(rest, null));
+  };
+
+  // is this clause a deed (bark, run) rather than a state, the weather or the sky?
+  Parser.prototype.deedClause = function (clause) {
+    var vp = clause.vp, def = vp.def || {};
+    var np = clause.subjects[0] || null;
+    if (def.kind !== "move" && def.kind !== "act") return false;
+    return !(np && np.kind && (L.nouns[np.kind] || {}).family === "sky");
+  };
+
+  // who sets a rule off: one creature, any of a kind, or a group (D72 words)
+  Parser.prototype.ruleWho = function (np) {
+    if (!np) return null;
+    var info = np.pronoun ? L.pronouns[np.pronoun] || {} : {};
+    if (info.any || info.all) { np.resolved = []; return { trigger: { group: "anyone" }, who: true }; }
+    if (np.group) { np.resolved = []; return { trigger: { group: np.group }, who: true }; }
+    if (np.kind && !np.nameOf && !np.pronoun && (np.det === "indef" || np.plural || np.amount === "all")) {
+      np.resolved = [];
+      return { trigger: { kind: np.kind }, who: true };
+    }
+    var ids = this.resolveNP(np);
+    return ids.length ? { trigger: { id: ids[0] } } : null;
+  };
+
+  // what sets a rule off: a deed, a creature's state, the weather or the time of day
+  Parser.prototype.ruleTrigger = function (clause) {
+    var vp = clause.vp, def = vp.def || {};
+    var np = clause.subjects[0] || null;
+    if (vp.negated) return null;
+    // "whenever it rains", "when it gets dark", "when the sun sets"
+    var sky = np && np.kind && (L.nouns[np.kind] || {}).family === "sky";
+    if (def.kind === "scene" || (sky && (def.kind === "move" || def.skyVerb))) {
+      var scene = (this.emitClause(clause) || []).filter(function (c) { return c.type === "scene"; })[0];
+      if (!scene && this.partial) return { trigger: { state: "night" } };
+      if (!scene) return null;
+      var state = scene.clear ? "clear" : (scene.time || scene.weather);
+      if (state === "sun") state = "clear";
+      if (state && np && np.pronoun === "it") np.resolved = [];
+      return state ? { trigger: { state: state } } : null;
+    }
+    if (def.kind === "be") {
+      // "if it is night", "when it is windy"
+      if (np && np.pronoun === "it") {
+        for (var k = clause.from + 1; k < clause.to && k < this.T.length; k++) {
+          var word = lower(this.T[k]);
+          if (SCENE_STATES[word]) { np.resolved = []; return { trigger: { state: SCENE_STATES[word] } }; }
+        }
+      }
+      // "when the dog is hungry", "if the boy is sad"
+      var adj = vp.adjs.filter(function (a) { return a.type === "state" || a.type === "feeling"; })[0];
+      if (!adj) return null;
+      var whoS = this.ruleWho(np);
+      if (!whoS) return null;
+      whoS.trigger.state = adj.value;
+      return whoS;
+    }
+    if (def.kind !== "move" && def.kind !== "act") return null;
+    var who = this.ruleWho(np);
+    if (!who) return null;
+    who.trigger.verb = def.kind === "move" ? (def.gait || "walk") : vp.verb;
+    return who;
+  };
+
+  Parser.prototype.run = function () {
+    var self = this;
+    // "There is a girl who is happy.", "There are two dogs.": they come on (D78)
+    var t0 = this.at(0);
+    if (t0 && String(t0.raw || "").toLowerCase() === "there" && isBeTok(this.at(1)) && startsNP(this.at(2))) this.p = 2;
+    // "A moment later, ...", "First, ...", "Meanwhile ...", "Suddenly ...": time words that start the sentence (D76)
+    var leadAdvs = [], lt;
+    while ((lt = this.at()) && has(lt, "adverb") && !isDegree(lt) && L.adverbs[lt.word] && !L.adverbs[lt.word].dir &&
+           !(has(lt, "conj") && lt.word !== "then") && (!has(lt, "verb") || lt.word === "then")) {
+      leadAdvs.push(lt.word); this.p++;
+      if (isComma(this.at())) this.p++;
+    }
+    var leadWord = this.at() && has(this.at(), "conj") && JOIN[this.at().word] ? this.at().word : null;
+    this.leadClause = !!leadWord && leadWord !== "and" && leadWord !== "then" && leadWord !== "but" && leadWord !== "so";
+    var sentence = this.parseSentence();
+    this.leadClause = false;
+    if (leadAdvs.length && sentence.clauses.length) sentence.clauses[0].vp.advs = leadAdvs.concat(sentence.clauses[0].vp.advs);
+    // D79: "Whenever the dog barks, the cat jumps.": a rule instead of a play
+    var ruled = this.ruleSentence(sentence, leadWord);
+    // subjects with no verb still appear ("The boy.")
+    sentence.subjects.forEach(function (np) { self.resolveNP(np); });
+    var blocks = ruled || this.emitClauses(sentence.clauses, leadWord);
+    // D79: "Stop." on its own ends the standing rules as well
+    var bare = this.T.filter(function (t) { return !has(t, "punct"); });
+    if (bare.length === 1 && lower(bare[0]) === "stop") blocks.unshift({ type: "rule", stop: true });
     // "Again." on its own: do the last thing once more
     if (!sentence.clauses.length && this.T.length && this.T.every(function (t) { return has(t, "adverb") || has(t, "punct"); })) {
       var again = this.T.filter(function (t) { return has(t, "adverb") && L.adverbs[t.word] && L.adverbs[t.word].repeat; })[0];

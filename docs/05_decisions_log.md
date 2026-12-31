@@ -669,3 +669,29 @@ bottom of each day. Nothing here is undone without a newer entry.
   the small words; that stays a determiner too. Left out: whose ("The girl
   whose dog is red waves."), which needs owning (item 7, D82). Tests in
   tests/clauses.test.js, sentences in docs/11 section 13.
+
+- D79. Standing rules and conditions (approved 2026-12-31 as one of the
+  ten additions, see D73; Dave: "I approve all of these."; then "Do all
+  the roadmap items first", and item 4 was chosen to start on
+  2026-12-31; built by Helper B on the branch standing). "Whenever the
+  dog barks, the cat jumps.", "The cat jumps every time the dog barks.",
+  "each time", "any time": a standing rule that plays each time the
+  trigger plays, to the end of the story, "Stop." or a new story. "If"
+  with a deed waits for the next time and plays once ("If the dog barks,
+  the cat runs."). "When" or "if" with a state plays at once if the
+  state is already true ("When it is night, the bat flies."), otherwise
+  it waits ("When it gets dark, the owl sings.", "When the dog is hungry,
+  it eats the apple."). "When" with a deed stays v1 narration in the
+  present and the past: "When the dog barks, the cat jumps." plays the
+  bark and then the jump at once, because children write their stories in
+  the present tense (Guy's Story Stage 3, 2026-12-31, answering Helper
+  B's question). "Unless it rains, the boy plays." plays now when it is not
+  raining and not at all when it is, with no complaint. Triggers name one
+  creature, any of a kind ("a dog"), a D72 group ("anyone"), the weather
+  or the time of day; "it" and "they" in the result are the one that set
+  it off. A rule cannot set itself off, rules chain at most 3 deep, at
+  most 20 live at a time. "when" in a question to a character (D75)
+  stays a question word. The command is rule in docs/03 section 1. Not read yet: "unless"
+  with a deed checks only what is being done right now; "when the dog
+  does not bark" is not a rule. Tests in tests/standing.test.js,
+  sentences in docs/11 section 14.

@@ -200,6 +200,10 @@
   data.partPrepositions = table("in with wearing wears wear wore on", 1);
 
   data.conjunctions = table("and then but or so because while until when if after before", 1);
+  // D79: standing rules and conditions: "Whenever the dog barks, ...", "every time", "unless"
+  ["whenever", "unless", "every time", "each time", "any time"].forEach(function (word) {
+    data.conjunctions[word] = 1;
+  });
 
   data.numbers = {
     one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -637,7 +641,7 @@
     data.compounds.push(phrase.split(" "));
   }
   [data.nouns, data.verbs, data.irregularVerbs, data.synonyms, data.prepositions,
-   data.numbers, data.amounts, data.negations, data.pronouns].forEach(function (source) {
+   data.numbers, data.amounts, data.negations, data.pronouns, data.conjunctions].forEach(function (source) {
     Object.keys(source || {}).forEach(compound);
   });
   compound("on top of");

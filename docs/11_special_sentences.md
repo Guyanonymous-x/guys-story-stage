@@ -677,9 +677,38 @@ each shape.
 - There is a girl who is happy. -- A happy girl comes. "There are two dogs."
   brings two.
 
+## 14. Whenever, if and unless (always on)
+
+A rule waits for something to happen and then plays. One example of each
+shape.
+
+- Whenever the dog barks, the cat jumps. -- Nothing yet. Each time the dog
+  barks from now on, the cat jumps. "every time", "each time" and "any
+  time" say the same; "The cat jumps every time the dog barks." too.
+- If the dog barks, the cat runs. -- Waits for the next bark, then the cat
+  runs once.
+- When the dog barks, the cat jumps. -- Told as it happens, as in version
+  1: the dog barks and the cat jumps, right away. "When the dog barked, the
+  cat jumped." is the same.
+- When it is night, the bat flies. -- At night the bat flies at once; by
+  day it waits for the dark. "If it is night, ..." is the same.
+- When it gets dark, the owl sings. -- The owl sings as night comes.
+- Whenever it rains, the boy runs. -- Each time the rain starts.
+- When the dog is hungry, it eats the apple. -- Once "The dog is hungry."
+  is told, the dog eats the apple.
+- Unless it rains, the boy plays. -- Plays now if it is dry; if it is
+  raining, nothing happens. "The boy plays unless it rains." is the same.
+- Whenever a dog barks, it jumps. -- Any dog: the one that barked jumps.
+- If anyone runs, they fall. -- The next one to run falls over.
+- Whenever anyone jumps, the cat laughs. -- Each jump by anyone.
+- Stop. -- Ends every rule that stays.
+- Whenever the dog barks, the dog barks. -- One bark more, never on and
+  on: a rule cannot set itself off. Rules setting each other off stop
+  after three, and the oldest goes when there are more than twenty.
+
 ## Switching surprises off
 
 Settings has a Surprises checkbox. With it off, sections 4 to 9 give the
-plain animation only; sections 1 to 3 and 10 to 13 always work, and so
+plain animation only; sections 1 to 3 and 10 to 14 always work, and so
 do the vampire's rules and the swimmers' pond rule in section 9.
 
