@@ -151,7 +151,7 @@ contract between the parts.
 ## What comes next
 
 Word packs in the order children asked for them (docs/04): animals,
-fantasy and adventure are in (docs/09), then building worlds, friends and
+fantasy, adventure and building worlds are in (docs/09), then friends and
 school, superheroes, dinosaurs, sports, mystery, science, space, scary,
 crafting, vehicles, our planet. Then a build mode, and the open layer.
 

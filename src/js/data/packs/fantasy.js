@@ -114,7 +114,7 @@
     act("wish", "1", "dream", TOGETHER);
     act("transform", "3", "change", TOGETHER);
     act("shapeshift", "4", "change", TOGETHER);
-    act("teleport", "3", "disappear", TOGETHER);
+    act("teleport", "3", "teleport", TOGETHER);
     act("levitate", "3", "float", TOGETHER);
     act("haunt", "2", "scare", AIMED);
     act("poof", "K", "disappear", join(TOGETHER, { sound: "POOF" }));

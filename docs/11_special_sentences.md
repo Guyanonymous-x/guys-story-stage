@@ -9,7 +9,7 @@ any change here.
 
 Every sentence below is one a child can type as it stands, with words the
 app knows today (the core list, or the Animals and creatures, Fantasy and
-magic and Adventure and survival packs). Most of the surprises sit behind the Surprises switch in
+magic, Adventure and survival and Building and game worlds packs). Most of the surprises sit behind the Surprises switch in
 Settings, which is on unless a grown-up turns it off; the few that do not are
 marked "always on". Where a sentence needs something on the stage first, the
 set-up sentence is given in brackets.
@@ -133,6 +133,57 @@ thing. Each shape below is understood.
   stage the parrot has learnt his words: PIECES OF EIGHT!
 - The hiker gets lost. -- (Adventure pack.) A spin, a stop, a worried look
   and "Which way?".
+- The builder stacks the block on the stone block. -- (Building pack.) He
+  fetches the block, carries it over and sets it on top: "A tower!".
+  "The builder places a block." adds a new one to the top of the pile.
+- The builder punches the block. -- (Building pack.) The block pops into
+  pixels and is gone; whatever stood on it drops down. "breaks" and
+  "mines" do the same to a block; mining ore drops a diamond.
+- The girl walks to the creeper. -- (Building pack.) A creeper that is
+  reached hisses SSSS, flashes, and goes BOOM: nearby things fly, blocks
+  pop, the girl is flung and gets up, nobody dies, and the creeper comes
+  back and says "Sorry.". "The creeper explodes." does it at once.
+- The miner lights the TNT. -- (Building pack.) A two-second fuse, then
+  BOOM like the creeper; a torch or campfire set beside TNT lights it too.
+- The player respawns. -- (Building pack.) A vanished or fallen player is
+  back at the spawn point (or the middle) with DING. "revives" brings
+  someone else back.
+- The boy teleports to the pixel castle. -- (Building and Fantasy packs.)
+  WHOOSH, a flash, and he is there; "The boy warps." picks a random spot.
+- The gamer levels up. -- (Building pack.) A glow, a little bigger (never
+  past twice the size) and LEVEL UP; "powers up" says POWER UP.
+- Game over. -- (Building pack.) Everyone freezes for two seconds under
+  GAME OVER, then shrugs and carries on. "The girl pauses the game." is
+  the same with PAUSED.
+- The avatar glitches out. -- (Building pack.) Flickers, jumps between
+  pixel positions and shows its name backwards: RATAVA.
+- The boy punches the slime. -- (Building pack.) SPLIT: two smaller
+  slimes; jumping on one does the same; tiny ones only squeak, and there
+  are never more than eight.
+- The golem is here. -- (Building pack.) It follows the nearest person;
+  a monster that comes close is shoved away with "BACK.".
+- The miner smelts the ore. -- (Building pack.) The ore goes into the
+  furnace, the furnace lights, and glowing iron comes out with DING. With
+  no furnace: "I wish there was a furnace.".
+- The boy got sucked into the game. -- (Building pack.) Pulled into the
+  nearest computer or game world, turned to pixels, and back in pixel
+  form: "I'm in the game!". A respawn clears the pixels.
+- The boy gives the controller to the girl. -- (Building pack.) She sits
+  down to play, BLIP BLIP; dropping it, she stands up.
+- The gamer types the cheat code. -- (Building pack.) tap tap tap, CHEAT
+  ON, and everyone wears a gold crown for a moment.
+- The villager says hello. -- (Building pack.) "Hmm." That is all the
+  villager ever says.
+- The noob digs. -- (Building pack.) Digs a hole, falls in ("Oops!"), and
+  climbs out.
+- The player wins. -- (Building pack.) Confetti and YOU WIN; "loses" is
+  GAME OVER and "Try again?"; "presses start" is READY? GO!; "logs out"
+  fades away with BYE!, "logs in" comes back; "saves the game" remembers
+  where everyone is and "loads the game" puts them back; "beats the boss"
+  knocks the nearest boss over with LEVEL UP; "rides the minecart" rattles
+  off on one (which appears if there is none); "opens the portal" lights
+  the Fantasy portal and comes out the other side; "crafts a sword" makes
+  one; "The trader trades with the player." swaps what they hold.
 
 ## 4. Things kids try first, with a twist (Surprises)
 

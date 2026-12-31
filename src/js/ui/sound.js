@@ -100,7 +100,12 @@
     // a volcano erupts (word pack 3): a long low rumble
     rumble: function () { tone(55, 0, 0.9, "sawtooth", 0.5, 40); tone(70, 0.2, 0.7, "square", 0.2, 45); },
     // a treasure chest opens: a quick run of high glitter notes
-    glitter: function () { for (var i = 0; i < 5; i++) tone(1046 + i * 120, i * 0.07, 0.18, "sine", 0.22); }
+    glitter: function () { for (var i = 0; i < 5; i++) tone(1046 + i * 120, i * 0.07, 0.18, "sine", 0.22); },
+    // Building and game worlds (word pack 4): a creeper's hiss, the BOOM, a respawn DING, a button BLIP
+    hiss: function () { tone(2400, 0, 0.7, "sawtooth", 0.08, 3200); tone(1800, 0.05, 0.6, "square", 0.05, 2600); },
+    boom: function () { tone(70, 0, 0.7, "sawtooth", 0.7, 25); tone(220, 0, 0.25, "square", 0.3, 40); tone(900, 0, 0.12, "square", 0.2, 200); },
+    ding: function () { tone(880, 0, 0.12, "square", 0.3); tone(1760, 0.12, 0.3, "square", 0.3); },
+    blip: function () { tone(600, 0, 0.06, "square", 0.3); tone(900, 0.07, 0.08, "square", 0.3); }
   };
 
   function play(name) { if (on()) stings[name](); }

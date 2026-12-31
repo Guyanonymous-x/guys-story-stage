@@ -49,7 +49,7 @@
   var RIGGED = { biped: 1, quadruped: 1, bird: 1, swimmer: 1, crawler: 1, octopus: 1, spider: 1 };
   var PARTICLE_COLOURS = { note: "#5c6bc0", confetti: "rainbow", drop: "#64b5f6", dirt: "#8d6e63", tear: "#64b5f6",
                            bubble: "rgba(200,230,255,0.8)", steam: "rgba(230,230,230,0.8)", spark: "#ffd54f",
-                           snow: "#ffffff", paint: "rainbow", lava: "#ff5a36", coin: "#f2c233" };
+                           snow: "#ffffff", paint: "rainbow", lava: "#ff5a36", coin: "#f2c233", pixel: "rainbow" };
 
   // ---------- background ----------
 
@@ -587,6 +587,8 @@
           ctx.fillStyle = colour; ctx.font = "bold 16px 'Century Gothic', 'Trebuchet MS', Verdana, 'Segoe UI', Arial, sans-serif"; ctx.fillText(p.hue > 0.5 ? "\u266A" : "\u266B", p.x, p.y);
         } else if (p.kind === "confetti") {
           ctx.fillStyle = colour; ctx.fillRect(p.x - 3, p.y - 2, 6, 4);
+        } else if (p.kind === "pixel") {
+          ctx.fillStyle = "hsl(" + Math.floor((p.hue || 0.5) * 120 + 80) + ",80%,60%)"; ctx.fillRect(Math.round(p.x / 4) * 4 - 3, Math.round(p.y / 4) * 4 - 3, 6, 6);
         } else if (p.kind === "spark") {
           ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x + 2, p.y); ctx.lineTo(p.x, p.y + 5); ctx.lineTo(p.x - 2, p.y); ctx.fill();
         } else disc(ctx, p.x, p.y, p.kind === "steam" ? 5 + (1 - k) * 8 : 3, colour, true);
@@ -664,6 +666,20 @@
       var hg = ctx.createRadialGradient(0, -world.height(e) / 2, 4, 0, -world.height(e) / 2, world.height(e) * 0.8);
       hg.addColorStop(0, "rgba(255,90,40,0.5)"); hg.addColorStop(1, "rgba(255,90,40,0)");
       ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, -world.height(e) / 2, world.height(e) * 0.8, 0, Math.PI * 2); ctx.fill();
+    }
+    if (e.state && e.state.pixel) {
+      // sucked into the game: a ring of square pixels around the body (Building pack, D66)
+      var ph = world.height(e), pw = world.halfWidth(e), pt = time * 2;
+      for (var pi = 0; pi < 10; pi++) {
+        var pa = pi / 10 * Math.PI * 2 + pt, px = Math.cos(pa) * (pw + 10), py = -ph / 2 + Math.sin(pa) * (ph / 2 + 10);
+        ctx.fillStyle = pi % 2 ? "#5ad2ff" : "#8bd346"; ctx.fillRect(Math.round(px / 3) * 3 - 3, Math.round(py / 3) * 3 - 3, 6, 6);
+      }
+    }
+    if (e.crownedUntil > time) {
+      // the cheat code: a gold crown on everyone for a moment (Building pack, D66)
+      var ctop = -world.height(e) - 2 + (e.y || 0), cw = Math.min(24, world.halfWidth(e));
+      ctx.fillStyle = "#f2c233"; ctx.beginPath(); ctx.moveTo(-cw, ctop); ctx.lineTo(-cw, ctop - 14); ctx.lineTo(-cw / 2, ctop - 6); ctx.lineTo(0, ctop - 16); ctx.lineTo(cw / 2, ctop - 6); ctx.lineTo(cw, ctop - 14); ctx.lineTo(cw, ctop); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#e8323c"; ctx.beginPath(); ctx.arc(0, ctop - 5, 2.5, 0, Math.PI * 2); ctx.fill();
     }
     if (e.sway) ctx.translate(e.sway * e.facing, 0);
     if (e.spin && (e.pose === "roll" || e.pose === "spin" || e.tipping)) {

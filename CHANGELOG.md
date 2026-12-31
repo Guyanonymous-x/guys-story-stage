@@ -6,6 +6,39 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Word pack 4, Building and game worlds (D66, 2026-12-31). 75 nouns, 34 verbs and 46
+  synonyms on top of the core, generic game words only (no trademark or named
+  character): player, gamer, builder, miner, villager, trader, avatar, noob, pro, boss,
+  final boss, game master, coder; creeper, slime, golem, iron golem, snow golem, blaze,
+  spider jockey, mob, monster in a box; block, dirt block, stone block, wood block,
+  glass block, gold block, ore, diamond, iron, coal, torch, crafting table, furnace,
+  anvil, storage chest, sign, lever, pressure plate, redstone, minecart, rail, elytra
+  wings, axe, arrow, tnt, firework, potato, pumpkin, power-up, extra life, heart, high
+  score, controller, console, computer, headset, cheat code, glitch; mine, mineshaft,
+  village, house of blocks, pixel castle, fire world, void, snowy biome, spawn point,
+  checkpoint, level, game world, arena, maze, server; mine, craft, place, stack, punch,
+  smelt, trade, respawn, teleport, level up, power up, win, lose, game over, glitch out,
+  lag, log in, log out, press start, pause, save the game, load the game, get sucked
+  into the game, beat the boss, light the tnt, ride the minecart, open the portal, craft
+  a sword, place a block, break a block, type, boom, ding. New sprites for all of them
+  in draw_packs.js (cubes with a top face, a creeper, a slime, a blaze, a furnace that
+  burns, TNT with a fuse, a minecart on rails, a pixel heart), hiss, boom, ding and blip
+  stings, pixel particles, a pixel outline and a crown overlay in the renderer. What
+  happens: blocks placed or stacked on blocks grow into a tower; a punched, broken or
+  mined block pops into pixels; a creeper that reaches a person hisses SSSS, flashes and
+  goes BOOM, flinging nearby things and popping blocks, nobody dies, and it says "Sorry.";
+  TNT lit by a torch, a campfire or "light the TNT" burns a fuse and explodes the same
+  way; "The player respawns." brings a vanished thing back at the spawn point with DING;
+  teleport (and the Fantasy pack's teleport) is a flash and WHOOSH to a named place or a
+  random spot; level up and power up glow and grow a little with LEVEL UP; "Game over."
+  freezes everyone for two seconds, then they shrug and carry on; glitch out flickers,
+  jumps about and shows the name backwards; a slime punched or jumped on splits in two;
+  a golem follows the nearest person and shoves monsters away; mining ore drops a
+  diamond; the furnace smelts ore into glowing iron; "The boy got sucked into the game."
+  turns him to pixels; a controller in hand means sitting down to play with BLIP BLIP;
+  the cheat code crowns everyone for a moment; the villager only says "Hmm."; the noob
+  falls into the hole it digs. A word that is both a thing and a doing word (mine) is
+  listed once in the word checklist. tests/building.test.js.
 - Word pack 3, Adventure and survival (D65, 2026-12-31). 70 nouns, 30 verbs and 48
   synonyms on top of the core: explorer, adventurer, pirate captain, castaway, treasure
   hunter, ranger, sailor, camper, hiker, scout, archaeologist, mountaineer, diver;

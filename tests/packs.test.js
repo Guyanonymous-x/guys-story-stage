@@ -33,7 +33,7 @@ function parse(text) {
 }
 
 test("packs: animals, fantasy and adventure are registered, with titles, and start off", function () {
-  assert.deepStrictEqual(packs.available(), ["animals", "fantasy", "adventure"]);
+  assert.deepStrictEqual(packs.available(), ["animals", "fantasy", "adventure", "building"]);
   assert.ok(/animal/i.test(packs.titleOf("animals")));
   assert.ok(/fantasy|magic/i.test(packs.titleOf("fantasy")));
   assert.deepStrictEqual(packs.enabled(), []);
@@ -41,7 +41,7 @@ test("packs: animals, fantasy and adventure are registered, with titles, and sta
 });
 
 test("packs: a pack never changes a core word", function () {
-  ["animals", "fantasy", "adventure"].forEach(function (name) {
+  ["animals", "fantasy", "adventure", "building"].forEach(function (name) {
     var pack = SM.data.packs[name];
     Object.keys(pack.nouns).forEach(function (word) {
       assert.strictEqual(SM.lexicon.nouns[word], undefined, name + " noun " + word + " is already a core word");
@@ -87,8 +87,8 @@ test("packs: turning animals on adds its words to the parser and the wall; turni
 });
 
 test("packs: set() turns on exactly the packs named, in load order", function () {
-  packs.set(["adventure", "fantasy", "animals"]);
-  assert.deepStrictEqual(packs.enabled(), ["animals", "fantasy", "adventure"]);
+  packs.set(["building", "adventure", "fantasy", "animals"]);
+  assert.deepStrictEqual(packs.enabled(), ["animals", "fantasy", "adventure", "building"]);
   packs.set(["fantasy"]);
   assert.deepStrictEqual(packs.enabled(), ["fantasy"]);
   assert.strictEqual(SM.lexicon.nouns.puppy, undefined);
@@ -114,7 +114,7 @@ test("packs: fantasy verbs of more than one word parse with their endings", func
 });
 
 test("packs: every pack word knows how it is drawn", function () {
-  ["animals", "fantasy", "adventure"].forEach(function (name) {
+  ["animals", "fantasy", "adventure", "building"].forEach(function (name) {
     var pack = SM.data.packs[name];
     Object.keys(pack.nouns).forEach(function (word) {
       var noun = pack.nouns[word], where = name + ":" + word;
@@ -143,14 +143,14 @@ test("packs: the world sizes a pack thing by the core thing it is drawn as", fun
 });
 
 test("packs: every creature and thing of both packs is drawn without a bad number", function () {
-  packs.set(["animals", "fantasy", "adventure"]);
+  packs.set(["animals", "fantasy", "adventure", "building"]);
   try { drawEveryPackWord(); } finally { packs.set([]); }
 });
 
 function drawEveryPackWord() {
   var renderer = new SM.Renderer(new SM.FakeCanvas(960, 540));
   var bad = [];
-  ["animals", "fantasy", "adventure"].forEach(function (name) {
+  ["animals", "fantasy", "adventure", "building"].forEach(function (name) {
     Object.keys(SM.data.packs[name].nouns).forEach(function (word) {
       var noun = SM.data.packs[name].nouns[word];
       var verb = noun.family === "prop" || noun.family === "scenery" || noun.family === "vehicle" || noun.family === "sky" ? "glows" : "dances";
@@ -176,13 +176,13 @@ function drawEveryPackWord() {
 }
 
 test("packs: every pack verb runs for a core boy and finishes", function () {
-  packs.set(["animals", "fantasy", "adventure"]);
+  packs.set(["animals", "fantasy", "adventure", "building"]);
   try { runEveryPackVerb(); } finally { packs.set([]); }
 });
 
 function runEveryPackVerb() {
   var stuck = [];
-  ["animals", "fantasy", "adventure"].forEach(function (name) {
+  ["animals", "fantasy", "adventure", "building"].forEach(function (name) {
     Object.keys(SM.data.packs[name].verbs).forEach(function (verb) {
       var w = makeWorld();
       var needs = SM.data.packs[name].verbs[verb].needsObject;

@@ -423,6 +423,24 @@ bottom of each day. Nothing here is undone without a newer entry.
   lighthouse beam at night, "Which way?" when lost. Later packs come off
   before earlier ones, so a word a later pack took over goes back cleanly.
 
+- D66. Word pack 4, Building and game worlds (2026-12-31: "Add the remaining
+  word packs and related animations/illustrations/sounds/behaviours"). The
+  fourth pack is the Minecraft-style one children asked for, built from
+  generic game words only: creeper, slime, golem, block, crafting table,
+  furnace, TNT, minecart, spawn point, level up, respawn, teleport; no
+  trademark, game title or named character is in it. 75 nouns, 34 verbs and
+  46 synonyms, every noun drawn (blocks as cubes, limbless creeper, slime
+  and blaze with their own sprites), never redefining a core word. Its
+  behaviours stay small and in the command shape: blocks stack into towers
+  and pop into pixels when punched, a creeper that reaches a person hisses,
+  flashes and goes BOOM with nobody hurt and a "Sorry." after, TNT burns a
+  fuse, slimes split, golems guard, ore drops a diamond and the furnace
+  smelts it, respawn and teleport, level up, game over freezes everyone for
+  two seconds, the cheat code crowns everyone, the villager only says HMM,
+  and "The boy got sucked into the game." turns him to pixels. The Fantasy
+  pack's teleport uses the same flash. A word that is both a thing and a
+  doing word (mine) is listed once in the checklist.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

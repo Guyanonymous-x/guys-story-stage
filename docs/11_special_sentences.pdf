@@ -6,7 +6,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 3 0 obj
-<< /Length 6406 >>
+<< /Length 6432 >>
 stream
 BT /F2 17.0 Tf 54.0 715.9 Td (Special sentences: what makes the stage do something out of) Tj ET
 BT /F2 17.0 Tf 54.0 693.8 Td (the ordinary) Tj ET
@@ -16,9 +16,9 @@ BT /F1 9.6 Tf 54.0 654.8 Td (can be used, or an example of each, that brings a u
 BT /F1 9.6 Tf 54.0 642.4 Td (common." This file is the source; tools/make_special_sentences_pdf.py renders it as docs/11_special_sentences.pdf.) Tj ET
 BT /F1 9.6 Tf 54.0 629.9 Td (Keep the two in step: run the tool after any change here.) Tj ET
 BT /F1 9.6 Tf 54.0 613.4 Td (Every sentence below is one a child can type as it stands, with words the app knows today \(the core list, or the) Tj ET
-BT /F1 9.6 Tf 54.0 600.9 Td (Animals and creatures, Fantasy and magic and Adventure and survival packs\). Most of the surprises sit behind the) Tj ET
-BT /F1 9.6 Tf 54.0 588.4 Td (Surprises switch in Settings, which is on unless a grown-up turns it off; the few that do not are marked "always on".) Tj ET
-BT /F1 9.6 Tf 54.0 576.0 Td (Where a sentence needs something on the stage first, the set-up sentence is given in brackets.) Tj ET
+BT /F1 9.6 Tf 54.0 600.9 Td (Animals and creatures, Fantasy and magic, Adventure and survival and Building and game worlds packs\). Most of the) Tj ET
+BT /F1 9.6 Tf 54.0 588.4 Td (surprises sit behind the Surprises switch in Settings, which is on unless a grown-up turns it off; the few that do not are) Tj ET
+BT /F1 9.6 Tf 54.0 576.0 Td (marked "always on". Where a sentence needs something on the stage first, the set-up sentence is given in brackets.) Tj ET
 BT /F2 12.5 Tf 54.0 551.5 Td (1. Joining with "and" \(always on\)) Tj ET
 BT /F1 9.6 Tf 54.0 535.0 Td (The grammar joins things and sentences, so one line can do more than one thing. Each shape below is understood.) Tj ET
 BT /F1 9.6 Tf 56.0 518.5 Td (-) Tj ET
@@ -202,105 +202,100 @@ endobj
 << /Type /Page /Parent 13 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
 endobj
 7 0 obj
-<< /Length 7053 >>
+<< /Length 7253 >>
 stream
-BT /F2 12.5 Tf 54.0 717.5 Td (4. Things kids try first, with a twist \(Surprises\)) Tj ET
-BT /F1 9.6 Tf 56.0 701.0 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 701.0 Td (The dog jumps on the bed.) Tj ET
-BT /F1 9.6 Tf 192.8 701.0 Td (The bed is springy: three bounces, smaller each time, and the pillow flies off and) Tj ET
-BT /F1 9.6 Tf 68.0 688.5 Td (lands on the dog's head.) Tj ET
-BT /F1 9.6 Tf 56.0 673.6 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 673.6 Td (The cat climbs the tree.) Tj ET
-BT /F1 9.6 Tf 177.4 673.6 Td (At the top it looks down, scared, says "Meow?" and slides back down the trunk with) Tj ET
-BT /F1 9.6 Tf 68.0 661.1 Td (scratch lines.) Tj ET
-BT /F1 9.6 Tf 56.0 646.1 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 646.1 Td (The boy throws the ball to the dog.) Tj ET
-BT /F1 9.6 Tf 229.6 646.1 Td (A catch and the dog runs back and drops the ball at the boy's feet: "Again!" A) Tj ET
-BT /F1 9.6 Tf 68.0 633.6 Td (miss bonks its nose and it goes cross-eyed for a second.) Tj ET
-BT /F1 9.6 Tf 56.0 618.6 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 618.6 Td (The boy rides the horse.) Tj ET
-BT /F1 9.6 Tf 181.6 618.6 Td (The horse rears up first, the rider holds on, then they gallop off with a dust puff at every) Tj ET
-BT /F1 9.6 Tf 68.0 606.2 Td (hoof-beat.) Tj ET
-BT /F1 9.6 Tf 56.0 591.2 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 591.2 Td (The dragon eats the cake.) Tj ET
-BT /F1 9.6 Tf 188.6 591.2 Td (One gulp, then fiery hiccups: a smoke ring every second for three seconds, surprised) Tj ET
-BT /F1 9.6 Tf 68.0 578.7 Td (face each time.) Tj ET
-BT /F1 9.6 Tf 56.0 563.7 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 563.7 Td (The robot dances.) Tj ET
-BT /F1 9.6 Tf 153.4 563.7 Td (A square dance that snaps between fixed angles with a spark at each snap, and ends with a) Tj ET
-BT /F1 9.6 Tf 68.0 551.2 Td (whole-body spin.) Tj ET
-BT /F1 9.6 Tf 56.0 536.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 536.3 Td (The princess hugs the frog.) Tj ET
-BT /F1 9.6 Tf 196.6 536.3 Td (The hug does the magic: a puff and the frog is a prince, who bows.) Tj ET
-BT /F1 9.6 Tf 56.0 521.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 521.3 Td (The monster hides under the bed.) Tj ET
-BT /F1 9.6 Tf 224.8 521.3 Td (Too big to fit, it shrinks slowly until it does, with a tiny "eep", and grows back) Tj ET
-BT /F1 9.6 Tf 68.0 508.8 Td (when it comes out.) Tj ET
-BT /F1 9.6 Tf 56.0 493.8 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 493.8 Td (The baby cries. The mom hugs the baby.) Tj ET
-BT /F1 9.6 Tf 256.3 493.8 Td (A slow hug: the tears stop one by one, the baby's face lifts from sad to) Tj ET
-BT /F1 9.6 Tf 68.0 481.3 Td (neutral to happy, the mom sways, and one last heart drifts up after they let go.) Tj ET
-BT /F1 9.6 Tf 56.0 466.4 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 466.4 Td (The dog chases the cat.) Tj ET
-BT /F1 9.6 Tf 179.5 466.4 Td (Chased into a corner the cat stops dead, turns with an arched back, the dog skids past,) Tj ET
-BT /F1 9.6 Tf 68.0 453.9 Td (and the cat chases the dog back.) Tj ET
-BT /F1 9.6 Tf 56.0 438.9 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 438.9 Td (The boy climbs the ladder.) Tj ET
-BT /F1 9.6 Tf 191.8 438.9 Td (At the top he wobbles, "Whoa!", and the ladder tips over slowly like a falling tree and) Tj ET
-BT /F1 9.6 Tf 68.0 426.4 Td (sets him down on his bottom in a puff.) Tj ET
-BT /F1 9.6 Tf 56.0 411.4 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 411.4 Td (The girl paints the dog blue.) Tj ET
-BT /F1 9.6 Tf 198.7 411.4 Td (The dog shakes itself and the paint flies onto the girl's shirt.) Tj ET
-BT /F1 9.6 Tf 56.0 396.5 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 396.5 Td (The dog digs.) Tj ET
-BT /F1 9.6 Tf 133.1 396.5 Td (It digs so fast only its tail shows, legs kicking, and pops up wearing a hat it found.) Tj ET
-BT /F1 9.6 Tf 56.0 381.5 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 381.5 Td (The boy kicks the ball into the pond.) Tj ET
-BT /F1 9.6 Tf 236.6 381.5 Td (A splash, then a frog surfaces with the ball on its head: "Ribbit.") Tj ET
-BT /F1 9.6 Tf 56.0 366.5 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 366.5 Td (The dragon breathes fire on the knight.) Tj ET
-BT /F1 9.6 Tf 248.8 366.5 Td (The armour glows red, steam rises, the knight runs about and dives into) Tj ET
-BT /F1 9.6 Tf 68.0 354.0 Td (the nearest pond with a splash, or cools off where he stands if there is no water.) Tj ET
-BT /F1 9.6 Tf 56.0 339.0 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 339.0 Td (The bear sits on the chair.) Tj ET
-BT /F1 9.6 Tf 189.6 339.0 Td (CRACK! The chair tips over cracked and the bear sits on the floor, surprised, then) Tj ET
-BT /F1 9.6 Tf 68.0 326.6 Td (shrugs. A dog on a chair is fine.) Tj ET
-BT /F2 12.5 Tf 54.0 303.6 Td (5. Idle habits: what animals do when nothing is asked \(Surprises\)) Tj ET
-BT /F1 9.6 Tf 54.0 287.1 Td (Type the sentence, then wait a few seconds without typing.) Tj ET
-BT /F1 9.6 Tf 56.0 270.6 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 270.6 Td (The dog walks.) Tj ET
-BT /F1 9.6 Tf 139.5 270.6 Td (Left alone, the dog spots its tail, whirls round after it three or four turns, flops down dizzy and gets) Tj ET
-BT /F1 9.6 Tf 68.0 258.1 Td (up as if nothing happened. Cats and foxes do it too, less often.) Tj ET
-BT /F1 9.6 Tf 56.0 243.1 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 243.1 Td (The dog sleeps.) Tj ET
-BT /F1 9.6 Tf 143.2 243.1 Td (The sleeping dog dreams in a thought bubble and kicks a back leg, then scratches behind its ear) Tj ET
-BT /F1 9.6 Tf 68.0 230.7 Td (and settles.) Tj ET
-BT /F1 9.6 Tf 56.0 215.7 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 215.7 Td (The cat sleeps. The boy walks to the cat.) Tj ET
-BT /F1 9.6 Tf 255.8 215.7 Td (The sleeping cat opens one eye and follows whoever walks past, then) Tj ET
-BT /F1 9.6 Tf 68.0 203.2 Td (shuts it again.) Tj ET
-BT /F1 9.6 Tf 56.0 188.2 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 188.2 Td (The cat walks.) Tj ET
-BT /F1 9.6 Tf 135.8 188.2 Td (Idle, the cat licks a paw and washes its face and ear.) Tj ET
-BT /F1 9.6 Tf 56.0 173.2 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 173.2 Td (The horse walks.) Tj ET
-BT /F1 9.6 Tf 148.0 173.2 Td (A fly circles the horse; the tail swishes, the fly comes back, and a stamp sends it off.) Tj ET
-BT /F1 9.6 Tf 56.0 158.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 158.3 Td (The frog hops.) Tj ET
-BT /F1 9.6 Tf 137.3 158.3 Td (A fly drifts past, the tongue shoots out and in, gulp, a happy blink.) Tj ET
-BT /F1 9.6 Tf 56.0 143.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 143.3 Td (The bird hops.) Tj ET
-BT /F1 9.6 Tf 136.8 143.3 Td (The bird preens, feathers ruffle, and a feather drifts down.) Tj ET
-BT /F1 9.6 Tf 56.0 128.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 128.3 Td (The dragon sleeps.) Tj ET
-BT /F1 9.6 Tf 158.2 128.3 Td (Every snore puffs a smoke ring that floats up.) Tj ET
-BT /F1 9.6 Tf 56.0 113.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 113.3 Td (The monster walks.) Tj ET
-BT /F1 9.6 Tf 159.8 113.3 Td (When the stage goes quiet the monster peeks about: is anyone looking?) Tj ET
-BT /F1 9.6 Tf 56.0 98.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 98.3 Td (The prince hugs the princess. The princess sleeps.) Tj ET
-BT /F1 9.6 Tf 303.8 98.3 Td (Her "zzz" drifts into a dream bubble of the prince who) Tj ET
-BT /F1 9.6 Tf 68.0 85.9 Td (hugged her.) Tj ET
+BT /F1 9.6 Tf 56.0 725.5 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 725.5 Td (The builder stacks the block on the stone block.) Tj ET
+BT /F1 9.6 Tf 289.9 725.5 Td (\(Building pack.\) He fetches the block, carries it over and sets it) Tj ET
+BT /F1 9.6 Tf 68.0 713.0 Td (on top: "A tower!". "The builder places a block." adds a new one to the top of the pile.) Tj ET
+BT /F1 9.6 Tf 56.0 698.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 698.1 Td (The builder punches the block.) Tj ET
+BT /F1 9.6 Tf 212.0 698.1 Td (\(Building pack.\) The block pops into pixels and is gone; whatever stood on it) Tj ET
+BT /F1 9.6 Tf 68.0 685.6 Td (drops down. "breaks" and "mines" do the same to a block; mining ore drops a diamond.) Tj ET
+BT /F1 9.6 Tf 56.0 670.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 670.6 Td (The girl walks to the creeper.) Tj ET
+BT /F1 9.6 Tf 203.0 670.6 Td (\(Building pack.\) A creeper that is reached hisses SSSS, flashes, and goes BOOM:) Tj ET
+BT /F1 9.6 Tf 68.0 658.1 Td (nearby things fly, blocks pop, the girl is flung and gets up, nobody dies, and the creeper comes back and says) Tj ET
+BT /F1 9.6 Tf 68.0 645.6 Td ("Sorry.". "The creeper explodes." does it at once.) Tj ET
+BT /F1 9.6 Tf 56.0 630.7 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 630.7 Td (The miner lights the TNT.) Tj ET
+BT /F1 9.6 Tf 185.9 630.7 Td (\(Building pack.\) A two-second fuse, then BOOM like the creeper; a torch or campfire) Tj ET
+BT /F1 9.6 Tf 68.0 618.2 Td (set beside TNT lights it too.) Tj ET
+BT /F1 9.6 Tf 56.0 603.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 603.2 Td (The player respawns.) Tj ET
+BT /F1 9.6 Tf 168.3 603.2 Td (\(Building pack.\) A vanished or fallen player is back at the spawn point \(or the middle\) with) Tj ET
+BT /F1 9.6 Tf 68.0 590.7 Td (DING. "revives" brings someone else back.) Tj ET
+BT /F1 9.6 Tf 56.0 575.7 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 575.7 Td (The boy teleports to the pixel castle.) Tj ET
+BT /F1 9.6 Tf 236.6 575.7 Td (\(Building and Fantasy packs.\) WHOOSH, a flash, and he is there; "The boy) Tj ET
+BT /F1 9.6 Tf 68.0 563.3 Td (warps." picks a random spot.) Tj ET
+BT /F1 9.6 Tf 56.0 548.3 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 548.3 Td (The gamer levels up.) Tj ET
+BT /F1 9.6 Tf 165.6 548.3 Td (\(Building pack.\) A glow, a little bigger \(never past twice the size\) and LEVEL UP; "powers) Tj ET
+BT /F1 9.6 Tf 68.0 535.8 Td (up" says POWER UP.) Tj ET
+BT /F1 9.6 Tf 56.0 520.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 520.8 Td (Game over.) Tj ET
+BT /F1 9.6 Tf 123.0 520.8 Td (\(Building pack.\) Everyone freezes for two seconds under GAME OVER, then shrugs and carries on.) Tj ET
+BT /F1 9.6 Tf 68.0 508.3 Td ("The girl pauses the game." is the same with PAUSED.) Tj ET
+BT /F1 9.6 Tf 56.0 493.4 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 493.4 Td (The avatar glitches out.) Tj ET
+BT /F1 9.6 Tf 177.9 493.4 Td (\(Building pack.\) Flickers, jumps between pixel positions and shows its name backwards:) Tj ET
+BT /F1 9.6 Tf 68.0 480.9 Td (RATAVA.) Tj ET
+BT /F1 9.6 Tf 56.0 465.9 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 465.9 Td (The boy punches the slime.) Tj ET
+BT /F1 9.6 Tf 196.6 465.9 Td (\(Building pack.\) SPLIT: two smaller slimes; jumping on one does the same; tiny ones) Tj ET
+BT /F1 9.6 Tf 68.0 453.4 Td (only squeak, and there are never more than eight.) Tj ET
+BT /F1 9.6 Tf 56.0 438.4 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 438.4 Td (The golem is here.) Tj ET
+BT /F1 9.6 Tf 155.0 438.4 Td (\(Building pack.\) It follows the nearest person; a monster that comes close is shoved away with) Tj ET
+BT /F1 9.6 Tf 68.0 426.0 Td ("BACK.".) Tj ET
+BT /F1 9.6 Tf 56.0 411.0 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 411.0 Td (The miner smelts the ore.) Tj ET
+BT /F1 9.6 Tf 187.0 411.0 Td (\(Building pack.\) The ore goes into the furnace, the furnace lights, and glowing iron) Tj ET
+BT /F1 9.6 Tf 68.0 398.5 Td (comes out with DING. With no furnace: "I wish there was a furnace.".) Tj ET
+BT /F1 9.6 Tf 56.0 383.5 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 383.5 Td (The boy got sucked into the game.) Tj ET
+BT /F1 9.6 Tf 228.6 383.5 Td (\(Building pack.\) Pulled into the nearest computer or game world, turned to) Tj ET
+BT /F1 9.6 Tf 68.0 371.0 Td (pixels, and back in pixel form: "I'm in the game!". A respawn clears the pixels.) Tj ET
+BT /F1 9.6 Tf 56.0 356.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 356.1 Td (The boy gives the controller to the girl.) Tj ET
+BT /F1 9.6 Tf 247.8 356.1 Td (\(Building pack.\) She sits down to play, BLIP BLIP; dropping it, she) Tj ET
+BT /F1 9.6 Tf 68.0 343.6 Td (stands up.) Tj ET
+BT /F1 9.6 Tf 56.0 328.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 328.6 Td (The gamer types the cheat code.) Tj ET
+BT /F1 9.6 Tf 219.5 328.6 Td (\(Building pack.\) tap tap tap, CHEAT ON, and everyone wears a gold crown for) Tj ET
+BT /F1 9.6 Tf 68.0 316.1 Td (a moment.) Tj ET
+BT /F1 9.6 Tf 56.0 301.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 301.1 Td (The villager says hello.) Tj ET
+BT /F1 9.6 Tf 175.8 301.1 Td (\(Building pack.\) "Hmm." That is all the villager ever says.) Tj ET
+BT /F1 9.6 Tf 56.0 286.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 286.2 Td (The noob digs.) Tj ET
+BT /F1 9.6 Tf 138.9 286.2 Td (\(Building pack.\) Digs a hole, falls in \("Oops!"\), and climbs out.) Tj ET
+BT /F1 9.6 Tf 56.0 271.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 271.2 Td (The player wins.) Tj ET
+BT /F1 9.6 Tf 145.4 271.2 Td (\(Building pack.\) Confetti and YOU WIN; "loses" is GAME OVER and "Try again?"; "presses start") Tj ET
+BT /F1 9.6 Tf 68.0 258.7 Td (is READY? GO!; "logs out" fades away with BYE!, "logs in" comes back; "saves the game" remembers where) Tj ET
+BT /F1 9.6 Tf 68.0 246.2 Td (everyone is and "loads the game" puts them back; "beats the boss" knocks the nearest boss over with LEVEL UP;) Tj ET
+BT /F1 9.6 Tf 68.0 233.7 Td ("rides the minecart" rattles off on one \(which appears if there is none\); "opens the portal" lights the Fantasy portal) Tj ET
+BT /F1 9.6 Tf 68.0 221.3 Td (and comes out the other side; "crafts a sword" makes one; "The trader trades with the player." swaps what they) Tj ET
+BT /F1 9.6 Tf 68.0 208.8 Td (hold.) Tj ET
+BT /F2 12.5 Tf 54.0 185.8 Td (4. Things kids try first, with a twist \(Surprises\)) Tj ET
+BT /F1 9.6 Tf 56.0 169.3 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 169.3 Td (The dog jumps on the bed.) Tj ET
+BT /F1 9.6 Tf 192.8 169.3 Td (The bed is springy: three bounces, smaller each time, and the pillow flies off and) Tj ET
+BT /F1 9.6 Tf 68.0 156.8 Td (lands on the dog's head.) Tj ET
+BT /F1 9.6 Tf 56.0 141.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 141.8 Td (The cat climbs the tree.) Tj ET
+BT /F1 9.6 Tf 177.4 141.8 Td (At the top it looks down, scared, says "Meow?" and slides back down the trunk with) Tj ET
+BT /F1 9.6 Tf 68.0 129.4 Td (scratch lines.) Tj ET
+BT /F1 9.6 Tf 56.0 114.4 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 114.4 Td (The boy throws the ball to the dog.) Tj ET
+BT /F1 9.6 Tf 229.6 114.4 Td (A catch and the dog runs back and drops the ball at the boy's feet: "Again!" A) Tj ET
+BT /F1 9.6 Tf 68.0 101.9 Td (miss bonks its nose and it goes cross-eyed for a second.) Tj ET
+BT /F1 9.6 Tf 56.0 86.9 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 86.9 Td (The boy rides the horse.) Tj ET
+BT /F1 9.6 Tf 181.6 86.9 Td (The horse rears up first, the rider holds on, then they gallop off with a dust puff at every) Tj ET
+BT /F1 9.6 Tf 68.0 74.4 Td (hoof-beat.) Tj ET
 BT /F1 7.5 Tf 54.0 46.0 Td (Guy's Story Stage: special sentences. Page 3 of 5.) Tj ET
 endstream
 endobj
@@ -308,96 +303,103 @@ endobj
 << /Type /Page /Parent 13 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
 endobj
 9 0 obj
-<< /Length 7046 >>
+<< /Length 7104 >>
 stream
-BT /F2 12.5 Tf 54.0 717.5 Td (6. Keep doing it and see what happens \(Surprises\)) Tj ET
-BT /F1 9.6 Tf 54.0 701.0 Td (Type the same sentence again and again, one after the other. Anything else in between starts the count again.) Tj ET
-BT /F1 9.6 Tf 56.0 684.5 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 684.5 Td (The dog eats the cake. \(x10\)) Tj ET
-BT /F1 9.6 Tf 198.7 684.5 Td (From the second meal the dog gets wider each time, with a quick "nom nom nom".) Tj ET
-BT /F1 9.6 Tf 68.0 672.1 Td (The tenth meal launches it like a let-go balloon, blowing around the stage with a raspberry, and it lands where it) Tj ET
-BT /F1 9.6 Tf 68.0 659.6 Td (started, thin again. Two things eaten in one sentence count as one meal.) Tj ET
-BT /F1 9.6 Tf 56.0 644.6 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 644.6 Td (The boy jumps. \(x10\)) Tj ET
-BT /F1 9.6 Tf 166.2 644.6 Td (Each jump higher; the tenth goes off the top of the stage, a pause, and he floats down by) Tj ET
-BT /F1 9.6 Tf 68.0 632.1 Td (parachute.) Tj ET
-BT /F1 9.6 Tf 56.0 617.1 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 617.1 Td (The boy grows. \(x10\)) Tj ET
-BT /F1 9.6 Tf 166.2 617.1 Td (A giant whose head is above the stage; the tenth grow and his stomp shakes the ground) Tj ET
-BT /F1 9.6 Tf 68.0 604.7 Td (and bounces everyone, then he shrinks back.) Tj ET
-BT /F1 9.6 Tf 56.0 589.7 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 589.7 Td (The girl shrinks. \(x10\)) Tj ET
-BT /F1 9.6 Tf 169.9 589.7 Td (Crumb-sized; an ant carries her to the edge of the stage, she pops back to size and says) Tj ET
-BT /F1 9.6 Tf 68.0 577.2 Td (thank you.) Tj ET
-BT /F1 9.6 Tf 56.0 562.2 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 562.2 Td (The boy shouts hello. \(x10\)) Tj ET
-BT /F1 9.6 Tf 194.4 562.2 Td (Bigger letters each time; the tenth is a blast that blows the hats off everyone and) Tj ET
-BT /F1 9.6 Tf 68.0 549.7 Td (bends the trees, and leaves the shouter hoarse: his next line is a whisper. Only the shout verb counts.) Tj ET
-BT /F1 9.6 Tf 56.0 534.8 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 534.8 Td (The boy spins. \(x10\)) Tj ET
-BT /F1 9.6 Tf 163.0 534.8 Td (Faster each time; the tenth drills him into the ground to the waist and he climbs out with a) Tj ET
-BT /F1 9.6 Tf 68.0 522.3 Td (puff.) Tj ET
-BT /F1 9.6 Tf 56.0 507.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 507.3 Td (The dog runs. \(x10\)) Tj ET
-BT /F1 9.6 Tf 159.2 507.3 Td (Back and forth, wearing a darkening rut; the tenth run it trips on the groove and rolls to a stop.) Tj ET
-BT /F1 9.6 Tf 56.0 492.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 492.3 Td (The boy hugs the girl. \(x10\)) Tj ET
-BT /F1 9.6 Tf 195.5 492.3 Td (The hugged one's face goes from happy to squashed; the tenth hug and both float up) Tj ET
-BT /F1 9.6 Tf 68.0 479.8 Td (on hearts and drift down together.) Tj ET
-BT /F1 9.6 Tf 56.0 464.9 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 464.9 Td (The boy throws the ball. \(x10\)) Tj ET
-BT /F1 9.6 Tf 205.6 464.9 Td (Farther each time; the tenth sails off the top of the stage and comes back with a) Tj ET
-BT /F1 9.6 Tf 68.0 452.4 Td (satellite dish on it.) Tj ET
-BT /F1 9.6 Tf 56.0 437.4 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 437.4 Td (The cat sleeps. \(x10\)) Tj ET
-BT /F1 9.6 Tf 164.6 437.4 Td (Each nap a longer snore in a thought bubble; the tenth, the cat floats off in its dream until a) Tj ET
-BT /F1 9.6 Tf 68.0 424.9 Td (pop drops it with a bump.) Tj ET
-BT /F1 9.6 Tf 56.0 409.9 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 409.9 Td (The boy says "hello". \(x10\)) Tj ET
-BT /F1 9.6 Tf 193.4 409.9 Td (The letters fall out of the bubble and pile up on the ground in rows of four; the tenth) Tj ET
-BT /F1 9.6 Tf 68.0 397.5 Td (time the pile topples onto the speaker.) Tj ET
-BT /F2 12.5 Tf 54.0 374.5 Td (7. Towers of things holding things \(Surprises\)) Tj ET
-BT /F1 9.6 Tf 56.0 358.0 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 358.0 Td (The girl picks up the boy. The man picks up the girl.) Tj ET
-BT /F1 9.6 Tf 307.5 358.0 Td (A holder that is held lifts its load with it, so stacks grow.) Tj ET
-BT /F1 9.6 Tf 68.0 345.5 Td (Whenever a stack would carry anyone above the stage window, the whole stage picture shrinks to fit.) Tj ET
-BT /F1 9.6 Tf 56.0 330.5 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 330.5 Td (Nine things up \(The bear picks up the horse. The man picks up the bear. and so on, nine high\)) Tj ET
-BT /F1 9.6 Tf 499.0 330.5 Td (The stack is) Tj ET
-BT /F1 9.6 Tf 68.0 318.0 Td (allowed, then sways as everyone fights for balance, topples in a huge cloud of dust, and they all get up, brush) Tj ET
-BT /F1 9.6 Tf 68.0 305.6 Td (themselves and each other off and talk it over: "Ouch!", "Are you okay?", "Let's not do that again.") Tj ET
-BT /F2 12.5 Tf 54.0 282.6 Td (8. Very strange combinations \(Surprises\)) Tj ET
-BT /F1 9.6 Tf 54.0 266.1 Td (Pairings nobody planned get a kind surprise of their own instead of the plain animation or a refusal.) Tj ET
-BT /F1 9.6 Tf 56.0 249.6 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 249.6 Td (The rock jumps. The tree walks. The cake sings.) Tj ET
-BT /F1 9.6 Tf 290.0 249.6 Td (A thing told to act wakes up: it does the deed and, the first) Tj ET
-BT /F1 9.6 Tf 68.0 237.1 Td (time, gets a face, sparkles and a line that fits \("Whee!", "Here I go!", "La la!", "Zzz...", "Ta-da!"\).) Tj ET
-BT /F1 9.6 Tf 56.0 222.1 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 222.1 Td (The boy talks to the rock.) Tj ET
-BT /F1 9.6 Tf 186.4 222.1 Td (The rock wakes, turns to him and answers: "...hello?", "Did you just talk to me?", "I am) Tj ET
-BT /F1 9.6 Tf 68.0 209.7 Td (a rock. I do not talk much.", "Nobody ever talks to me." or the like.) Tj ET
-BT /F1 9.6 Tf 56.0 194.7 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 194.7 Td (The boy eats the house.) Tj ET
-BT /F1 9.6 Tf 180.0 194.7 Td (A meal far too big: swallowed, the boy swells and wobbles, BURPs it back out beside) Tj ET
-BT /F1 9.6 Tf 68.0 182.2 Td (himself, "Excuse me.", and is his own size again.) Tj ET
-BT /F1 9.6 Tf 56.0 167.2 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 167.2 Td (The dog eats the sun.) Tj ET
-BT /F1 9.6 Tf 169.4 167.2 Td (The same, and the stage is night until the burp.) Tj ET
-BT /F1 9.6 Tf 56.0 152.2 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 152.2 Td (The boy drinks the rock.) Tj ET
-BT /F1 9.6 Tf 181.6 152.2 Td ("Clunk." The rock is put down and the boy looks silly.) Tj ET
-BT /F1 9.6 Tf 56.0 137.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 137.3 Td (The ant picks up the house.) Tj ET
-BT /F1 9.6 Tf 197.1 137.3 Td ("Hnnngh!", a shake, then up it goes with sparkles: "So strong!" The ant is proud.) Tj ET
-BT /F1 9.6 Tf 56.0 122.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 122.3 Td (The boy sits on the ant.) Tj ET
-BT /F1 9.6 Tf 177.9 122.3 Td (The ant scoots aside with a "Squeak!" and the boy lands on the ground: "Oof.") Tj ET
-BT /F1 9.6 Tf 56.0 107.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 107.3 Td (The boy eats the boy.) Tj ET
-BT /F1 9.6 Tf 168.8 107.3 Td ("Ow!", a sad face, then a silly one.) Tj ET
-BT /F1 9.6 Tf 56.0 92.3 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 92.3 Td (The cow flies.) Tj ET
-BT /F1 9.6 Tf 133.6 92.3 Td (Up like a balloon with "Wheee!", a drift across the sky, a gentle landing: "Phew.") Tj ET
+BT /F1 9.6 Tf 56.0 725.5 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 725.5 Td (The dragon eats the cake.) Tj ET
+BT /F1 9.6 Tf 188.6 725.5 Td (One gulp, then fiery hiccups: a smoke ring every second for three seconds, surprised) Tj ET
+BT /F1 9.6 Tf 68.0 713.0 Td (face each time.) Tj ET
+BT /F1 9.6 Tf 56.0 698.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 698.1 Td (The robot dances.) Tj ET
+BT /F1 9.6 Tf 153.4 698.1 Td (A square dance that snaps between fixed angles with a spark at each snap, and ends with a) Tj ET
+BT /F1 9.6 Tf 68.0 685.6 Td (whole-body spin.) Tj ET
+BT /F1 9.6 Tf 56.0 670.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 670.6 Td (The princess hugs the frog.) Tj ET
+BT /F1 9.6 Tf 196.6 670.6 Td (The hug does the magic: a puff and the frog is a prince, who bows.) Tj ET
+BT /F1 9.6 Tf 56.0 655.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 655.6 Td (The monster hides under the bed.) Tj ET
+BT /F1 9.6 Tf 224.8 655.6 Td (Too big to fit, it shrinks slowly until it does, with a tiny "eep", and grows back) Tj ET
+BT /F1 9.6 Tf 68.0 643.1 Td (when it comes out.) Tj ET
+BT /F1 9.6 Tf 56.0 628.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 628.2 Td (The baby cries. The mom hugs the baby.) Tj ET
+BT /F1 9.6 Tf 256.3 628.2 Td (A slow hug: the tears stop one by one, the baby's face lifts from sad to) Tj ET
+BT /F1 9.6 Tf 68.0 615.7 Td (neutral to happy, the mom sways, and one last heart drifts up after they let go.) Tj ET
+BT /F1 9.6 Tf 56.0 600.7 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 600.7 Td (The dog chases the cat.) Tj ET
+BT /F1 9.6 Tf 179.5 600.7 Td (Chased into a corner the cat stops dead, turns with an arched back, the dog skids past,) Tj ET
+BT /F1 9.6 Tf 68.0 588.2 Td (and the cat chases the dog back.) Tj ET
+BT /F1 9.6 Tf 56.0 573.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 573.2 Td (The boy climbs the ladder.) Tj ET
+BT /F1 9.6 Tf 191.8 573.2 Td (At the top he wobbles, "Whoa!", and the ladder tips over slowly like a falling tree and) Tj ET
+BT /F1 9.6 Tf 68.0 560.8 Td (sets him down on his bottom in a puff.) Tj ET
+BT /F1 9.6 Tf 56.0 545.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 545.8 Td (The girl paints the dog blue.) Tj ET
+BT /F1 9.6 Tf 198.7 545.8 Td (The dog shakes itself and the paint flies onto the girl's shirt.) Tj ET
+BT /F1 9.6 Tf 56.0 530.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 530.8 Td (The dog digs.) Tj ET
+BT /F1 9.6 Tf 133.1 530.8 Td (It digs so fast only its tail shows, legs kicking, and pops up wearing a hat it found.) Tj ET
+BT /F1 9.6 Tf 56.0 515.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 515.8 Td (The boy kicks the ball into the pond.) Tj ET
+BT /F1 9.6 Tf 236.6 515.8 Td (A splash, then a frog surfaces with the ball on its head: "Ribbit.") Tj ET
+BT /F1 9.6 Tf 56.0 500.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 500.8 Td (The dragon breathes fire on the knight.) Tj ET
+BT /F1 9.6 Tf 248.8 500.8 Td (The armour glows red, steam rises, the knight runs about and dives into) Tj ET
+BT /F1 9.6 Tf 68.0 488.4 Td (the nearest pond with a splash, or cools off where he stands if there is no water.) Tj ET
+BT /F1 9.6 Tf 56.0 473.4 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 473.4 Td (The bear sits on the chair.) Tj ET
+BT /F1 9.6 Tf 189.6 473.4 Td (CRACK! The chair tips over cracked and the bear sits on the floor, surprised, then) Tj ET
+BT /F1 9.6 Tf 68.0 460.9 Td (shrugs. A dog on a chair is fine.) Tj ET
+BT /F2 12.5 Tf 54.0 437.9 Td (5. Idle habits: what animals do when nothing is asked \(Surprises\)) Tj ET
+BT /F1 9.6 Tf 54.0 421.4 Td (Type the sentence, then wait a few seconds without typing.) Tj ET
+BT /F1 9.6 Tf 56.0 404.9 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 404.9 Td (The dog walks.) Tj ET
+BT /F1 9.6 Tf 139.5 404.9 Td (Left alone, the dog spots its tail, whirls round after it three or four turns, flops down dizzy and gets) Tj ET
+BT /F1 9.6 Tf 68.0 392.5 Td (up as if nothing happened. Cats and foxes do it too, less often.) Tj ET
+BT /F1 9.6 Tf 56.0 377.5 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 377.5 Td (The dog sleeps.) Tj ET
+BT /F1 9.6 Tf 143.2 377.5 Td (The sleeping dog dreams in a thought bubble and kicks a back leg, then scratches behind its ear) Tj ET
+BT /F1 9.6 Tf 68.0 365.0 Td (and settles.) Tj ET
+BT /F1 9.6 Tf 56.0 350.0 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 350.0 Td (The cat sleeps. The boy walks to the cat.) Tj ET
+BT /F1 9.6 Tf 255.8 350.0 Td (The sleeping cat opens one eye and follows whoever walks past, then) Tj ET
+BT /F1 9.6 Tf 68.0 337.5 Td (shuts it again.) Tj ET
+BT /F1 9.6 Tf 56.0 322.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 322.6 Td (The cat walks.) Tj ET
+BT /F1 9.6 Tf 135.8 322.6 Td (Idle, the cat licks a paw and washes its face and ear.) Tj ET
+BT /F1 9.6 Tf 56.0 307.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 307.6 Td (The horse walks.) Tj ET
+BT /F1 9.6 Tf 148.0 307.6 Td (A fly circles the horse; the tail swishes, the fly comes back, and a stamp sends it off.) Tj ET
+BT /F1 9.6 Tf 56.0 292.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 292.6 Td (The frog hops.) Tj ET
+BT /F1 9.6 Tf 137.3 292.6 Td (A fly drifts past, the tongue shoots out and in, gulp, a happy blink.) Tj ET
+BT /F1 9.6 Tf 56.0 277.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 277.6 Td (The bird hops.) Tj ET
+BT /F1 9.6 Tf 136.8 277.6 Td (The bird preens, feathers ruffle, and a feather drifts down.) Tj ET
+BT /F1 9.6 Tf 56.0 262.6 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 262.6 Td (The dragon sleeps.) Tj ET
+BT /F1 9.6 Tf 158.2 262.6 Td (Every snore puffs a smoke ring that floats up.) Tj ET
+BT /F1 9.6 Tf 56.0 247.7 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 247.7 Td (The monster walks.) Tj ET
+BT /F1 9.6 Tf 159.8 247.7 Td (When the stage goes quiet the monster peeks about: is anyone looking?) Tj ET
+BT /F1 9.6 Tf 56.0 232.7 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 232.7 Td (The prince hugs the princess. The princess sleeps.) Tj ET
+BT /F1 9.6 Tf 303.8 232.7 Td (Her "zzz" drifts into a dream bubble of the prince who) Tj ET
+BT /F1 9.6 Tf 68.0 220.2 Td (hugged her.) Tj ET
+BT /F2 12.5 Tf 54.0 197.2 Td (6. Keep doing it and see what happens \(Surprises\)) Tj ET
+BT /F1 9.6 Tf 54.0 180.7 Td (Type the same sentence again and again, one after the other. Anything else in between starts the count again.) Tj ET
+BT /F1 9.6 Tf 56.0 164.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 164.2 Td (The dog eats the cake. \(x10\)) Tj ET
+BT /F1 9.6 Tf 198.7 164.2 Td (From the second meal the dog gets wider each time, with a quick "nom nom nom".) Tj ET
+BT /F1 9.6 Tf 68.0 151.8 Td (The tenth meal launches it like a let-go balloon, blowing around the stage with a raspberry, and it lands where it) Tj ET
+BT /F1 9.6 Tf 68.0 139.3 Td (started, thin again. Two things eaten in one sentence count as one meal.) Tj ET
+BT /F1 9.6 Tf 56.0 124.3 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 124.3 Td (The boy jumps. \(x10\)) Tj ET
+BT /F1 9.6 Tf 166.2 124.3 Td (Each jump higher; the tenth goes off the top of the stage, a pause, and he floats down by) Tj ET
+BT /F1 9.6 Tf 68.0 111.8 Td (parachute.) Tj ET
+BT /F1 9.6 Tf 56.0 96.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 96.8 Td (The boy grows. \(x10\)) Tj ET
+BT /F1 9.6 Tf 166.2 96.8 Td (A giant whose head is above the stage; the tenth grow and his stomp shakes the ground) Tj ET
+BT /F1 9.6 Tf 68.0 84.4 Td (and bounces everyone, then he shrinks back.) Tj ET
 BT /F1 7.5 Tf 54.0 46.0 Td (Guy's Story Stage: special sentences. Page 4 of 5.) Tj ET
 endstream
 endobj
@@ -405,22 +407,95 @@ endobj
 << /Type /Page /Parent 13 0 R /MediaBox [0 0 612 792] /Contents 9 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
 endobj
 11 0 obj
-<< /Length 1099 >>
+<< /Length 6776 >>
 stream
 BT /F1 9.6 Tf 56.0 725.5 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 725.5 Td (The boy swims in the sandbox.) Tj ET
-BT /F1 9.6 Tf 212.6 725.5 Td (A flail, "Splash?", then "Where is the water?" In a real pond or pool it is a plain) Tj ET
-BT /F1 9.6 Tf 68.0 713.0 Td (swim.) Tj ET
+BT /F2 9.6 Tf 68.0 725.5 Td (The girl shrinks. \(x10\)) Tj ET
+BT /F1 9.6 Tf 169.9 725.5 Td (Crumb-sized; an ant carries her to the edge of the stage, she pops back to size and says) Tj ET
+BT /F1 9.6 Tf 68.0 713.0 Td (thank you.) Tj ET
 BT /F1 9.6 Tf 56.0 698.1 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 698.1 Td (The cat drives the car. The baby drives the car.) Tj ET
-BT /F1 9.6 Tf 284.6 698.1 Td ("BEEP BEEP!" and the car zigzags all the way. The boy drives) Tj ET
-BT /F1 9.6 Tf 68.0 685.6 Td (normally.) Tj ET
+BT /F2 9.6 Tf 68.0 698.1 Td (The boy shouts hello. \(x10\)) Tj ET
+BT /F1 9.6 Tf 194.4 698.1 Td (Bigger letters each time; the tenth is a blast that blows the hats off everyone and) Tj ET
+BT /F1 9.6 Tf 68.0 685.6 Td (bends the trees, and leaves the shouter hoarse: his next line is a whisper. Only the shout verb counts.) Tj ET
 BT /F1 9.6 Tf 56.0 670.6 Td (-) Tj ET
-BT /F2 9.6 Tf 68.0 670.6 Td (The boy plants the dog.) Tj ET
-BT /F1 9.6 Tf 178.4 670.6 Td (The dog is planted and pops back out of the ground with a "Pfft." A seed stays planted.) Tj ET
-BT /F2 12.5 Tf 54.0 647.6 Td (Switching surprises off) Tj ET
-BT /F1 9.6 Tf 54.0 631.1 Td (Settings has a Surprises checkbox. With it off, sections 4 to 8 give the plain animation only; sections 1 to 3 always) Tj ET
-BT /F1 9.6 Tf 54.0 618.6 Td (work.) Tj ET
+BT /F2 9.6 Tf 68.0 670.6 Td (The boy spins. \(x10\)) Tj ET
+BT /F1 9.6 Tf 163.0 670.6 Td (Faster each time; the tenth drills him into the ground to the waist and he climbs out with a) Tj ET
+BT /F1 9.6 Tf 68.0 658.1 Td (puff.) Tj ET
+BT /F1 9.6 Tf 56.0 643.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 643.1 Td (The dog runs. \(x10\)) Tj ET
+BT /F1 9.6 Tf 159.2 643.1 Td (Back and forth, wearing a darkening rut; the tenth run it trips on the groove and rolls to a stop.) Tj ET
+BT /F1 9.6 Tf 56.0 628.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 628.2 Td (The boy hugs the girl. \(x10\)) Tj ET
+BT /F1 9.6 Tf 195.5 628.2 Td (The hugged one's face goes from happy to squashed; the tenth hug and both float up) Tj ET
+BT /F1 9.6 Tf 68.0 615.7 Td (on hearts and drift down together.) Tj ET
+BT /F1 9.6 Tf 56.0 600.7 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 600.7 Td (The boy throws the ball. \(x10\)) Tj ET
+BT /F1 9.6 Tf 205.6 600.7 Td (Farther each time; the tenth sails off the top of the stage and comes back with a) Tj ET
+BT /F1 9.6 Tf 68.0 588.2 Td (satellite dish on it.) Tj ET
+BT /F1 9.6 Tf 56.0 573.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 573.2 Td (The cat sleeps. \(x10\)) Tj ET
+BT /F1 9.6 Tf 164.6 573.2 Td (Each nap a longer snore in a thought bubble; the tenth, the cat floats off in its dream until a) Tj ET
+BT /F1 9.6 Tf 68.0 560.8 Td (pop drops it with a bump.) Tj ET
+BT /F1 9.6 Tf 56.0 545.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 545.8 Td (The boy says "hello". \(x10\)) Tj ET
+BT /F1 9.6 Tf 193.4 545.8 Td (The letters fall out of the bubble and pile up on the ground in rows of four; the tenth) Tj ET
+BT /F1 9.6 Tf 68.0 533.3 Td (time the pile topples onto the speaker.) Tj ET
+BT /F2 12.5 Tf 54.0 510.3 Td (7. Towers of things holding things \(Surprises\)) Tj ET
+BT /F1 9.6 Tf 56.0 493.8 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 493.8 Td (The girl picks up the boy. The man picks up the girl.) Tj ET
+BT /F1 9.6 Tf 307.5 493.8 Td (A holder that is held lifts its load with it, so stacks grow.) Tj ET
+BT /F1 9.6 Tf 68.0 481.3 Td (Whenever a stack would carry anyone above the stage window, the whole stage picture shrinks to fit.) Tj ET
+BT /F1 9.6 Tf 56.0 466.4 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 466.4 Td (Nine things up \(The bear picks up the horse. The man picks up the bear. and so on, nine high\)) Tj ET
+BT /F1 9.6 Tf 499.0 466.4 Td (The stack is) Tj ET
+BT /F1 9.6 Tf 68.0 453.9 Td (allowed, then sways as everyone fights for balance, topples in a huge cloud of dust, and they all get up, brush) Tj ET
+BT /F1 9.6 Tf 68.0 441.4 Td (themselves and each other off and talk it over: "Ouch!", "Are you okay?", "Let's not do that again.") Tj ET
+BT /F2 12.5 Tf 54.0 418.4 Td (8. Very strange combinations \(Surprises\)) Tj ET
+BT /F1 9.6 Tf 54.0 401.9 Td (Pairings nobody planned get a kind surprise of their own instead of the plain animation or a refusal.) Tj ET
+BT /F1 9.6 Tf 56.0 385.4 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 385.4 Td (The rock jumps. The tree walks. The cake sings.) Tj ET
+BT /F1 9.6 Tf 290.0 385.4 Td (A thing told to act wakes up: it does the deed and, the first) Tj ET
+BT /F1 9.6 Tf 68.0 373.0 Td (time, gets a face, sparkles and a line that fits \("Whee!", "Here I go!", "La la!", "Zzz...", "Ta-da!"\).) Tj ET
+BT /F1 9.6 Tf 56.0 358.0 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 358.0 Td (The boy talks to the rock.) Tj ET
+BT /F1 9.6 Tf 186.4 358.0 Td (The rock wakes, turns to him and answers: "...hello?", "Did you just talk to me?", "I am) Tj ET
+BT /F1 9.6 Tf 68.0 345.5 Td (a rock. I do not talk much.", "Nobody ever talks to me." or the like.) Tj ET
+BT /F1 9.6 Tf 56.0 330.5 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 330.5 Td (The boy eats the house.) Tj ET
+BT /F1 9.6 Tf 180.0 330.5 Td (A meal far too big: swallowed, the boy swells and wobbles, BURPs it back out beside) Tj ET
+BT /F1 9.6 Tf 68.0 318.0 Td (himself, "Excuse me.", and is his own size again.) Tj ET
+BT /F1 9.6 Tf 56.0 303.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 303.1 Td (The dog eats the sun.) Tj ET
+BT /F1 9.6 Tf 169.4 303.1 Td (The same, and the stage is night until the burp.) Tj ET
+BT /F1 9.6 Tf 56.0 288.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 288.1 Td (The boy drinks the rock.) Tj ET
+BT /F1 9.6 Tf 181.6 288.1 Td ("Clunk." The rock is put down and the boy looks silly.) Tj ET
+BT /F1 9.6 Tf 56.0 273.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 273.1 Td (The ant picks up the house.) Tj ET
+BT /F1 9.6 Tf 197.1 273.1 Td ("Hnnngh!", a shake, then up it goes with sparkles: "So strong!" The ant is proud.) Tj ET
+BT /F1 9.6 Tf 56.0 258.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 258.1 Td (The boy sits on the ant.) Tj ET
+BT /F1 9.6 Tf 177.9 258.1 Td (The ant scoots aside with a "Squeak!" and the boy lands on the ground: "Oof.") Tj ET
+BT /F1 9.6 Tf 56.0 243.1 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 243.1 Td (The boy eats the boy.) Tj ET
+BT /F1 9.6 Tf 168.8 243.1 Td ("Ow!", a sad face, then a silly one.) Tj ET
+BT /F1 9.6 Tf 56.0 228.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 228.2 Td (The cow flies.) Tj ET
+BT /F1 9.6 Tf 133.6 228.2 Td (Up like a balloon with "Wheee!", a drift across the sky, a gentle landing: "Phew.") Tj ET
+BT /F1 9.6 Tf 56.0 213.2 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 213.2 Td (The boy swims in the sandbox.) Tj ET
+BT /F1 9.6 Tf 212.6 213.2 Td (A flail, "Splash?", then "Where is the water?" In a real pond or pool it is a plain) Tj ET
+BT /F1 9.6 Tf 68.0 200.7 Td (swim.) Tj ET
+BT /F1 9.6 Tf 56.0 185.7 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 185.7 Td (The cat drives the car. The baby drives the car.) Tj ET
+BT /F1 9.6 Tf 284.6 185.7 Td ("BEEP BEEP!" and the car zigzags all the way. The boy drives) Tj ET
+BT /F1 9.6 Tf 68.0 173.2 Td (normally.) Tj ET
+BT /F1 9.6 Tf 56.0 158.3 Td (-) Tj ET
+BT /F2 9.6 Tf 68.0 158.3 Td (The boy plants the dog.) Tj ET
+BT /F1 9.6 Tf 178.4 158.3 Td (The dog is planted and pops back out of the ground with a "Pfft." A seed stays planted.) Tj ET
+BT /F2 12.5 Tf 54.0 135.3 Td (Switching surprises off) Tj ET
+BT /F1 9.6 Tf 54.0 118.8 Td (Settings has a Surprises checkbox. With it off, sections 4 to 8 give the plain animation only; sections 1 to 3 always) Tj ET
+BT /F1 9.6 Tf 54.0 106.3 Td (work.) Tj ET
 BT /F1 7.5 Tf 54.0 46.0 Td (Guy's Story Stage: special sentences. Page 5 of 5.) Tj ET
 endstream
 endobj
@@ -439,19 +514,19 @@ xref
 0000000009 00000 n 
 0000000106 00000 n 
 0000000208 00000 n 
-0000006666 00000 n 
-0000006803 00000 n 
-0000014712 00000 n 
-0000014849 00000 n 
-0000021954 00000 n 
-0000022091 00000 n 
-0000029189 00000 n 
-0000029327 00000 n 
-0000030479 00000 n 
-0000030618 00000 n 
-0000030702 00000 n 
+0000006692 00000 n 
+0000006829 00000 n 
+0000014738 00000 n 
+0000014875 00000 n 
+0000022180 00000 n 
+0000022317 00000 n 
+0000029473 00000 n 
+0000029611 00000 n 
+0000036440 00000 n 
+0000036579 00000 n 
+0000036663 00000 n 
 trailer
 << /Size 15 /Root 14 0 R >>
 startxref
-30753
+36714
 %%EOF

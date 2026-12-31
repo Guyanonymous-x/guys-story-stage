@@ -2037,6 +2037,7 @@
         if (t) { e.facing = t.x >= e.x ? 1 : -1; if (!t.heldBy) t.facing = e.x >= t.x ? 1 : -1; }
         var text = c.cmd.text;
         if (!text) text = typeof defaultText === "function" ? defaultText(c) : defaultText;
+        if (e.def.onlySays) text = e.def.onlySays;
         self.setPose(e, notesToo ? "sing" : "talk");
         var bubbleSize = c.cmd.volume || size;
         if (e.hoarse) { bubbleSize = "small"; e.hoarse = false; }
@@ -2649,6 +2650,830 @@
     }
   };
 
+
+  // ---------- Building and game worlds (word pack 4, D66) ----------
+  function isBlock(o) { return !!(o && o.alive && o.def.block); }
+  // the pile a block stands in: the block at the very top of its stack
+  World.prototype.topOfStack = function (base) {
+    var top = base, guard = 0, self = this;
+    for (;;) {
+      var above = self.entities.filter(function (o) { return o.alive && o.onTop === top.id; })[0];
+      if (!above || ++guard > 20) return top;
+      top = above;
+    }
+  };
+  // a block that is broken or punched pops into pixels and is gone
+  World.prototype.popBlock = function (block) {
+    if (!block || !block.alive) return;
+    var self = this;
+    var y = G - this.height(block) / 2 + (block.y || 0);
+    this.spray("pixel", block.x, y, 12, 30, 90);
+    this.puff(block.x, y);
+    this.sting("pop");
+    this.bubble(block, "POP!", 0.7, "big");
+    var stackers = this.entities.filter(function (o) { return o.alive && o.onTop === block.id; });
+    this.remove(block.id, "popped");
+    // whatever stood on it drops to where it stood
+    stackers.forEach(function (o) { if (block.onTop) o.onTop = block.onTop; });
+    if (block.def.ore) {
+      var loot = L.nouns.diamond ? "diamond" : L.nouns.gem ? "gem" : L.nouns.coin ? "coin" : null;
+      if (loot) {
+        var drop = self.spawn({ type: "spawn", id: loot + "_" + (self.order++), kind: loot, parts: {}, scale: 1 });
+        if (drop) { drop.x = block.x; drop.y = -40; drop.appearT = self.time; self.sting("chime"); self.bubble(drop, "DING!", 0.8, "big"); }
+      }
+    }
+  };
+  // "The miner mines the ore.": swing a pickaxe at it; a block pops, ore drops a gem
+  EFFECTS.mine = {
+    begin: function (c) {
+      var t = c.target;
+      c.self.setPose(c.e, "dig");
+      if (t && t !== c.e && isCreature(t.def)) { c.self.bubble(t, pick(HURT_LINES, c.self.random), 1.8); c.done = true; c.self.setPose(c.e, "stand"); return; }
+      c.hits = 0;
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      var hit = Math.floor(el / 0.4);
+      if (hit > c.hits && hit <= 3) {
+        c.hits = hit;
+        var spot = c.target && c.target !== c.e ? c.target.x : c.e.x + c.e.facing * 30;
+        c.self.spray(c.target && c.target.def.ore ? "spark" : "dirt", spot, G - 20, 4, 16, 50);
+        c.self.sting("crunch");
+        if (c.target && c.target !== c.e) c.target.bounceUntil = c.self.time + 0.2;
+      }
+      if (el > 1.3) {
+        if (c.target && c.target !== c.e && isBlock(c.target)) c.self.popBlock(c.target);
+        else if (!c.target || c.target === c.e) {
+          var found = L.nouns.coal ? "coal" : L.nouns.coin ? "coin" : null;
+          if (found) { var lump = c.self.spawn({ type: "spawn", id: found + "_" + (c.self.order++), kind: found, parts: {}, scale: 1 }); if (lump) { lump.x = clampX(c.e.x + c.e.facing * 40); c.self.puff(lump.x, G - 10); } }
+        }
+        c.self.setPose(c.e, "stand"); return true;
+      }
+      return false;
+    }
+  };
+  // "The boy punches the block.": a block pops; a slime splits; a creature complains
+  EFFECTS.punch = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.self.setPose(c.e, "kick"); c.swing = true; return; }
+      if (t.def.slime) { c.self.setPose(c.e, "kick"); return; }
+      if (isCreature(t.def)) { c.self.bubble(t, pick(HURT_LINES, c.self.random), 1.8); t.blinkUntil = c.self.time + 1; t.face = "surprised"; c.done = true; return; }
+      c.self.setPose(c.e, "kick");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.4 && !c.did) {
+        c.did = true;
+        var t = c.target;
+        if (t && t !== c.e) {
+          if (t.def.slime) c.self.splitSlime(t);
+          else if (isBlock(t)) c.self.popBlock(t);
+          else { t.state.broken = true; c.self.puff(t.x, G - c.self.height(t) * 0.5); c.self.bubble(t, "CRACK!", 0.8, "big"); }
+        } else c.self.puff(c.e.x + c.e.facing * 30, G - 50);
+      }
+      if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  // "The builder places the block on the stone block.": fetch the block (or
+  // what is held), carry it to the base, and set it on the top of the pile;
+  // blocks stacked on blocks grow into a tower
+  EFFECTS.place = {
+    begin: function (c) {
+      var e = c.e, self = c.self, t = c.target;
+      var held = self.get(e.held);
+      var thing = null, onto = null;
+      if (t && t !== e && held && held !== t) { thing = held; onto = t; }
+      else if (t && t !== e) { thing = t; if (c.cmd.other) onto = self.get(c.cmd.other); }
+      else if (held) { thing = held; }
+      if (!thing || thing === onto) { c.done = true; return; }
+      // no base named: stack it on the nearest block already placed
+      if (!onto && isBlock(thing)) onto = self.nearest(thing, function (o) { return isBlock(o) && o !== thing && !o.heldBy && Math.abs(o.x - e.x) < 200; });
+      c.thing = thing; c.onto = onto;
+      c.stage = 0;
+      if (thing.heldBy !== e.id) {
+        if (self.needsApproach(e, thing)) { c.walk = self.makeMove(e, { type: "move", id: e.id, gait: "walk", to: { target: thing.id, prep: "to" }, speed: c.cmd.speed }); return; }
+      }
+      c.stage = 1; self.setPose(e, "bend");
+    },
+    update: function (c, el, dt) {
+      if (c.done) return true;
+      var e = c.e, self = c.self, thing = c.thing;
+      if (!thing.alive) return true;
+      if (c.stage === 0) { if (!c.walk.update(dt)) return false; c.stage = 1; c.t1 = el; self.setPose(e, "bend"); return false; }
+      if (c.stage === 1) {
+        if (el - (c.t1 || 0) < 0.3) return false;
+        if (thing.heldBy !== e.id) { if (thing.heldBy) self.release(self.get(thing.heldBy)); thing.onTop = null; self.attach(e, thing); }
+        if (c.onto && c.onto.alive && self.needsApproach(e, c.onto)) { c.walk = self.makeMove(e, { type: "move", id: e.id, gait: "walk", to: { target: c.onto.id, prep: "to" }, speed: c.cmd.speed }); c.stage = 2; return false; }
+        c.stage = 3; c.t3 = el; self.setPose(e, "bend"); return false;
+      }
+      if (c.stage === 2) { if (!c.walk.update(dt)) return false; c.stage = 3; c.t3 = el; self.setPose(e, "bend"); return false; }
+      if (el - c.t3 < 0.4) return false;
+      if (!c.did) {
+        c.did = true;
+        self.release(e); thing.heldBy = null; e.held = null;
+        thing.y = 0; thing.inside = null;
+        if (c.onto && c.onto.alive && c.onto !== thing) {
+          var top = self.topOfStack(c.onto);
+          if (top === thing) top = c.onto;
+          thing.onTop = top.id; thing.x = top.x; thing.facing = top.facing;
+          var count = 1, base = top, guard = 0;
+          while (base && base.onTop && guard++ < 20) { count++; base = self.get(base.onTop); }
+          if (count >= 2 && isBlock(thing)) self.bubble(e, "A tower!", 1.2);
+        } else {
+          thing.onTop = null; thing.x = clampX(e.x + e.facing * (self.halfWidth(e) + self.halfWidth(thing) + 4));
+        }
+        self.sting("thud"); self.puff(thing.x, G - 6);
+      }
+      if (el - c.t3 > 0.8) { self.setPose(e, "stand"); return true; }
+      return false;
+    }
+  };
+  // "The boy places a block.": a new block appears and goes on top of the
+  // nearest pile of blocks, or beside him when there is none
+  EFFECTS.placeblock = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      if (!L.nouns.block) { c.done = true; return; }
+      var pile = self.nearest(e, function (o) { return isBlock(o) && !o.heldBy; });
+      c.pile = pile;
+      if (pile && self.needsApproach(e, pile)) { c.walk = self.makeMove(e, { type: "move", id: e.id, gait: "walk", to: { target: pile.id, prep: "to" }, speed: c.cmd.speed }); return; }
+      c.t1 = 0; self.setPose(e, "bend");
+    },
+    update: function (c, el, dt) {
+      if (c.done) return true;
+      if (c.walk) { if (!c.walk.update(dt)) return false; c.walk = null; c.t1 = el; c.self.setPose(c.e, "bend"); return false; }
+      if (el - c.t1 > 0.5 && !c.did) {
+        c.did = true;
+        var e = c.e, self = c.self;
+        var block = self.spawn({ type: "spawn", id: "block_" + (self.order++), kind: "block", parts: {}, scale: 1 });
+        if (block) {
+          block.appearT = self.time;
+          if (c.pile && c.pile.alive) { var top = self.topOfStack(c.pile); block.onTop = top.id; block.x = top.x; }
+          else block.x = clampX(e.x + e.facing * (self.halfWidth(e) + 26));
+          self.puff(block.x, G - 6); self.sting("thud");
+        }
+      }
+      if (el - c.t1 > 0.9) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  // "The boy breaks a block.": the nearest block pops
+  EFFECTS.breakblock = {
+    begin: function (c) {
+      var self = c.self, e = c.e;
+      var block = c.target && isBlock(c.target) ? c.target : self.nearest(e, isBlock);
+      if (!block) { self.running.push(self.wishTask(e, "I wish there was a block to break.")); c.done = true; return; }
+      c.block = block; e.facing = block.x >= e.x ? 1 : -1;
+      self.setPose(e, "kick");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.4 && !c.did) { c.did = true; c.self.popBlock(c.block); }
+      if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  // "The builder crafts.": hammer at the table and something new appears
+  EFFECTS.craft = {
+    begin: function (c) {
+      var self = c.self, e = c.e;
+      var table = self.nearest(e, function (o) { return o.def.crafts; });
+      c.table = table;
+      if (table) e.facing = table.x >= e.x ? 1 : -1;
+      self.setPose(e, "cook");
+      c.want = c.target && c.target !== e && !isCreature(c.target.def) ? c.target : null;
+    },
+    update: function (c, el) {
+      if (el > 0.5 && !c.hit1) { c.hit1 = true; c.self.sting("thud"); c.self.spray("spark", c.e.x + c.e.facing * 24, G - 50, 4, 14, 30); }
+      if (el > 1.0 && !c.hit2) { c.hit2 = true; c.self.sting("thud"); c.self.spray("spark", c.e.x + c.e.facing * 24, G - 50, 4, 14, 30); }
+      if (el > 1.5) {
+        var self = c.self, e = c.e;
+        if (c.want) { c.want.x = clampX(e.x + e.facing * 40); c.want.y = 0; c.want.appearT = self.time; self.puff(c.want.x, G - 20); }
+        else {
+          var kind = L.nouns.sword ? "sword" : L.nouns.axe ? "axe" : L.nouns.block ? "block" : null;
+          if (kind) {
+            var made = self.spawn({ type: "spawn", id: kind + "_" + (self.order++), kind: kind, parts: {}, scale: 1 });
+            if (made) { made.x = clampX(e.x + e.facing * 40); made.appearT = self.time; self.puff(made.x, G - 20); self.sting("chime"); self.bubble(e, "Crafted!", 1.2); }
+          }
+        }
+        self.setPose(e, "stand"); return true;
+      }
+      return false;
+    }
+  };
+  // "The boy crafts a sword.": the Fantasy pack's sword if it is loaded, else an axe
+  EFFECTS.craftsword = {
+    begin: function (c) { EFFECTS.craft.begin(c); c.want = null; c.swordKind = L.nouns.sword ? "sword" : L.nouns.axe ? "axe" : null; if (!c.swordKind) { c.done = true; c.self.setPose(c.e, "stand"); } },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 1.5 && !c.made) {
+        c.made = true;
+        var e = c.e, self = c.self;
+        var made = self.spawn({ type: "spawn", id: c.swordKind + "_" + (self.order++), kind: c.swordKind, parts: {}, scale: 1 });
+        if (made) { made.x = e.x; self.attach(e, made); self.sting("chime"); self.bubble(e, "Crafted!", 1.2); e.face = "proud"; }
+        self.setPose(e, "stand"); return true;
+      }
+      return el > 1.5;
+    }
+  };
+  // "The miner smelts the ore.": the ore goes into the furnace, the furnace
+  // lights, and iron comes out
+  EFFECTS.smelt = {
+    begin: function (c) {
+      var self = c.self, e = c.e;
+      var furnace = self.nearest(e, function (o) { return o.def.furnace; });
+      var ore = c.target && c.target !== e && c.target.def.ore ? c.target : self.nearest(e, function (o) { return o.def.ore; });
+      if (!furnace) { self.running.push(self.wishTask(e, "I wish there was a furnace.")); c.done = true; return; }
+      c.furnace = furnace; c.ore = ore;
+      e.facing = furnace.x >= e.x ? 1 : -1;
+      self.setPose(e, "cook");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.4 && !c.put) {
+        c.put = true;
+        if (c.ore && c.ore.alive) { if (c.ore.heldBy) { c.self.release(c.self.get(c.ore.heldBy)); c.ore.heldBy = null; } if (c.e.held === c.ore.id) c.e.held = null; c.ore.inside = c.furnace.id; c.ore.x = c.furnace.x; c.ore.onTop = null; }
+        c.furnace.state.lit = true; c.self.sting("crunch");
+      }
+      if (el > 1.2) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  // the furnace does the work on its own, each frame (gameRules)
+  World.prototype.smeltOre = function (furnace, ore) {
+    if (!ore.alive) return;
+    var self = this;
+    this.remove(ore.id, "smelted");
+    var kind = L.nouns.iron ? "iron" : L.nouns.coin ? "coin" : null;
+    if (!kind) return;
+    var bar = this.spawn({ type: "spawn", id: kind + "_" + (this.order++), kind: kind, parts: {}, scale: 1 });
+    if (!bar) return;
+    bar.x = clampX(furnace.x + this.halfWidth(furnace) + 16); bar.appearT = this.time;
+    bar.state.glowing = true; bar.glowUntil = this.time + 2.0;
+    this.spray("spark", bar.x, G - 20, 6, 16, 40); this.sting("chime"); this.bubble(furnace, "DING!", 0.8, "big");
+  };
+  // "The trader trades with the boy.": they swap what they hold, or a coin for a thank you
+  EFFECTS.trade = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e || !isCreature(t.def)) { c.done = true; return; }
+      c.e.facing = t.x >= c.e.x ? 1 : -1; t.facing = c.e.x >= t.x ? 1 : -1;
+      c.self.setPose(c.e, "point"); c.self.setPose(t, "point");
+      c.self.bubble(c.e, "Trade?", 1.2);
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 1.0 && !c.did) {
+        c.did = true;
+        var e = c.e, t = c.target, self = c.self;
+        var mine = self.get(e.held), theirs = self.get(t.held);
+        if (mine) { self.release(e); }
+        if (theirs) { self.release(t); }
+        if (mine) self.attach(t, mine);
+        if (theirs) self.attach(e, theirs);
+        if (!mine && !theirs && L.nouns.coin) {
+          var coin = self.spawn({ type: "spawn", id: "coin_" + (self.order++), kind: "coin", parts: {}, scale: 1 });
+          if (coin) { coin.x = t.x; self.attach(t, coin); }
+        }
+        self.sting("chime"); self.bubble(t, "Deal!", 1.2); t.face = "happy"; e.face = "happy";
+      }
+      if (el > 1.8) { c.self.setPose(c.e, "stand"); if (c.target.alive) c.self.setPose(c.target, "stand"); return true; }
+      return false;
+    }
+  };
+  // where a respawn lands: the spawn point if there is one, else where it started
+  World.prototype.spawnSpot = function (e) {
+    var point = this.entities.filter(function (o) { return o.alive && o.def.spawnPoint; })[0];
+    return point ? point.x : (e.homeX !== undefined ? e.homeX : W / 2);
+  };
+  // "The player respawns.": a vanished or fallen thing is back with a DING
+  EFFECTS.respawn = {
+    begin: function (c) {
+      var who = c.target && c.target !== c.e ? c.target : c.e;
+      c.who = who;
+      who.hidden = true; who.offstage = false;
+    },
+    update: function (c, el) {
+      if (el > 0.5 && !c.back) {
+        c.back = true;
+        var who = c.who, self = c.self;
+        who.hidden = false; who.appearT = self.time; who.y = 0; who.inFlight = false; who.sunk = 0; who.inQuicksand = false;
+        who.x = self.spawnSpot(who); who.onTop = null; who.inside = null; who.riding = null; who.fallUntil = 0;
+        who.state.broken = false; who.state.melted = false; who.state.frozen = false; who.state.pixel = false;
+        who.alpha = 1; who.fadeFrom = undefined;
+        if (isCreature(who.def)) { self.setPose(who, "stand"); who.face = "happy"; }
+        self.spray("pixel", who.x, G - self.height(who) / 2, 10, 24, 60);
+        self.sting("ding"); self.bubble(who, "DING!", 0.9, "big");
+      }
+      return el > 1.2;
+    }
+  };
+  // "The boy teleports to the castle.": gone in a flash, back in another spot
+  EFFECTS.teleport = {
+    begin: function (c) {
+      var e = c.e, self = c.self, t = c.target && c.target !== e ? c.target : null;
+      if (t && !c.cmd.prep && isCreature(t.def) === false && !t.def.container && t.family !== "scenery") {
+        // "teleports the block": the thing goes, not the teleporter
+        c.who = t; t = null;
+      } else c.who = e;
+      var who = c.who;
+      if (t) c.toX = clampX(t.x + (t.def.container || t.family === "scenery" ? 0 : (who.x >= t.x ? 1 : -1) * (self.halfWidth(t) + self.halfWidth(who) + 10)));
+      else c.toX = clampX(60 + self.random() * (W - 120));
+      c.into = t && t.def.container ? t : null;
+      who.blinkUntil = self.time + 0.4;
+      self.spray("pixel", who.x, G - self.height(who) / 2, 10, 24, 60);
+      self.bubble(who, "WHOOSH!", 0.8, "big"); self.sting("boing");
+    },
+    update: function (c, el) {
+      var who = c.who, self = c.self;
+      if (el > 0.4 && !c.moved) {
+        c.moved = true;
+        who.hidden = true;
+      }
+      if (el > 0.7 && c.moved && !c.there) {
+        c.there = true;
+        who.hidden = false; who.appearT = self.time; who.x = c.toX; who.y = 0; who.onTop = null;
+        who.inside = c.into ? c.into.id : null;
+        who.blinkUntil = self.time + 0.3;
+        self.spray("pixel", who.x, G - self.height(who) / 2, 10, 24, 60);
+      }
+      return el > 1.0;
+    }
+  };
+  // "The boy levels up.": a glow, a little bigger, LEVEL UP
+  EFFECTS.levelup = {
+    begin: function (c) {
+      var who = c.target && c.target !== c.e ? c.target : c.e, self = c.self;
+      c.who = who;
+      who.state.glowing = true; who.glowUntil = self.time + 2.0;
+      var to = Math.min(2.0, who.scale * 1.12);
+      self.growTo(who, to, true);
+      self.spray("spark", who.x, G - self.height(who) / 2, 10, 30, 50);
+      self.sting("ding");
+      self.bubble(who, c.cmd.verb === "power up" ? "POWER UP!" : "LEVEL UP!", 1.4, "big");
+      if (isCreature(who.def)) { self.setPose(who, "proud"); who.face = "proud"; }
+    },
+    update: function (c, el) { if (el > 1.4) { if (isCreature(c.who.def) && c.who.pose === "proud") c.self.setPose(c.who, "stand"); return true; } return false; }
+  };
+  // "The player wins.": confetti, YOU WIN, a proud dance
+  EFFECTS.win = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      self.confetti(e.x, G - self.height(e)); self.sting("chime");
+      self.bubble(e, "YOU WIN!", 1.6, "big"); e.face = "proud";
+      if (isCreature(e.def)) self.setPose(e, "dance");
+    },
+    update: function (c, el) { if (el > 2.0) { if (c.e.pose === "dance") c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  // "The player loses.": a sad trombone, a slump, "Try again?"
+  EFFECTS.lose = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      self.sting("raspberry"); e.face = "sad";
+      if (isCreature(e.def)) self.setPose(e, "cry");
+      self.bubble(e, "GAME OVER", 1.6, "big");
+    },
+    update: function (c, el) {
+      if (el > 1.8 && !c.again) { c.again = true; c.e.face = "neutral"; if (isCreature(c.e.def)) c.self.setPose(c.e, "shrug"); c.self.bubble(c.e, "Try again?", 1.2); }
+      if (el > 2.8) { if (c.e.pose === "shrug") c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  // "Game over.": everyone freezes for two seconds under GAME OVER, then
+  // shrugs and carries on; "pause" is the same with PAUSED
+  World.prototype.freezeAll = function (text, seconds) {
+    var self = this, frozen = [];
+    this.entities.forEach(function (o) {
+      if (!o.alive || o.hidden || o.family === "sky" || o.family === "scenery") return;
+      frozen.push({ e: o, pose: o.pose, face: o.face });
+      if (isCreature(o.def)) { self.setPose(o, "stop"); o.face = "surprised"; }
+      o.freezeUntil = self.time + seconds;
+    });
+    this.gameOverUntil = this.time + seconds; this.gameOverText = text;
+    this.sting(text === "PAUSED" ? "blip" : "blast");
+    return this.timedTask(null, function (el) {
+      if (el < seconds) return false;
+      self.gameOverUntil = 0;
+      frozen.forEach(function (rec) {
+        var o = rec.e; o.freezeUntil = 0;
+        if (!o.alive) return;
+        if (isCreature(o.def)) { self.setPose(o, "shrug"); o.face = "neutral"; o.shrugUntil = self.time + 0.9; }
+      });
+      return true;
+    });
+  };
+  EFFECTS.gameover = {
+    begin: function (c) {
+      var self = c.self;
+      self.bubble(c.e, "GAME OVER", 2.0, "big");
+      self.running.push(self.freezeAll("GAME OVER", 2.0));
+    },
+    update: function (c, el) { return el > 2.1; }
+  };
+  EFFECTS.pause = {
+    begin: function (c) {
+      var self = c.self;
+      self.bubble(c.e, "PAUSED", 1.6, "big");
+      self.running.push(self.freezeAll("PAUSED", 1.6));
+    },
+    update: function (c, el) { return el > 1.7; }
+  };
+  // the name of a glitching thing, shown backwards in its bubble; letters
+  // outside plain ASCII would not read, so those just say "glitch!"
+  function glitchText(e) {
+    var name = (e.name || e.kind || "glitch").toString();
+    if (!/^[ -~]+$/.test(name)) return "glitch!";
+    return name.split("").reverse().join("").toUpperCase();
+  }
+  // "The game glitches out.": flicker and jump between pixel positions
+  EFFECTS.glitchout = {
+    begin: function (c) {
+      var who = c.target && c.target !== c.e ? c.target : c.e, self = c.self;
+      c.who = who; c.x0 = who.x; c.lastJump = -1;
+      who.blinkUntil = self.time + 1.4;
+      self.bubble(who, glitchText(who), 1.4, "big"); self.sting("blip");
+    },
+    update: function (c, el) {
+      var who = c.who, self = c.self;
+      var step = Math.floor(el / 0.15);
+      if (el < 1.4 && step !== c.lastJump) {
+        c.lastJump = step;
+        who.x = clampX(c.x0 + Math.round((self.random() - 0.5) * 6) * 24);
+        who.facing = self.random() < 0.5 ? -1 : 1;
+        self.spray("pixel", who.x, G - self.height(who) / 2, 3, 20, 30);
+      }
+      if (el >= 1.4) { who.x = c.x0; who.blinkUntil = 0; return true; }
+      return false;
+    }
+  };
+  // "The game lags.": everything stutters for a moment
+  EFFECTS.lag = {
+    begin: function (c) { c.self.bubble(c.e, "LAG...", 1.4, "big"); c.self.lagUntil = c.self.time + 1.4; c.self.sting("blip"); },
+    update: function (c, el) { return el > 1.5; }
+  };
+  // "The player logs in.": a BLIP and a wave; "logs out": fades away for a moment
+  EFFECTS.login = {
+    begin: function (c) { var e = c.e, self = c.self; e.hidden = false; e.appearT = self.time; self.sting("blip"); self.bubble(e, "LOGGED IN", 1.2, "big"); if (isCreature(e.def)) { self.setPose(e, "wave"); e.face = "happy"; } },
+    update: function (c, el) { if (el > 1.2) { if (c.e.pose === "wave") c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.logout = {
+    begin: function (c) { var e = c.e, self = c.self; self.sting("blip"); self.bubble(e, "BYE!", 1.0); if (isCreature(e.def)) self.setPose(e, "wave"); },
+    update: function (c, el) {
+      if (el > 0.8 && !c.gone) { c.gone = true; c.e.fadeFrom = c.self.time; }
+      if (el > 1.4) { c.e.hidden = true; c.e.fadeFrom = undefined; c.self.spray("pixel", c.e.x, G - c.self.height(c.e) / 2, 8, 24, 40); return true; }
+      return false;
+    }
+  };
+  // "The boy presses start.": BLIP, READY, GO
+  EFFECTS.pressstart = {
+    begin: function (c) { c.self.sting("blip"); c.self.bubble(c.e, "READY?", 0.9, "big"); if (isCreature(c.e.def)) c.self.setPose(c.e, "point"); },
+    update: function (c, el) {
+      if (el > 0.9 && !c.go) { c.go = true; c.self.sting("ding"); c.self.bubble(c.e, "GO!", 0.9, "big"); c.e.face = "happy"; }
+      if (el > 1.8) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  // "The boy saves the game.": remembers where everyone is; "loads the game" puts them back
+  EFFECTS.savegame = {
+    begin: function (c) {
+      var self = c.self, saved = {};
+      self.entities.forEach(function (o) { if (o.alive) saved[o.id] = { x: o.x, facing: o.facing, hidden: o.hidden }; });
+      self.savedGame = saved;
+      self.sting("chime"); self.bubble(c.e, "SAVED", 1.2, "big");
+      if (isCreature(c.e.def)) c.self.setPose(c.e, "nod");
+    },
+    update: function (c, el) { if (el > 1.2) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.loadgame = {
+    begin: function (c) {
+      var self = c.self, saved = self.savedGame;
+      if (!saved) { self.bubble(c.e, "No save!", 1.2); c.done = true; return; }
+      self.entities.forEach(function (o) {
+        var rec = saved[o.id];
+        if (!o.alive || !rec) return;
+        if (o.x !== rec.x || o.hidden !== rec.hidden) self.spray("pixel", o.x, G - self.height(o) / 2, 4, 20, 30);
+        o.x = rec.x; o.facing = rec.facing; o.hidden = rec.hidden; o.appearT = self.time; o.onTop = o.onTop && self.get(o.onTop) && Math.abs(self.get(o.onTop).x - o.x) < 2 ? o.onTop : null;
+      });
+      self.sting("ding"); self.bubble(c.e, "LOADED", 1.2, "big");
+    },
+    update: function (c, el) { return c.done || el > 1.2; }
+  };
+  // "The boy got sucked into the game.": pulled toward the screen, turned to
+  // pixels, and back in pixel form; a game world or computer on stage is the way in
+  EFFECTS.suckedin = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var screen = self.nearest(e, function (o) { return o.def.screen || o.kind === "game world" || o.def.controller; });
+      c.toX = screen ? screen.x : e.x;
+      c.x0 = e.x; c.scale0 = e.scale;
+      e.face = "scared"; if (isCreature(e.def)) self.setPose(e, "fall");
+      self.bubble(e, "WHOA!", 1.0, "big"); self.sting("boing");
+      e.spin = 0;
+    },
+    update: function (c, el) {
+      var e = c.e, self = c.self;
+      if (el < 0.8) { e.x = lerp(c.x0, c.toX, el / 0.8); e.y = -40 * Math.sin(el / 0.8 * Math.PI); self.growTo(e, Math.max(0.3, 1 - el * 0.8), false); if (Math.floor(el * 10) % 2 === 0) self.spray("pixel", e.x, G - self.height(e) / 2, 2, 20, 40); return false; }
+      if (!c.inside) { c.inside = true; e.hidden = true; e.y = 0; self.spray("pixel", c.toX, G - 60, 14, 30, 80); self.sting("blip"); }
+      if (el > 1.6 && e.hidden) {
+        e.hidden = false; e.appearT = self.time; e.x = c.x0; e.scale = c.scale0 || 1; e.growTo = undefined; e.growK = undefined;
+        e.state.pixel = true; e.face = "surprised";
+        if (isCreature(e.def)) self.setPose(e, "look");
+        self.bubble(e, "I'm in the game!", 1.6); self.sting("ding");
+      }
+      if (el > 2.6) { if (e.pose === "look") self.setPose(e, "stand"); e.face = "happy"; return true; }
+      return false;
+    }
+  };
+  // "The boy beat the boss.": the nearest boss falls over, confetti, LEVEL UP
+  EFFECTS.beatboss = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var boss = c.target && c.target !== e && c.target.def.boss ? c.target : self.nearest(e, function (o) { return o.def.boss; });
+      if (!boss) { self.running.push(self.wishTask(e, "I wish there was a boss to beat.")); c.done = true; return; }
+      c.boss = boss; e.facing = boss.x >= e.x ? 1 : -1; boss.facing = -e.facing;
+      self.setPose(e, "kick"); self.shakeUntil = self.time + 0.6; self.sting("thud");
+      boss.face = "surprised"; boss.blinkUntil = self.time + 0.8;
+      self.bubble(boss, "NOOO!", 1.2, "big");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      var self = c.self, boss = c.boss, e = c.e;
+      if (el > 0.6 && !c.down && boss.alive) { c.down = true; self.setPose(boss, "fall"); boss.fallUntil = self.time + 3.0; boss.face = "sad"; }
+      if (el > 1.2 && !c.party) { c.party = true; self.confetti(e.x, G - self.height(e)); self.sting("ding"); self.bubble(e, "LEVEL UP!", 1.4, "big"); e.face = "proud"; self.setPose(e, "dance"); }
+      if (el > 2.6) { if (e.pose === "dance") self.setPose(e, "stand"); return true; }
+      return false;
+    }
+  };
+  // "The boy lights the TNT.": the fuse starts; the explosion happens in gameRules
+  World.prototype.lightTnt = function (tnt) {
+    if (!tnt || !tnt.alive || tnt.state.lit) return;
+    tnt.state.lit = true; tnt.fuseLeft = 2.0;
+    this.sting("hiss"); this.bubble(tnt, "SSSS", 1.0);
+  };
+  EFFECTS.lighttnt = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var tnt = c.target && c.target !== e && c.target.def.tnt ? c.target : self.nearest(e, function (o) { return o.def.tnt; });
+      if (!tnt) { self.running.push(self.wishTask(e, "I wish there was some TNT.")); c.done = true; return; }
+      c.tnt = tnt; e.facing = tnt.x >= e.x ? 1 : -1;
+      self.setPose(e, "bend");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.4 && !c.lit) { c.lit = true; c.self.lightTnt(c.tnt); }
+      if (el > 0.8) { c.self.setPose(c.e, "run"); c.e.facing = -c.e.facing; c.e.runUntil = c.self.time + 0.8; c.e.runDir = c.e.facing; return true; }
+      return false;
+    }
+  };
+  // "The player rides the minecart.": onto the cart and off along the stage with a RATTLE
+  EFFECTS.ridecart = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var cart = self.nearest(e, function (o) { return o.def.cart; });
+      if (!cart) {
+        if (L.nouns.minecart) { cart = self.spawn({ type: "spawn", id: "minecart_" + (self.order++), kind: "minecart", parts: {}, scale: 1 }); if (cart) { cart.x = clampX(e.x + e.facing * 60); cart.appearT = self.time; self.puff(cart.x, G - 10); } }
+        if (!cart) { c.done = true; return; }
+      }
+      c.cart = cart;
+      c.walk = self.makeMove(e, { type: "move", id: e.id, gait: "walk", to: { target: cart.id, prep: "onto" }, speed: 1 });
+    },
+    update: function (c, el, dt) {
+      if (c.done) return true;
+      var e = c.e, cart = c.cart, self = c.self;
+      if (c.walk) { if (!c.walk.update(dt)) return false; c.walk = null; c.t1 = el; e.onTop = cart.id; e.riding = cart.id; self.setPose(e, "ride"); self.bubble(cart, "RATTLE!", 1.0, "big"); c.dir = cart.x > W / 2 ? -1 : 1; cart.facing = c.dir; e.face = "happy"; }
+      var run = el - c.t1;
+      if (run < 1.6) { cart.x = clampX(cart.x + c.dir * 170 * dt); cart.phase += dt * 10; if (Math.floor(run * 6) % 2 === 0) self.spray("spark", cart.x - c.dir * 20, G - 4, 1, 6, 20); return false; }
+      return true;
+    }
+  };
+  // "The boy opens the portal.": the Fantasy pack's portal (or a glass block
+  // doorway) lights up and he steps through to the other side of the stage
+  EFFECTS.openportal = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var portal = self.nearest(e, function (o) { return o.kind === "portal" || o.def.portal; });
+      if (!portal && L.nouns.portal) { portal = self.spawn({ type: "spawn", id: "portal_" + (self.order++), kind: "portal", parts: {}, scale: 1 }); if (portal) { portal.x = clampX(e.x + e.facing * 90); portal.appearT = self.time; } }
+      if (!portal) { self.running.push(self.wishTask(e, "I wish there was a portal.")); c.done = true; return; }
+      c.portal = portal; portal.state.glowing = true; portal.state.open = true; portal.state.lit = true;
+      self.spray("spark", portal.x, G - self.height(portal) / 2, 10, 30, 40); self.sting("glitter");
+      c.walk = self.makeMove(e, { type: "move", id: e.id, gait: "walk", to: { target: portal.id, prep: "to" }, speed: 1 });
+    },
+    update: function (c, el, dt) {
+      if (c.done) return true;
+      var e = c.e, self = c.self, portal = c.portal;
+      if (c.walk) { if (!c.walk.update(dt)) return false; c.walk = null; c.t1 = el; e.blinkUntil = self.time + 0.4; self.bubble(e, "WHOOSH!", 0.8, "big"); return false; }
+      if (el - c.t1 > 0.4 && !c.through) { c.through = true; e.hidden = true; self.spray("pixel", portal.x, G - 60, 10, 20, 60); }
+      if (el - c.t1 > 0.9 && e.hidden) { e.hidden = false; e.appearT = self.time; e.x = clampX(portal.x + (portal.x > W / 2 ? -1 : 1) * 160); e.face = "surprised"; self.spray("pixel", e.x, G - self.height(e) / 2, 8, 20, 50); }
+      return el - c.t1 > 1.2;
+    }
+  };
+  // "The gamer types the cheat code.": tap tap tap, and everyone wears a crown for a moment
+  EFFECTS.typecode = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var code = c.target && c.target !== e && c.target.def.cheat;
+      c.cheat = !!code || (c.cmd.text || "").toLowerCase().indexOf("cheat") >= 0 || c.cmd.verb !== "type";
+      if (isCreature(e.def)) self.setPose(e, "sit");
+      self.bubble(e, "tap tap tap", 1.2); self.sting("blip");
+    },
+    update: function (c, el) {
+      if (el > 1.0 && !c.did) {
+        c.did = true;
+        var self = c.self;
+        if (c.cheat) {
+          self.sting("glitter");
+          self.entities.forEach(function (o) { if (o.alive && isCreature(o.def) && !o.hidden) { o.crownedUntil = self.time + 2.5; o.face = "proud"; } });
+          self.bubble(c.e, "CHEAT ON!", 1.2, "big");
+        } else self.bubble(c.e, "...", 0.8);
+      }
+      if (el > 1.8) { if (c.e.pose === "sit") { c.e.onTop = null; c.self.setPose(c.e, "stand"); } return true; }
+      return false;
+    }
+  };
+  // a slime hit or landed on splits into two smaller slimes, down to a size that just squeaks
+  World.prototype.splitSlime = function (slime) {
+    if (!slime || !slime.alive || !slime.def.slime) return;
+    var self = this;
+    var count = this.entities.filter(function (o) { return o.alive && o.def.slime; }).length;
+    this.sting("pop"); this.spray("pixel", slime.x, G - this.height(slime) / 2, 8, 20, 50);
+    if (slime.scale <= 0.45 || count >= 8) { this.bubble(slime, "Squeak!", 1.0); slime.bounceUntil = this.time + 0.6; return; }
+    this.bubble(slime, "SPLIT!", 0.9, "big");
+    var small = slime.scale * 0.7;
+    slime.scale = small; slime.blinkUntil = this.time + 0.3;
+    var twin = this.spawn({ type: "spawn", id: "slime_" + (this.order++), kind: "slime", parts: {}, scale: small });
+    if (!twin) return;
+    twin.x = slime.x; twin.appearT = this.time; twin.specs = JSON.parse(JSON.stringify(slime.specs)); this.recolour(twin);
+    var side = slime.x > W / 2 ? -1 : 1;
+    this.running.push(this.arcTask(twin, clampX(slime.x + side * 50), 0, 0.4, 30));
+    this.running.push(this.arcTask(slime, clampX(slime.x - side * 30), 0, 0.4, 24));
+  };
+  // a creeper goes off (or TNT): hiss done, flash done, BOOM: nearby things fly,
+  // nobody is hurt, and the creeper is sorry about it
+  World.prototype.gameBoom = function (bomb, sorry) {
+    var self = this;
+    var y = G - this.height(bomb) / 2;
+    this.sting("boom"); this.shakeUntil = this.time + 0.8;
+    this.bubble(bomb, "BOOM!", 1.2, "big");
+    this.confetti(bomb.x, y); this.spray("pixel", bomb.x, y, 16, 40, 120); this.spray("spark", bomb.x, y, 10, 40, 80);
+    this.entities.forEach(function (o) {
+      if (!o.alive || o === bomb || o.hidden || o.family === "sky" || o.family === "scenery" || o.heldBy) return;
+      var dx = o.x - bomb.x;
+      if (Math.abs(dx) > 150) return;
+      var dir = dx >= 0 ? 1 : -1;
+      if (o.onTop) { o.onTop = null; o.y = 0; }
+      if (isBlock(o) && Math.abs(dx) < 60) { self.popBlock(o); return; }
+      var toX = clampX(o.x + dir * (120 - Math.abs(dx) * 0.4));
+      if (isCreature(o.def)) { self.setPose(o, "fall"); o.face = "surprised"; o.fallUntil = self.time + 2.2; }
+      self.running.push(self.arcTask(o, toX, 0, 0.6, 60, function () { if (isCreature(o.def)) { o.fallUntil = self.time + 1.2; } }));
+    });
+    if (bomb.def.tnt) { this.remove(bomb.id, "exploded"); return; }
+    bomb.hidden = true; bomb.state.fuse = false; bomb.fuseLeft = 0; bomb.armed = false; bomb.cooldown = 6;
+    this.running.push(this.timedTask(bomb, function (el) {
+      if (!bomb.alive) return true;
+      if (el < 1.2) return false;
+      bomb.hidden = false; bomb.appearT = self.time; bomb.face = "sad";
+      if (sorry) self.bubble(bomb, "Sorry.", 1.6);
+      return true;
+    }));
+  };
+  // "The TNT explodes." / "The creeper explodes.": the game way, not the core POP
+  (function () {
+    var explode = EFFECTS.explode;
+    EFFECTS.explode = {
+      begin: function (c) {
+        var who = c.target && c.target !== c.e ? c.target : c.e;
+        if (who.def.tnt || who.def.creeper) { c.game = who; if (who.def.tnt) c.self.lightTnt(who); else { who.state.fuse = true; who.fuseLeft = 0.8; c.self.sting("hiss"); c.self.bubble(who, "SSSS", 0.8); } return; }
+        explode.begin(c);
+      },
+      update: function (c, el) { if (c.game) return el > 0.3; return explode.update(c, el); }
+    };
+    // "The boy breaks the block.": pops instead of cracking
+    var brk = EFFECTS.break;
+    EFFECTS.break = {
+      begin: function (c) { if (c.target && c.target !== c.e && isBlock(c.target)) { c.block = c.target; c.self.setPose(c.e, "kick"); return; } brk.begin(c); },
+      update: function (c, el) {
+        if (c.block) { if (el > 0.4 && !c.did) { c.did = true; c.self.popBlock(c.block); } if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; }
+        return brk.update(c, el);
+      }
+    };
+    // "The noob digs.": falls into the hole it dug, then climbs out
+    var dig = EFFECTS.dig;
+    EFFECTS.dig = {
+      begin: dig.begin,
+      update: function (c, el, dt) {
+        var done = dig.update(c, el, dt);
+        if (done && c.e.def.clumsy && !c.target && c.dug) c.self.running.push(c.self.fallInHoleTask(c.e, c.spot));
+        return done;
+      }
+    };
+  })();
+  World.prototype.fallInHoleTask = function (e, spot) {
+    var self = this;
+    this.setPose(e, "fall"); e.face = "surprised"; e.x = spot; this.bubble(e, "Oops!", 1.0);
+    return this.timedTask(e, function (el) {
+      if (!e.alive) return true;
+      if (el < 0.6) { e.sunk = Math.min(0.7, el / 0.6 * 0.7); return false; }
+      if (el < 1.6) { if (e.pose !== "climb") self.setPose(e, "climb"); return false; }
+      if (el < 2.2) { e.sunk = Math.max(0, 0.7 - (el - 1.6) / 0.6 * 0.7); return false; }
+      e.sunk = 0; self.setPose(e, "stand"); e.face = "silly"; return true;
+    });
+  };
+  // a golem follows and guards the nearest person; monsters that come close are pushed away
+  World.prototype.golemGuard = function (golem, dt) {
+    var self = this;
+    if (!golem.following || !this.get(golem.following)) {
+      var person = this.nearest(golem, function (o) { return o.def.person && !o.def.monster && !o.hidden; });
+      if (person) golem.following = person.id;
+    }
+    var ward = this.get(golem.following);
+    if (!ward) return;
+    this.entities.forEach(function (m) {
+      if (!m.alive || m === golem || m === ward || !m.def.monster || m.def.golem || m.hidden || m.heldBy || m.inFlight) return;
+      if (Math.abs(m.x - ward.x) > 90 || Math.abs(m.x - golem.x) > 120) return;
+      if (m.shovedAt && self.time - m.shovedAt < 2.5) return;
+      m.shovedAt = self.time;
+      var dir = m.x >= golem.x ? 1 : -1;
+      golem.facing = dir; self.setPose(golem, "push"); golem.pushUntil = self.time + 0.6;
+      self.bubble(golem, "BACK.", 1.0, "big"); self.sting("thud");
+      if (m.def.creeper) { m.armed = false; m.cooldown = 4; m.state.fuse = false; m.fuseLeft = 0; }
+      self.running.push(self.arcTask(m, clampX(m.x + dir * 110), 0, 0.5, 40, function () { if (isCreature(m.def) && m.family === "biped") { self.setPose(m, "fall"); m.fallUntil = self.time + 1.0; } }));
+    });
+  };
+  // every frame: creepers arm near people, fuses burn down, furnaces smelt,
+  // golems guard, slimes wobble, timed glows and crowns end
+  World.prototype.gameRules = function (dt) {
+    var self = this, time = this.time;
+    var people = [], fires = [], furnaces = [];
+    this.entities.forEach(function (o) {
+      if (!o.alive || o.hidden) return;
+      if (isCreature(o.def) && !o.def.monster) people.push(o);
+      if (o.def.fire && (o.state.lit || !o.state.out) && o.kind !== "tnt") fires.push(o);
+      if (o.def.furnace) furnaces.push(o);
+    });
+    this.entities.forEach(function (e) {
+      if (!e.alive) return;
+      if (e.glowUntil && time > e.glowUntil) { e.glowUntil = 0; e.state.glowing = false; }
+      if (e.crownedUntil && time > e.crownedUntil) { e.crownedUntil = 0; if (e.face === "proud") e.face = "neutral"; }
+      if (e.shrugUntil && time > e.shrugUntil) { e.shrugUntil = 0; if (e.pose === "shrug" || e.pose === "stop") self.setPose(e, "stand"); }
+      if (e.pushUntil && time > e.pushUntil) { e.pushUntil = 0; if (e.pose === "push") self.setPose(e, "stand"); }
+      if (e.runUntil) { if (time > e.runUntil) { e.runUntil = 0; if (e.pose === "run") self.setPose(e, "stand"); } else { e.x = clampX(e.x + e.runDir * 200 * dt); e.phase += dt * 8; } }
+      if (e.hidden) return;
+      if (e.def.creeper) {
+        if (e.cooldown > 0) { e.cooldown -= dt; return; }
+        if (e.state.fuse) {
+          e.fuseLeft -= dt;
+          if (e.fuseLeft <= 0) self.gameBoom(e, true);
+          return;
+        }
+        var near = people.some(function (p) { return Math.abs(p.x - e.x) < self.halfWidth(p) + self.halfWidth(e) + 24 && !p.inFlight; });
+        if (near) { e.state.fuse = true; e.fuseLeft = 1.5; e.face = "surprised"; self.sting("hiss"); self.bubble(e, "SSSS", 1.4); }
+      }
+      if (e.def.tnt) {
+        if (e.state.lit) {
+          if (e.fuseLeft === undefined) e.fuseLeft = 2.0;
+          e.fuseLeft -= dt;
+          if (Math.floor(e.fuseLeft * 4) !== Math.floor((e.fuseLeft + dt) * 4)) self.spray("spark", e.x + 4, G - self.height(e) - 14, 1, 4, 20);
+          if (e.fuseLeft <= 0) self.gameBoom(e, false);
+        } else {
+          var flame = fires.some(function (f) { return f !== e && (f.state.lit || f.def.fire) && !f.state.out && Math.abs(f.x - e.x) < self.halfWidth(f) + self.halfWidth(e) + 6 && !f.heldBy; });
+          var held = fires.some(function (f) { return f.heldBy && Math.abs(f.x - e.x) < 40; });
+          if (flame || held) self.lightTnt(e);
+        }
+      }
+      if (e.def.furnace && e.state.lit) {
+        var ore = self.entities.filter(function (o) { return o.alive && o.inside === e.id && o.def.ore; })[0];
+        if (ore) { e.smeltT = (e.smeltT || 0) + dt; if (e.smeltT > 1.5) { e.smeltT = 0; self.smeltOre(e, ore); } }
+        else { e.smeltT = 0; e.lonely = (e.lonely || 0) + dt; if (e.lonely > 6) { e.lonely = 0; e.state.lit = false; } }
+      }
+      if (e.def.golem && isCreature(e.def) && !e.heldBy && !e.inFlight && !e.fallUntil) self.golemGuard(e, dt);
+      // a controller, console or computer in hand: sit down and play, BLIP BLIP
+      if (isCreature(e.def) && !e.inFlight && !e.heldBy) {
+        var pad = e.held ? self.get(e.held) : null;
+        if (pad && pad.def.controller) {
+          if (!e.gaming) { e.gaming = true; if (!SIT_POSES[e.pose]) self.setPose(e, "sit"); e.face = "happy"; self.sting("blip"); self.bubble(e, "BLIP BLIP", 1.4); e.nextBlip = time + 3; }
+          else if (time > e.nextBlip) { e.nextBlip = time + 3 + self.random() * 2; self.sting("blip"); self.bubble(e, self.random() < 0.5 ? "BLIP BLIP" : "Yes!", 1.0); }
+        } else if (e.gaming) { e.gaming = false; if (e.pose === "sit" && !e.onTop) self.setPose(e, "stand"); }
+      }
+      if (e.def.slime && !e.inFlight && !e.heldBy && !e.onTop) {
+        if (!e.nextWobble || time > e.nextWobble) { e.nextWobble = time + 1.5 + self.random() * 2; e.bounceUntil = time + 0.5; }
+      }
+    });
+  };
+  // a slime that is jumped on splits; the villager only ever says HMM
+  (function () {
+    var jump = EFFECTS.jump;
+    EFFECTS.jump = {
+      begin: jump.begin,
+      update: function (c, el, dt) {
+        var done = jump.update(c, el, dt);
+        if (done && c.landOn && c.landOn.alive && c.landOn.def.slime && !c.split) { c.split = true; c.e.onTop = null; c.e.y = 0; c.e.x = clampX(c.landOn.x + c.e.facing * 40); c.self.splitSlime(c.landOn); }
+        return done;
+      }
+    };
+  })();
+
   World.prototype.makeAct = function (e, cmd) {
     var self = this;
     var target = cmd.target ? this.get(cmd.target) : null;
@@ -2713,7 +3538,8 @@
     };
     return task;
   };
-  var NO_APPROACH = { call: 1, point: 1, "look at": 1, look: 1, wave: 1, throw: 1, zot: 1, chase: 1, follow: 1, race: 1, scare: 0, show: 1, say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, lead: 1, copy: 1, ride: 0, enter: 1, carry: 0 };
+  var NO_APPROACH = { call: 1, point: 1, "look at": 1, look: 1, wave: 1, throw: 1, zot: 1, chase: 1, follow: 1, race: 1, scare: 0, show: 1, say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, lead: 1, copy: 1, ride: 0, enter: 1, carry: 0,
+                      teleport: 1, respawn: 1, levelup: 1, glitchout: 1, lag: 1, place: 1 };
 
   // ---------- very strange combinations (Surprises, D53) ----------
   // Dave (2026-12-30): "and for very strange combinations, see what you can
@@ -3133,6 +3959,7 @@
     this.running = kept.concat(this.running);
     this.idleHabits(dt);
     this.wildRules(dt);
+    this.gameRules(dt);
     if (this.skyK < 1) this.skyK = Math.min(1, this.skyK + dt / 2.5);
     // held things follow hands; blends advance; followers follow
     this.entities.forEach(function (e) {
@@ -3192,7 +4019,7 @@
       if (p.kind === "heart" || p.kind === "note" || p.kind === "steam" || p.kind === "bubble" || p.kind === "ring") p.vy -= 10 * dt;
       else if (p.kind === "fly") { p.cx += (p.cvx || 0) * dt; p.x = p.cx + Math.cos(p.age * 7) * p.rx; p.y = p.cy + Math.sin(p.age * 11) * p.ry; }
       else if (p.kind === "feather") p.vx = 26 * Math.sin(p.age * 5);
-      else if (p.kind === "confetti" || p.kind === "drop" || p.kind === "dirt" || p.kind === "tear") p.vy += 300 * dt;
+      else if (p.kind === "confetti" || p.kind === "drop" || p.kind === "dirt" || p.kind === "tear" || p.kind === "pixel") p.vy += 300 * dt;
       else if (p.kind === "letter") {
         p.vy += 300 * dt;
         if (p.y >= G - 4 && !p.topple) {

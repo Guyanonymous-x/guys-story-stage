@@ -385,7 +385,9 @@
     // the words a pack has added (for the word wall and tests)
     wordsOf: function (name) {
       var took = loaded[name];
-      return took ? took.nouns.concat(took.verbs) : [];
+      if (!took) return [];
+      // a word that is both a thing and a doing word (mine, Building pack) is listed once
+      return took.nouns.concat(took.verbs.filter(function (word) { return took.nouns.indexOf(word) < 0; }));
     }
   };
 })();
