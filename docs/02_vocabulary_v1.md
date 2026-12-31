@@ -408,6 +408,9 @@ vehicles, plants, clothes
 Numbers: one, two, three, four, five, six, seven, eight, nine, ten
 Conjunctions and story words: and, then, but, or, so, because, while,
 until, when, if (if the dog barks, the cat runs: a rule that waits)
+Rule words (D79): whenever, every time, each time, any time (a rule that
+stays: whenever the dog barks, the cat jumps), unless (unless it rains, the
+boy plays: now or not at all)
 Yes/no helpers: not, don't, can't (the dog does not sleep: cancels)
 Question words are not in version 1.
 

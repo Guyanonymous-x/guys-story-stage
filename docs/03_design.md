@@ -21,6 +21,8 @@ the built-in grammar, from a language model, or from a replay file.
     wait   { id, seconds }                       (id may be left out: a plain pause)
     for    { id, seconds, blocks: [ ... ] }      (plays the blocks over and over, or holds a pose, that long)
     until  { id, blocks: [ ... ], trigger: { id, verb } or null, cap: 20 }
+    rule   { trigger: { id or kind or group, verb } or { id or kind or group, state } or { state },
+             blocks: [ ... ], once: true|false, unless: true|false }   (or { stop: true })
 
 Talking acts (D75) carry a few more fields:
 
@@ -65,6 +67,23 @@ the sentence (a second place in one sentence plays at its end):
     things otherwise ("The cat hides in the cave.")
   - the moon only with on, onto, to and into ("looks at the moon" is the sky)
   - a place word before a thing is not a place ("the beach ball")
+
+rule (D79) is a standing rule or a condition. The world keeps it and plays
+its blocks, first in the queue, each time its trigger comes about after the
+rule was told: a deed (verb, a gait for moves) by one creature (id), any of
+a kind (kind: "dog") or any of a group (group: "anyone", "animals" and the
+other D72 group words), or a state coming true: a creature's state
+("hungry", "sad") or the sky and weather alone (state: "night", "day",
+"sunset", "sunrise", "rain", "snow", "wind", "storm", "clear"). once: false
+(whenever, every time, each time, any time) keeps it to the end of the story,
+"Stop." (rule { stop: true }) or a new story; once: true (if, when) plays it
+the next time only, and at once if the state is already true. unless: true
+plays the blocks now if the trigger is not so and drops them if it is; it is
+never kept. In blocks, the id "$who" means the creature that set the rule off
+("Whenever a dog barks, it jumps."). A rule never sets itself off, rules set
+each other off at most 3 deep in one chain, and at most 20 live at a time
+(the oldest goes). The v1 when { trigger, then } is still made for the past
+tense ("When the dog barked, the cat jumped.": both play).
 
 Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.
