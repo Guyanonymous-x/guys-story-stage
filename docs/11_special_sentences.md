@@ -55,6 +55,29 @@ thing. Each shape below is understood.
   Try the same line with different speakers.
 - The dog barks. The cow moos. The lion roars. -- Each creature's own sound
   verb gives a big bubble of its sound.
+- The boy asks the dog where the bone is. -- The boy's bubble says "Where
+  is the bone?" with a question mark badge, and the dog answers "Woof?"
+  (D75). Ask the girl where the ball is with a ball on the stage and she
+  says "Over there!" and points at it; ask her if she is happy and she
+  says "Yes!" and nods; ask her why the sky is blue and she shrugs, "I
+  don't know."
+- The boy asks the girl to dance. The girl tells the dog to sit. -- The
+  words come first ("Will you dance?", "Sit!"), then the one asked does
+  it. Tell the dog not to bark and it stops.
+- The dog answers yes. The dog answers no. -- A nod for yes, a shake of
+  the head for no.
+- The boy thinks about ice cream. The girl dreams of a pony. -- A thought
+  cloud with the ice cream or the pony drawn small inside it; nothing new
+  appears on the stage. The girl wonders where the cat is. -- "Where is
+  the cat?" in her cloud, and still no cat.
+- The boy and the girl chat. -- They turn to face each other and small
+  "..." bubbles go back and forth, one turn each.
+- The boy laughs, "You are funny." The girl cries, "I lost my ball." The
+  bear growls, "Go away." The boy cheers. The boy mumbles. -- Each way of
+  talking has its own bubble and voice: a laugh bounces and starts with
+  "Ha ha!", a cry wobbles and stretches its last word, a growl is jagged
+  and low, a cheer is a yellow burst with confetti, a mumble is small,
+  dotted and soft.
 
 ## 3. Things the stage has always done specially (always on)
 

@@ -163,6 +163,16 @@
   act("sing", "K", "sing", BOTH);
   act("talk", "K", "talk", BOTH);
   act("call", "1", "call", SOCIAL);
+  // D75: talk between characters. Each way of talking has its own bubble
+  // and voice; ask and tell take a listener ("asks the dog where the bone
+  // is", "tells the dog to sit"); think and wonder draw a thought cloud.
+  act("ask", "K", "ask", SOCIAL);
+  act("tell", "1", "tell", SOCIAL);
+  act("answer", "1", "answer", SOCIAL);
+  act("mumble", "2", "mumble");
+  act("cheer", "1", "cheer", BOTH);
+  act("think", "1", "think", { pose: "think" });
+  act("wonder", "2", "wonder", { pose: "think" });
   act("roar", "1", "roar", join(TOGETHER, { sound: "ROAR" }));
   act("bark", "1", "bark", join(TOGETHER, { sound: "WOOF" }));
   act("meow", "1", "meow", join(TOGETHER, { sound: "MEOW" }));
@@ -262,7 +272,9 @@
   forms("break", ["broke", "broken"]);
   forms("grow", ["grew", "grown"]);
   forms("build", ["built"]);
-  forms("say", ["said", "told"]);
+  forms("say", ["said"]);
+  forms("tell", ["told"]);
+  forms("think", ["thought"]);
   forms("sing", ["sang", "sung"]);
   forms("drink", ["drank", "drunk"]);
   forms("look at", ["saw", "seen"]);

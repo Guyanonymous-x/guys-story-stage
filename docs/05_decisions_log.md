@@ -570,9 +570,36 @@ bottom of each day. Nothing here is undone without a newer entry.
 - D74. Places as whole scenes go to Helper A on the branch scenes
   (2026-12-31: "Helper A, B, and C are there for you and stage 4 to use
   as needed"). Item 8 of D73.
-- D75. Talk between characters goes to Helper B on the branch talk
-  (2026-12-31, same order). Item 6 of D73.
 
+- D75. Talk between characters (approved 2026-12-31 as one of the ten
+  additions, see D73: "I approve all of these."; built by Helper B on the
+  branch talk, item 6 of D73). New core verbs ask,
+  tell, answer, mumble, cheer, think and wonder; each way of talking
+  (ask, tell, answer, shout, cheer, whisper, mumble, sing, cry, laugh,
+  growl, think, wonder, chat) has its own bubble shape and a voice
+  changed to suit it. A question asked is turned round ("asks the dog
+  where the bone is" -> "Where is the bone?") and the one asked answers
+  in its own voice: an animal with its noise, a yes or no question with
+  "Yes!" and a nod, where or who a thing on the stage is with "Over
+  there!" and a point, anything else with "I don't know." and a shrug.
+  Asked or told to do something, the listener does it after the words;
+  told not to, it stops. Answering yes nods, no shakes the head. Think
+  about, dream of and wonder show a thought cloud with the thing drawn
+  small inside it and never put it on the stage. Two or more who talk or
+  chat face each other and take turns with small "..." bubbles. Growl
+  stays a synonym of roar in the core (the Animals pack has it as its
+  own noise) but always gets the growl bubble and voice. Synonyms moved:
+  tell, ask and answer are no longer say; cheer is no longer shout;
+  mumble and mutter are no longer whisper. Tests in tests/talk.test.js.
+
+## Standing rules carried in from Dave's global rules
+
+- Plain characters only in every file: straight quotes, plain hyphens,
+  ordinary spaces, no hidden characters. No AI or Claude marks anywhere,
+  no Co-Authored-By lines in commits.
+- Every main creature or person in a picture prompt gets its own name.
+- Good results are kept as named variations, never overwritten.
+- Ask Dave with a dialog box, never with a bare question in running text.
 - D76. Time, order and repetition (approved 2026-12-31 as one of the ten
   additions, see D73; built by Helper C on the branch timing, item 3 of
   D73). Dave, 2026-12-31: "I approve all of these." Counts
@@ -589,12 +616,3 @@ bottom of each day. Nothing here is undone without a newer entry.
   means two times, not three. Not read yet: "for N minutes" (only "for a
   minute"). Tests in tests/timing.test.js, sentences in docs/11 section
   12.
-
-## Standing rules carried in from Dave's global rules
-
-- Plain characters only in every file: straight quotes, plain hyphens,
-  ordinary spaces, no hidden characters. No AI or Claude marks anywhere,
-  no Co-Authored-By lines in commits.
-- Every main creature or person in a picture prompt gets its own name.
-- Good results are kept as named variations, never overwritten.
-- Ask Dave with a dialog box, never with a bare question in running text.

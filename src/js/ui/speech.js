@@ -28,7 +28,8 @@
   // What a character says is spoken by its kind (D55): an animal's words
   // become its own sound, and every kind's manner sets the loudness and
   // shapes the words. The narrator reads text as it is.
-  function say(text, kind) {
+  // style (D75) is how a character says it: ask, shout, whisper, sing, cry...
+  function say(text, kind, style) {
     if (!synth() || !globalThis.SpeechSynthesisUtterance || !text) return null;
     text = clean(text);
     var voices = SM.ui.voices;
@@ -36,6 +37,7 @@
     var who = kind ? voices.character(kind, def, refreshVoices(), SM.settings)
                    : voices.narrator(refreshVoices(), SM.settings);
     var line = kind ? voices.spokenLine(kind, def, text, SM.settings) : text;
+    if (kind && style) { who = voices.styled(who, style); line = voices.styleLine(style, line); }
     var utter = new globalThis.SpeechSynthesisUtterance(line);
     utter.rate = who.rate;
     utter.pitch = who.pitch;
@@ -144,16 +146,16 @@
 
   // Lines and bubbles that arrive in one go are gathered; a burst (a story
   // being rebuilt after an edit) is not read out.
-  function later(text, kind) {
+  function later(text, kind, style) {
     if (!SM.settings.readAloud || SM.ui.quiet) return;
-    pending.push({ text: text, kind: kind || null });
+    pending.push({ text: text, kind: kind || null, style: style || null });
     if (timer) return;
     timer = setTimeout(function () {
       var batch = pending;
       pending = [];
       timer = null;
       if (batch.length > 6) return;
-      batch.forEach(function (item) { say(item.text, item.kind); });
+      batch.forEach(function (item) { say(item.text, item.kind, item.style); });
     }, 0);
   }
 
@@ -174,7 +176,7 @@
       parts.forEach(function (part) { if (!part.kind) later(part.text, null); });
     });
     app.onBubble(function (bubble) {
-      later(spoken(bubble.text), bubble.entity && bubble.entity.kind);
+      later(spoken(bubble.text), bubble.entity && bubble.entity.kind, bubble.style);
     });
     var tools = document.querySelector("header .tools");
     var btn = SM.ui.button("Speak", null, function () {

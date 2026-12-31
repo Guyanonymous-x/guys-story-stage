@@ -300,7 +300,7 @@
 
   // The app's public surface: the page pieces in js/ui use it, and the
   // console can step the stage by hand.
-  world.onBubble = function (e, bubbleText) { fire("bubble", { entity: e, text: bubbleText, world: world }); };
+  world.onBubble = function (e, bubbleText, style) { fire("bubble", { entity: e, text: bubbleText, world: world, style: style || null }); };
   SM.app = {
     world: world, renderer: renderer, canvas: canvas, input: input, version: VERSION,
     commit: commit, newStory: newStory, replay: replay, rebuild: rebuild,

@@ -279,9 +279,61 @@
   // "gets mad", "becomes sad", "turns red", "gets very big": with a describing word next,
   // these are a change of feeling, size or colour, not a pick-up or a morph (D46)
   var CHANGE_WORDS = /^(get|gets|got|getting|gotten|become|becomes|became|becoming|turn|turns|turned|turning|grow|grows|grew|growing|look|looks|looked|looking)$/i;
-  var TALK_VERBS = { say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, call: 1, ask: 1, answer: 1, yell: 1, tell: 1, read: 1 };
+  var TALK_VERBS = { say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, call: 1, ask: 1, answer: 1, yell: 1, tell: 1, read: 1,
+                     mumble: 1, cheer: 1, cry: 1, laugh: 1, think: 1, wonder: 1 };
   // after these, whatever follows is the words said ("says I like you"), unless it starts with the/a
-  var PLAIN_SPEECH = { say: 1, shout: 1, whisper: 1, yell: 1, answer: 1, ask: 1 };
+  var PLAIN_SPEECH = { say: 1, shout: 1, whisper: 1, yell: 1, answer: 1, ask: 1, tell: 1, mumble: 1 };
+  // D75: how a line is said, from the word the child typed: its bubble and
+  // its voice (see world.js TALK_STYLES and voices.js STYLES)
+  var SPEECH_STYLE = { ask: "ask", tell: "tell", answer: "answer", shout: "shout", yell: "shout", cheer: "cheer",
+                       whisper: "whisper", mumble: "mumble", sing: "sing", cry: "cry", laugh: "laugh",
+                       growl: "growl", snarl: "growl", think: "think", wonder: "wonder", dream: "think" };
+  // "asks the dog where the bone is", "tells the dog to sit": the one spoken to comes first
+  var LISTENER_VERBS = { ask: 1, tell: 1, answer: 1 };
+  // "thinks about ice cream", "dreams of a pony": the thing is pictured, never spawned
+  var THINK_VERBS = { think: 1, wonder: 1, dream: 1 };
+  var ABOUT_WORDS = { about: 1, of: 1 };
+  var QUESTION_WORDS = { where: "where", what: "what", who: "who", whose: "who", why: "why", how: "how", when: "when",
+                         which: "which", "if": "yesno", whether: "yesno" };
+  var YESNO_START = { "do": 1, does: 1, did: 1, is: 1, are: 1, was: 1, were: 1, can: 1, could: 1, will: 1, would: 1,
+                      have: 1, has: 1, may: 1, shall: 1, should: 1 };
+  var QUESTION_AUX = { is: 1, are: 1, was: 1, were: 1, can: 1, could: 1, will: 1, would: 1 };
+  // a question or an order ends at these joiners ("... where the bone is and the dog barks")
+  var TALK_STOP = { and: 1, then: 1, but: 1, so: 1 };
+  function lower(tok) { return tok ? String(tok.raw || "").toLowerCase() : ""; }
+  function capitalFirst(text) { return text.charAt(0).toUpperCase() + text.slice(1); }
+  // a word the child said, not a word for the stage: never unknown, never corrected
+  function spokenWord(tok) { tok.spoken = true; tok.unknown = false; tok.corrected = null; }
+  // "where the bone is" -> "Where is the bone?"; "if it is hungry" -> "Is it hungry?"
+  function questionText(raws) {
+    var lead = String(raws[0] || "").toLowerCase();
+    var rest = raws.slice(1), words = raws.slice();
+    var aux = -1;
+    for (var k = 1; k < rest.length; k++) if (QUESTION_AUX[String(rest[k]).toLowerCase()]) { aux = k; break; }
+    if (QUESTION_WORDS[lead] === "yesno") {
+      words = aux > 0 ? [rest[aux]].concat(rest.slice(0, aux), rest.slice(aux + 1)) : ["do", "you", "know", "if"].concat(rest);
+    } else if (QUESTION_WORDS[lead] && aux > 0) {
+      words = [raws[0], rest[aux]].concat(rest.slice(0, aux), rest.slice(aux + 1));
+    }
+    return capitalFirst(words.join(" ").replace(/[.!?]+$/, "")) + "?";
+  }
+  // the kind of question a line asks, from its first word
+  function questionKind(text) {
+    var first = String(text || "").toLowerCase().replace(/^[^a-z]+/, "").split(/[^a-z']+/)[0];
+    if (QUESTION_WORDS[first]) return QUESTION_WORDS[first];
+    if (YESNO_START[first] && /\?\s*$/.test(text)) return "yesno";
+    return /\?\s*$/.test(String(text || "")) ? "what" : null;
+  }
+  // the first thing a line names ("Where is the bone?" names the bone)
+  function namedKind(words) {
+    for (var i = 0; i < words.length; i++) {
+      var e = direct(String(words[i]).toLowerCase().replace(/[^a-z' -]/g, "")) || byEnding(String(words[i]).toLowerCase().replace(/[^a-z' -]/g, ""));
+      if (!e) continue;
+      var kind = e.classes.indexOf("noun") >= 0 ? (L.nouns[e.word] ? e.word : e.alt) : null;
+      if (kind && L.nouns[kind]) return kind;
+    }
+    return null;
+  }
   // Clause joiners: how the second clause plays against the first.
   // "the cat runs after the dog barks": the barking comes first, as with because (D76);
   // "the dog runs until the cat comes": the running goes on until the cat has come (D76)
@@ -1013,10 +1065,16 @@
     }
     var verbWord = L.verbs[t.word] ? t.word : (t.verbWord || t.word);
     var vp = { verb: verbWord, def: L.verbs[verbWord] || {}, form: t.form, object: null, pps: [], advs: [], adjs: [],
-               start: this.p, negated: negated, text: null, morph: null };
+               start: this.p, negated: negated, text: null, morph: null,
+               style: SPEECH_STYLE[t.via] || SPEECH_STYLE[verbWord] || null };
     this.p++;
     vp.advs = before;
-    this.collectAdverbs(vp);
+    if (TALK_VERBS[verbWord]) {
+      // D75: "wonders where the cat is", "asks where the ball is": the
+      // question word starts the words said, it is not a manner word
+      var adv;
+      while ((adv = this.at()) && has(adv, "adverb") && !isDegree(adv) && !QUESTION_WORDS[lower(adv)]) { vp.advs.push(adv.word); this.p++; }
+    } else this.collectAdverbs(vp);
     if (vp.def.kind !== "be" && CHANGE_WORDS.test(t.raw || "") && this.changeAhead()) {
       vp.verb = "is"; vp.def = L.verbs.is || {}; vp.change = true;
     }
@@ -1057,8 +1115,15 @@
       if (m && m.kind) vp.morph = m;
       return this.finishVP(vp);
     }
+    // D75: thoughts, questions, orders and answers
+    if (THINK_VERBS[vp.verb] && this.thought(vp)) return this.finishVP(vp);
+    if (LISTENER_VERBS[vp.verb]) {
+      var told = this.listenerTalk(vp);
+      if (told === "order") return vp;
+      if (told) return this.finishVP(vp);
+    }
     // what is said: a quote, or the rest of the sentence after a talking verb
-    if (TALK_VERBS[vp.verb]) {
+    if (TALK_VERBS[vp.verb] || vp.style === "growl") {
       var q = this.at();
       // a comma may come before the quote: The girl says, "Hello."
       if (isComma(q) && has(this.at(this.p + 1), "quote")) { this.p++; q = this.at(); }
@@ -1077,7 +1142,7 @@
         if (vp.verb === "sing" && /^(a |the )?songs?$/i.test(vp.text)) vp.text = null;
       }
     }
-    if (startsNP(this.at())) {
+    if (!vp.object && startsNP(this.at())) {
       var saveO = this.p;
       var o = this.parseNP("outer");
       // "Before the sun sets the boy goes home": a thing followed by its own verb starts the next clause (D76)
@@ -1088,6 +1153,91 @@
     // "paints the fence red", "makes the dog big"
     this.collectAdjectives(vp);
     return this.finishVP(vp);
+  };
+
+  // D75: "thinks about ice cream", "dreams of a pony", "wonders where the
+  // dog is": the thing is pictured in a thought cloud and never spawned; a
+  // question wondered is written in the cloud. True when it read one.
+  Parser.prototype.thought = function (vp) {
+    var t = this.at();
+    if (!t) return false;
+    if (ABOUT_WORDS[lower(t)] && startsNP(this.at(this.p + 1))) {
+      var save = this.p;
+      this.p++;
+      var thing = this.parseNP("outer");
+      if (thing && thing.kind) { spokenWord(t); vp.aboutNP = thing; return true; }
+      this.p = save;
+      return false;
+    }
+    if (vp.verb === "wonder" && QUESTION_WORDS[lower(t)]) {
+      var q = this.question();
+      vp.text = q.text; vp.question = q.kind; vp.aboutKind = q.about;
+      return true;
+    }
+    return false;
+  };
+
+  // The words of a question, from a question word to the end of the clause:
+  // { text: "Where is the bone?", kind: "where", about: "bone" }.
+  Parser.prototype.question = function () {
+    var raws = [], words = [], q;
+    var kind = QUESTION_WORDS[lower(this.at())] || "what";
+    while ((q = this.at()) && !has(q, "punct") && !has(q, "quote") && !(TALK_STOP[lower(q)] && raws.length)) {
+      raws.push(q.raw); words.push(q.word); spokenWord(q); this.p++;
+    }
+    var about = null;
+    for (var i = 1; i < words.length && !about; i++) {
+      var w = String(words[i] || "");
+      if (L.nouns[w]) about = w;
+    }
+    return { text: questionText(raws), kind: kind, about: about };
+  };
+
+  // "asks the dog where the bone is", "asks the girl to dance", "tells the
+  // dog to sit", "tells the boy, "Hello."", "answers the boy": the one spoken
+  // to is the target. "order" when the listener is given a deed of its own
+  // (vp.order, played after the words as the listener's own clause), true
+  // when the words were read here, false to read them the usual way.
+  Parser.prototype.listenerTalk = function (vp) {
+    var save = this.p, listener = null;
+    if (startsNP(this.at()) && !QUESTION_WORDS[lower(this.at())]) {
+      listener = this.parseNP("outer");
+      if (listener && !listener.kind && !listener.pronoun && !listener.nameOf) listener = null;
+      if (!listener) this.p = save;
+    }
+    var next = this.at();
+    var notTo = next && has(next, "neg") && lower(this.at(this.p + 1)) === "to";
+    if (listener && vp.verb !== "answer" && (lower(next) === "to" || notTo) && has(this.at(this.p + (notTo ? 2 : 1)), "verb")) {
+      this.p += notTo ? 2 : 1;
+      var from = this.p;
+      var deed = this.parseVP();
+      if (deed) {
+        if (notTo) deed.negated = true;
+        var said = this.T.slice(from, deed.end).map(function (tok) { return tok.raw; }).join(" ").replace(/[.!?,]+$/, "");
+        vp.object = listener;
+        vp.order = { np: listener, vp: deed };
+        vp.text = vp.verb === "ask" ? "Will you " + (notTo ? "not " : "") + said + "?" : capitalFirst((notTo ? "do not " : "") + said) + "!";
+        vp.end = this.p;
+        return "order";
+      }
+      this.p = save;
+      return false;
+    }
+    if (next && QUESTION_WORDS[lower(next)] && vp.verb !== "answer") {
+      var q = this.question();
+      vp.object = listener;
+      vp.text = q.text; vp.question = q.kind; vp.aboutKind = q.about;
+      return true;
+    }
+    if (listener) {
+      // a quote, or nothing more, after someone: "tells the boy, "Hello."", "answers the girl"
+      var ending = !next || has(next, "punct") || has(next, "conj") || has(next, "prep") || has(next, "adverb") ||
+                   has(next, "quote") || (isComma(next) && has(this.at(this.p + 1), "quote"));
+      var someone = listener.pronoun || listener.nameOf || creatureKind(listener.kind);
+      if (someone || ending) { vp.object = listener; return false; }
+      this.p = save;
+    }
+    return false;
   };
 
   // "the apple and orange", "the girl and the boy": more things joined to a
@@ -1133,8 +1283,13 @@
     this.collectAdverbs(vp);
     // a quote after everything: The boy says to the dog "Hello". A comma
     // may come first: The girl says to the boy, "That was not nice."
-    if (TALK_VERBS[vp.verb] && vp.text === null && isComma(this.at()) && has(this.at(this.p + 1), "quote")) this.p++;
-    if (TALK_VERBS[vp.verb] && vp.text === null && has(this.at(), "quote")) { vp.text = this.at().quote; this.p++; }
+    var talks = TALK_VERBS[vp.verb] || vp.style === "growl";
+    if (talks && vp.text === null && isComma(this.at()) && has(this.at(this.p + 1), "quote")) this.p++;
+    if (talks && vp.text === null && has(this.at(), "quote")) { vp.text = this.at().quote; this.p++; }
+    if (LISTENER_VERBS[vp.verb] && vp.text !== null && !vp.question) {
+      vp.question = questionKind(vp.text);
+      if (vp.question) vp.aboutKind = namedKind(vp.text.split(/\s+/));
+    }
     vp.end = this.p;
     return vp;
   };
@@ -1426,6 +1581,9 @@
     }
     var items = [];
     var compIds = companions.filter(function (id) { return subjIds.indexOf(id) < 0; });
+    // D75: "They talk.", "The boy and the girl chat.", "The boy talks with the girl.": a chat, turn about
+    var chat = vp.verb === "talk" && vp.text === null && !objIds.length && !dest && subjIds.concat(compIds).length >= 2 ?
+               subjIds.concat(compIds) : null;
     function moveCommand(id) {
       var to;
       if (dest) to = { target: dest.target, prep: dest.prep };
@@ -1446,8 +1604,19 @@
                   speed: manner.speed, face: manner.face };
       if (vp.text !== null) {
         cmd.text = vp.text;
-        cmd.volume = def.volume || (vp.verb === "shout" || vp.verb === "yell" ? "big" : vp.verb === "whisper" ? "small" : "normal");
+        cmd.volume = def.volume || (vp.verb === "shout" || vp.verb === "yell" || vp.verb === "cheer" ? "big" :
+                                    vp.verb === "whisper" || vp.verb === "mumble" ? "small" : "normal");
       }
+      // D75: how it is said, what is asked, what is thought of, who chats
+      if (vp.style) cmd.style = vp.style;
+      if (vp.question) cmd.question = vp.question;
+      if (vp.aboutKind) cmd.about = vp.aboutKind;
+      if (vp.aboutNP) {
+        cmd.about = vp.aboutNP.kind;
+        if (Object.keys(vp.aboutNP.parts || {}).length) cmd.aboutParts = vp.aboutNP.parts;
+        if (vp.aboutNP.scale && vp.aboutNP.scale !== 1) cmd.aboutScale = vp.aboutNP.scale;
+      }
+      if (chat) cmd.chat = chat;
       if (manner.sudden) cmd.sudden = true;
       if (manner.bow) cmd.bow = true;
       if (manner.trip) cmd.trip = true;
@@ -1550,6 +1719,11 @@
       });
     }
     for (var r = 0; r < manner.repeat; r++) out.push(JSON.parse(JSON.stringify(block)));
+    // D75: "asks the girl to dance": after the words, the one asked does it
+    if (vp.order) {
+      var deed = this.emitClause({ subjects: [vp.order.np], vp: vp.order.vp });
+      if (deed) out = out.concat(deed);
+    }
     // D76: "for five seconds" plays it over and over (or holds it) for that long, then stops;
     // "keeps jumping" goes on in the background until stopped or 20 seconds
     var firstId = firstAction(block).id;

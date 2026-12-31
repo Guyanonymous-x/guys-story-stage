@@ -6,6 +6,25 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Talk between characters (D75, 2026-12-31). New verbs ask, tell, answer, mumble,
+  cheer, think and wonder (with reply, mutter, imagine and ponder, and told and
+  thought). Each way of talking has its own bubble and voice: ask a "?" badge and a
+  rising voice, tell a "!" badge, shout and cheer a spiky burst (cheer yellow, with
+  confetti), whisper and mumble a dotted soft bubble, cry a wobbling pale blue one,
+  laugh a bouncing one with "Ha ha!" in front, sing a lilac one, growl a jagged one
+  in a low voice. "The boy asks the dog where the bone is." turns the question round
+  and the dog answers "Woof?"; people answer "Yes!" with a nod, "Over there!" with a
+  point at a thing on the stage, or "I don't know." with a shrug. "asks the girl to
+  dance" and "tells the dog to sit" make the listener do it after the words; "tells
+  the dog not to bark" stops it. "answers yes" nods, "answers no" shakes the head.
+  "thinks about ice cream", "dreams of a pony" and "wonders where the cat is" show a
+  thought cloud with the thing drawn small inside it, and nothing new on the stage.
+  "The boy and the girl chat." and "They talk." face each other and take turns with
+  small "..." bubbles. Fixed on the way: a question word after a talking verb was
+  read as a manner word, so "wonders where the cat is" put a cat on the stage.
+  Tests in tests/talk.test.js; docs/02 section 2, docs/03 section 1 and docs/11
+  section 2 updated, special sentences PDF regenerated.
+
 - Time, order and repetition (D76, 2026-12-31). Counts: "three times", "twice",
   "five times", "once", "again and again", "a few times", "one more time"; each count
   belongs to its own clause ("The boy jumps twice and the girl jumps three times.").
