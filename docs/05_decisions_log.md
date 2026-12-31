@@ -356,6 +356,15 @@ bottom of each day. Nothing here is undone without a newer entry.
   makes the word bank posters of D39 from the words that are on, core
   and packs, two letter sheets or one tabloid sheet; the title line says
   which packs are on and how many words are turned off.
+- D59. A PDF of the special sentences (2026-12-30: "create a pdf file
+  containing all the special combinations and sentences that can be
+  used, or an example of each, that brings a unique response or
+  accomplishes something weird or outside the common."). The list lives
+  in docs/11_special_sentences.md, one example sentence per surprise with
+  what happens and whether it needs the Surprises switch, and
+  tools/make_special_sentences_pdf.py renders it as
+  docs/11_special_sentences.pdf. The markdown is the source; the PDF is
+  made again after any change to it.
 
 ## Standing rules carried in from Dave's global rules
 

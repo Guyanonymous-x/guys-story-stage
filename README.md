@@ -144,6 +144,9 @@ contract between the parts.
 7. docs/07_children_interests_k6.md       what children K-6 like to read and write about
 8. docs/08_v1_contract.md                 the build contract between the parts
 9. docs/09_vocabulary_packs.md            the word packs built so far and every word in them
+10. docs/10_fun_interactions_candidates.md the survey of surprises worth building, and which are in
+11. docs/11_special_sentences.md          every sentence that brings a surprise, one example each
+                                          (docs/11_special_sentences.pdf is the printable copy)
 
 ## What comes next
 

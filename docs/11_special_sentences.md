@@ -1,0 +1,240 @@
+# Special sentences: what makes the stage do something out of the ordinary
+
+Written 2026-12-30 for Dave's request: "create a pdf file containing all the
+special combinations and sentences that can be used, or an example of each,
+that brings a unique response or accomplishes something weird or outside the
+common." This file is the source; tools/make_special_sentences_pdf.py renders
+it as docs/11_special_sentences.pdf. Keep the two in step: run the tool after
+any change here.
+
+Every sentence below is one a child can type as it stands, with words the
+app knows today (the core list, or the Animals and creatures and Fantasy and
+magic packs). Most of the surprises sit behind the Surprises switch in
+Settings, which is on unless a grown-up turns it off; the few that do not are
+marked "always on". Where a sentence needs something on the stage first, the
+set-up sentence is given in brackets.
+
+## 1. Joining with "and" (always on)
+
+The grammar joins things and sentences, so one line can do more than one
+thing. Each shape below is understood.
+
+- The boy eats the apple and the orange. -- Two things after one deed: both
+  are eaten at once. "The apple, the orange and the banana" works the same
+  way as a comma list.
+- The boy, the girl and the dog dance. -- A comma list of doers all do the
+  deed together.
+- The boy throws the ball at the girl and the dog. -- Once at each target.
+  "The boy says hello to the girl and the dog." greets each one.
+- The boy walks to the tree and the house. -- One place after the other.
+- The girl chased the boy and the boy ran away. -- Two sentences where the
+  second answers the first play at the same time. "The boy hugs the girl
+  and the girl smiles." is the same shape.
+- The boy eats the apple and he throws the orange at the girl. -- Two
+  unrelated sentences joined with "and" take turns, one after the other.
+- The boy kicks the ball and then the girl kicks it. -- "and then" always
+  means one after the other, and "it" is the thing just used.
+- The boy throws the ball and the dog catches it. -- "it" is the ball, never
+  the one doing the deed.
+- The girl is wearing a red hat and blue shoes. -- Clothes joined with
+  "and" stay one outfit, not two deeds.
+
+## 2. Speaking lines and voices (always on)
+
+- The girl says to the boy, "That was not nice." -- Quoted words go in the
+  speech bubble exactly as typed and are read aloud in the girl's voice.
+- The dragon shouts "Run away!" to the knight. -- A shout is a big bubble;
+  whisper is a small one; sing adds notes.
+- The boy and the dog say "Hi". -- Both speak. The dog's bubble shows the
+  word, but its voice says "Woof woof" (every animal speaks in its own
+  sound: meow, oink, squeak, roar, and so on, unless Animals speak in
+  their own sounds is turned off in Settings).
+- The mouse says hello. -- Voices suit the speaker: a mouse is small and
+  scared, a dragon loud and scary, a cat quiet, a puppy cute, a pig whiny.
+  Try the same line with different speakers.
+- The dog barks. The cow moos. The lion roars. -- Each creature's own sound
+  verb gives a big bubble of its sound.
+
+## 3. Things the stage has always done specially (always on)
+
+- The dog jumps into the pond. -- A jump into water gives a splash and the
+  dog comes out wet.
+- The boy boings. -- A huge spring with a BOING! bubble.
+- The boy eats the dog. -- Creatures are protected: eating, biting, zapping,
+  kicking, cutting, cooking, breaking or exploding a creature gets "OUCH!"
+  or "Do not do that!" and nothing happens. With Allow the cartoon gulp on
+  in Settings, the creature is swallowed and spat back out with "Ptooey!"
+- The boy fights the dog. -- "The Story Stage likes everyone to be safe."
+  Only a pillow fight is allowed: The boy picks up the pillow. The boy
+  fights the girl.
+- The wizard zots the chair. -- Sparks, a flash, and the chair vanishes.
+  Zap, hex and curse do the same.
+- The cake explodes. -- POP! with confetti, and the cake is back a moment
+  later looking silly.
+- The ice cream melts. -- It flattens into a puddle with drips; "The boy
+  helps the ice cream." lifts it back up.
+- The witch freezes the frog. -- A frozen pose, a surprised face and snow
+  sparkle.
+- The frog turns into a prince. -- A puff and the frog is a prince.
+- The star glows. -- Sparks and a glowing, lit state.
+- The girl paints the dog blue. -- Paint spray and the fur changes colour.
+  "The dog grows." and "The dog shrinks." scale it between tiny and huge.
+- The dog digs. The boy plants the seed. The boy waters the seed. -- A hole
+  with flying dirt; a seed that is watered grows into a flower.
+- The mom cooks the egg. -- Steam, and the egg becomes a cake. Anything
+  else cooked becomes soup.
+- The boy throws the ball to the dog. -- The dog catches it seven times in
+  ten; a miss ends in a puff.
+- The boy races the dog. The boy tags the girl. -- A race ends in "I won!";
+  the tagged one chases back.
+- It rains. It snows. The wind blows. It is night. The sun shines. --
+  Weather and time change the whole stage; wind blows hats off.
+- The boy is hot. The boy is cold. The boy is sick. The boy is old. The boy
+  is hungry. The boy is invisible. The boy is strong. The boy is fast. --
+  States that change how a character looks and moves.
+
+## 4. Things kids try first, with a twist (Surprises)
+
+- The dog jumps on the bed. -- The bed is springy: three bounces, smaller
+  each time, and the pillow flies off and lands on the dog's head.
+- The cat climbs the tree. -- At the top it looks down, scared, says
+  "Meow?" and slides back down the trunk with scratch lines.
+- The boy throws the ball to the dog. -- A catch and the dog runs back and
+  drops the ball at the boy's feet: "Again!" A miss bonks its nose and it
+  goes cross-eyed for a second.
+- The boy rides the horse. -- The horse rears up first, the rider holds on,
+  then they gallop off with a dust puff at every hoof-beat.
+- The dragon eats the cake. -- One gulp, then fiery hiccups: a smoke ring
+  every second for three seconds, surprised face each time.
+- The robot dances. -- A square dance that snaps between fixed angles with
+  a spark at each snap, and ends with a whole-body spin.
+- The princess hugs the frog. -- The hug does the magic: a puff and the
+  frog is a prince, who bows.
+- The monster hides under the bed. -- Too big to fit, it shrinks slowly
+  until it does, with a tiny "eep", and grows back when it comes out.
+- The baby cries. The mom hugs the baby. -- A slow hug: the tears stop one
+  by one, the baby's face lifts from sad to neutral to happy, the mom sways,
+  and one last heart drifts up after they let go.
+- The dog chases the cat. -- Chased into a corner the cat stops dead, turns
+  with an arched back, the dog skids past, and the cat chases the dog back.
+- The boy climbs the ladder. -- At the top he wobbles, "Whoa!", and the
+  ladder tips over slowly like a falling tree and sets him down on his
+  bottom in a puff.
+- The girl paints the dog blue. -- The dog shakes itself and the paint
+  flies onto the girl's shirt.
+- The dog digs. -- It digs so fast only its tail shows, legs kicking, and
+  pops up wearing a hat it found.
+- The boy kicks the ball into the pond. -- A splash, then a frog surfaces
+  with the ball on its head: "Ribbit."
+- The dragon breathes fire on the knight. -- The armour glows red, steam
+  rises, the knight runs about and dives into the nearest pond with a
+  splash, or cools off where he stands if there is no water.
+- The bear sits on the chair. -- CRACK! The chair tips over cracked and the
+  bear sits on the floor, surprised, then shrugs. A dog on a chair is fine.
+
+## 5. Idle habits: what animals do when nothing is asked (Surprises)
+
+Type the sentence, then wait a few seconds without typing.
+
+- The dog walks. -- Left alone, the dog spots its tail, whirls round after
+  it three or four turns, flops down dizzy and gets up as if nothing
+  happened. Cats and foxes do it too, less often.
+- The dog sleeps. -- The sleeping dog dreams in a thought bubble and kicks
+  a back leg, then scratches behind its ear and settles.
+- The cat sleeps. The boy walks to the cat. -- The sleeping cat opens one
+  eye and follows whoever walks past, then shuts it again.
+- The cat walks. -- Idle, the cat licks a paw and washes its face and ear.
+- The horse walks. -- A fly circles the horse; the tail swishes, the fly
+  comes back, and a stamp sends it off.
+- The frog hops. -- A fly drifts past, the tongue shoots out and in, gulp,
+  a happy blink.
+- The bird hops. -- The bird preens, feathers ruffle, and a feather drifts
+  down.
+- The dragon sleeps. -- Every snore puffs a smoke ring that floats up.
+- The monster walks. -- When the stage goes quiet the monster peeks about:
+  is anyone looking?
+- The prince hugs the princess. The princess sleeps. -- Her "zzz" drifts
+  into a dream bubble of the prince who hugged her.
+
+## 6. Keep doing it and see what happens (Surprises)
+
+Type the same sentence again and again, one after the other. Anything else
+in between starts the count again.
+
+- The dog eats the cake. (x10) -- From the second meal the dog gets wider
+  each time, with a quick "nom nom nom". The tenth meal launches it like a
+  let-go balloon, blowing around the stage with a raspberry, and it lands
+  where it started, thin again. Two things eaten in one sentence count as
+  one meal.
+- The boy jumps. (x10) -- Each jump higher; the tenth goes off the top of
+  the stage, a pause, and he floats down by parachute.
+- The boy grows. (x10) -- A giant whose head is above the stage; the tenth
+  grow and his stomp shakes the ground and bounces everyone, then he shrinks
+  back.
+- The girl shrinks. (x10) -- Crumb-sized; an ant carries her to the edge of
+  the stage, she pops back to size and says thank you.
+- The boy shouts hello. (x10) -- Bigger letters each time; the tenth is a
+  blast that blows the hats off everyone and bends the trees, and leaves
+  the shouter hoarse: his next line is a whisper. Only the shout verb
+  counts.
+- The boy spins. (x10) -- Faster each time; the tenth drills him into the
+  ground to the waist and he climbs out with a puff.
+- The dog runs. (x10) -- Back and forth, wearing a darkening rut; the tenth
+  run it trips on the groove and rolls to a stop.
+- The boy hugs the girl. (x10) -- The hugged one's face goes from happy to
+  squashed; the tenth hug and both float up on hearts and drift down
+  together.
+- The boy throws the ball. (x10) -- Farther each time; the tenth sails off
+  the top of the stage and comes back with a satellite dish on it.
+- The cat sleeps. (x10) -- Each nap a longer snore in a thought bubble; the
+  tenth, the cat floats off in its dream until a pop drops it with a bump.
+- The boy says "hello". (x10) -- The letters fall out of the bubble and pile
+  up on the ground in rows of four; the tenth time the pile topples onto
+  the speaker.
+
+## 7. Towers of things holding things (Surprises)
+
+- The girl picks up the boy. The man picks up the girl. -- A holder that is
+  held lifts its load with it, so stacks grow. Whenever a stack would carry
+  anyone above the stage window, the whole stage picture shrinks to fit.
+- Nine things up (The bear picks up the horse. The man picks up the bear.
+  and so on, nine high) -- The stack is allowed, then sways as everyone
+  fights for balance, topples in a huge cloud of dust, and they all get up,
+  brush themselves and each other off and talk it over: "Ouch!", "Are you
+  okay?", "Let's not do that again."
+
+## 8. Very strange combinations (Surprises)
+
+Pairings nobody planned get a kind surprise of their own instead of the
+plain animation or a refusal.
+
+- The rock jumps. The tree walks. The cake sings. -- A thing told to act
+  wakes up: it does the deed and, the first time, gets a face, sparkles and
+  a line that fits ("Whee!", "Here I go!", "La la!", "Zzz...", "Ta-da!").
+- The boy talks to the rock. -- The rock wakes, turns to him and answers:
+  "...hello?", "Did you just talk to me?", "I am a rock. I do not talk
+  much.", "Nobody ever talks to me." or the like.
+- The boy eats the house. -- A meal far too big: swallowed, the boy swells
+  and wobbles, BURPs it back out beside himself, "Excuse me.", and is his
+  own size again.
+- The dog eats the sun. -- The same, and the stage is night until the burp.
+- The boy drinks the rock. -- "Clunk." The rock is put down and the boy
+  looks silly.
+- The ant picks up the house. -- "Hnnngh!", a shake, then up it goes with
+  sparkles: "So strong!" The ant is proud.
+- The boy sits on the ant. -- The ant scoots aside with a "Squeak!" and the
+  boy lands on the ground: "Oof."
+- The boy eats the boy. -- "Ow!", a sad face, then a silly one.
+- The cow flies. -- Up like a balloon with "Wheee!", a drift across the sky,
+  a gentle landing: "Phew."
+- The boy swims. -- On dry land: a flail, "Splash?", then "Where is the
+  water?" In a real pond it is a plain swim.
+- The cat drives the car. The baby drives the car. -- "BEEP BEEP!" and the
+  car zigzags all the way. The boy drives normally.
+- The boy plants the dog. -- The dog is planted and pops back out of the
+  ground with a "Pfft." A seed stays planted.
+
+## Switching surprises off
+
+Settings has a Surprises checkbox. With it off, sections 4 to 8 give the
+plain animation only; sections 1 to 3 always work.

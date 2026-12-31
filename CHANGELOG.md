@@ -6,6 +6,18 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Special sentences PDF (D59). docs/11_special_sentences.md
+  lists every combination the stage answers with something out of the
+  ordinary, one example sentence each: and-joining shapes, speaking lines
+  and voices, the long-standing special verbs, the twists on what kids
+  try first, idle habits, keep-doing-it rewards, towers, and the very
+  strange combinations, with which ones sit behind the Surprises switch.
+  tools/make_special_sentences_pdf.py renders it as
+  docs/11_special_sentences.pdf (four letter pages, no library), the way
+  the word list PDF is made. (Dave: "create a pdf file containing all the
+  special combinations and sentences that can be used, or an example of
+  each, that brings a unique response or accomplishes something weird or
+  outside the common.")
 - 2026-12-30: Print the words in play (D58). The Words in play checklist
   gets a "Print these words" button: the same choice as the word wall's
   Print (two letter sheets or one tabloid sheet) and the same posters, so
