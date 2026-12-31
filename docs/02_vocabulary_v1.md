@@ -72,9 +72,14 @@ road, path, hill, mountain, volcano, tree, bush, flower, garden, grass,
 log, pond, pool, lake, river, sea, beach, island, farm, park, playground, swing,
 slide, sandbox, puddle, hole
 
-### Sky and weather (12) - change the backdrop or fall from the top
+### Sky and weather (15) - change the backdrop or fall from the top
 sun, moon, star, cloud, rainbow, rain, snow, wind, storm, lightning, fog,
-night
+night, day, sunset, sunrise
+  - day, sunset and sunrise are drawn as the sun and set the time of day
+    (D64): "It is daytime.", "The girl watched the sunset.", "There is a
+    sunrise.", "It is morning." (morning, dawn, daybreak, sunup are sunrise;
+    dusk, sundown, twilight, evening are sunset; daytime, afternoon, noon,
+    midday, daylight are day; nighttime, midnight are night)
 
 ### Clothes and worn things (18) - parts of a character that adjectives can colour
 shirt, t-shirt, pants, shorts, dress, skirt, socks, shoes, boots, hat, cap,
@@ -200,10 +205,15 @@ explode (confetti only), wake, stop
 zot (from 1982: a bolt and a puff; removes a thing, people only blink),
 boing (bounces straight up), wiggle (shakes all joints)
 
-### Weather and scene (5)
-rain, snow, shine, blow, get dark
+### Weather and scene (8)
+rain, snow, shine, blow, get dark, get light, set, rise
   - it rains / it snows / the sun shines / the wind blows / it gets dark:
     backdrop and particle changes; wind blows hats off
+  - the sun set / sets / is setting, the sun rose / rises, it gets light
+    (D64): the sky fades to sunset, sunrise or day. "The sun went down.",
+    "The sun came up.", "The moon came up." do the same. Set and rise
+    keep their everyday meaning for anything else: "The boy set the cup
+    down." puts it down, "The balloon rose." floats.
 
 ### Being (3)
 is, are, has

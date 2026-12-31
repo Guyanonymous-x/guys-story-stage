@@ -18,6 +18,34 @@
   }
 
   function easeOutBack(k) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); }
+  function easeInOut(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+  function lerpNum(a, b, k) { return a + (b - a) * k; }
+  function lerpHex(a, b, k) {
+    var out = "#";
+    for (var i = 1; i < 7; i += 2) {
+      var v = Math.round(lerpNum(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), k));
+      out += (v < 16 ? "0" : "") + v.toString(16);
+    }
+    return out;
+  }
+
+  // D64: the sky for each time of day. top and bottom are the gradient;
+  // dim is the navy veil over the whole stage; stars is how plainly they show.
+  SM.SKY = {
+    day: { top: "#dceefa", bottom: "#f6fbf6", dim: 0, stars: 0 },
+    sunset: { top: "#7b6fc0", bottom: "#ffc48a", dim: 0.1, stars: 0.25 },
+    night: { top: "#35508a", bottom: "#9db4d8", dim: 0.45, stars: 1 },
+    sunrise: { top: "#a9c4ee", bottom: "#ffe0b0", dim: 0.05, stars: 0.15 }
+  };
+  // the sky as it looks now: the phase it is fading to, mixed with the one it left
+  SM.skyMix = function (world) {
+    var phase = world.sky || (world.night ? "night" : "day");
+    var to = SM.SKY[phase] || SM.SKY.day;
+    var from = SM.SKY[world.skyFrom] || to;
+    var k = world.skyK === undefined ? 1 : easeInOut(Math.min(1, Math.max(0, world.skyK)));
+    return { top: lerpHex(from.top, to.top, k), bottom: lerpHex(from.bottom, to.bottom, k),
+             dim: lerpNum(from.dim, to.dim, k), stars: lerpNum(from.stars, to.stars, k) };
+  };
   var RIGGED = { biped: 1, quadruped: 1, bird: 1, swimmer: 1, crawler: 1, octopus: 1, spider: 1 };
   var PARTICLE_COLOURS = { note: "#5c6bc0", confetti: "rainbow", drop: "#64b5f6", dirt: "#8d6e63", tear: "#64b5f6",
                            bubble: "rgba(200,230,255,0.8)", steam: "rgba(230,230,230,0.8)", spark: "#ffd54f",
@@ -26,8 +54,9 @@
   // ---------- background ----------
 
   Renderer.prototype.background = function (ctx, world) {
+    var mix = SM.skyMix(world);
     var sky = ctx.createLinearGradient(0, 0, 0, G);
-    sky.addColorStop(0, "#dceefa"); sky.addColorStop(1, "#f6fbf6");
+    sky.addColorStop(0, mix.top); sky.addColorStop(1, mix.bottom);
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
     // soft far hills
     ellipse(ctx, 180, G + 10, 300, 60, "#dcedc8");
@@ -376,11 +405,12 @@
     return G;
   };
 
-  Renderer.prototype.stars = function (ctx, time) {
+  Renderer.prototype.stars = function (ctx, time, show) {
+    if (show === undefined) show = 1;
     for (var i = 0; i < 40; i++) {
       var sx = (i * 173) % W, sy = (i * 97) % (G - 120);
       var tw = 0.6 + 0.4 * Math.sin(time * 2 + i);
-      ctx.globalAlpha = tw; disc(ctx, sx, sy, 1.5 + (i % 3) * 0.5, "#fff8d0", true);
+      ctx.globalAlpha = tw * show; disc(ctx, sx, sy, 1.5 + (i % 3) * 0.5, "#fff8d0", true);
     }
     ctx.globalAlpha = 1;
   };
@@ -505,7 +535,9 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
     this.background(ctx, world);
-    if (world.night) { ctx.fillStyle = "rgba(20,30,80,0.45)"; ctx.fillRect(0, 0, W, H); this.stars(ctx, time); }
+    var skyNow = SM.skyMix(world);
+    if (skyNow.dim > 0.001) { ctx.fillStyle = "rgba(20,30,80," + skyNow.dim.toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
+    if (skyNow.stars > 0.01) this.stars(ctx, time, skyNow.stars);
 
     var alive = world.entities.filter(function (e) { return e.alive && !e.hidden; });
     // When something would pass the top of the window (a giant, a grown
@@ -621,6 +653,7 @@
     if (e.inside) alpha = Math.min(alpha, 0.35);
     if (e.fadeFrom !== undefined) alpha = Math.min(alpha, Math.max(0, 1 - (time - e.fadeFrom) / 0.6));
     if (e.state && e.state.invisible) alpha = Math.min(alpha, 0.22);
+    if (e.alpha !== undefined && e.alpha < 1) alpha = Math.min(alpha, Math.max(0, e.alpha));
     if (e.state && e.state.glowing) {
       var gr = ctx.createRadialGradient(0, -world.height(e) / 2, 4, 0, -world.height(e) / 2, world.height(e) * 0.8);
       gr.addColorStop(0, "rgba(255,235,120,0.55)"); gr.addColorStop(1, "rgba(255,235,120,0)");

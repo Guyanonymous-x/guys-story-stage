@@ -105,7 +105,7 @@ test("data: every verb has a kind and a grade, moves have gaits, acts have effec
     assert.ok(GRADES.indexOf(verb.grade) >= 0, word + " grade");
     if (verb.kind === "move") assert.ok(verb.gait, word + " gait");
     if (verb.kind === "act") assert.ok(verb.effect, word + " effect");
-    if (verb.kind === "scene") assert.ok(verb.weather, word + " weather");
+    if (verb.kind === "scene") assert.ok(verb.weather || verb.time, word + " weather or time");
   });
 });
 

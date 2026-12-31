@@ -2088,13 +2088,20 @@
     }
   });
 
-  sky("sun", { hw: 46, h: 92, face: [0, 0, 16] }, YELLOW, function (p, s) {
-    for (var i = 0; i < 10; i++) {
-      var a = i / 10 * TAU + s.t * 0.2;
-      p.line([Math.cos(a) * 34, Math.sin(a) * 34, Math.cos(a) * 46, Math.sin(a) * 46], 4, "#ffe082");
-    }
-    p.disc(0, 0, 28, s.body);
-  });
+  // the sun, and the times of day that are drawn as it (D64)
+  function sunLike(kind, body, rays) {
+    sky(kind, { hw: 46, h: 92, face: [0, 0, 16] }, body, function (p, s) {
+      for (var i = 0; i < 10; i++) {
+        var a = i / 10 * TAU + s.t * 0.2;
+        p.line([Math.cos(a) * 34, Math.sin(a) * 34, Math.cos(a) * 46, Math.sin(a) * 46], 4, rays);
+      }
+      p.disc(0, 0, 28, s.body);
+    });
+  }
+  sunLike("sun", YELLOW, "#ffe082");
+  sunLike("day", YELLOW, "#ffe082");
+  sunLike("sunset", "#ff8a50", "#ffb74d");
+  sunLike("sunrise", "#ffd54f", "#ffe0b2");
 
   // ---------- clothes lying about ----------
 

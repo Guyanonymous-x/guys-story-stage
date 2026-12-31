@@ -19,7 +19,8 @@ the built-in grammar, from a language model, or from a replay file.
     say    { id, text: "Hello", volume: "shout" }
     scene  { weather: "rain", time: "night" }
 
-Everything in version 1 is written against this. The open layer, later, is
+time is one of day, sunset, night, sunrise (D64); the sky fades between
+them. Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.
 
 ## 2. Layers

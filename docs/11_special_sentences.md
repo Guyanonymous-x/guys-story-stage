@@ -89,6 +89,11 @@ thing. Each shape below is understood.
   the tagged one chases back.
 - It rains. It snows. The wind blows. It is night. The sun shines. --
   Weather and time change the whole stage; wind blows hats off.
+- It is nighttime. The sun set. The sun went down. The sun rose. It is
+  morning. It is daytime. The girl watched the sunset. There is a
+  sunrise. -- The sky fades to night, sunset, sunrise or day over a few
+  seconds; the sun sinks at sunset, hides behind the hills at night and
+  climbs back at sunrise, and the moon rises at night.
 - The boy is hot. The boy is cold. The boy is sick. The boy is old. The boy
   is hungry. The boy is invisible. The boy is strong. The boy is fast. --
   States that change how a character looks and moves.

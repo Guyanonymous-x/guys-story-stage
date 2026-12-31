@@ -325,7 +325,10 @@
     "storm": "thunderstorm,hurricane,tornado",
     "lightning": "thunder,lightning bolt",
     "fog": "mist",
-    "night": "nighttime,evening,midnight",
+    "night": "nighttime,midnight",
+    "day": "daytime,afternoon,noon,midday,daylight",
+    "sunset": "dusk,sundown,twilight,evening",
+    "sunrise": "dawn,daybreak,sunup,morning",
     // clothes and body
     "shirt": "sweater,jumper,hoodie,blouse",
     "pants": "trousers,jeans,slacks",

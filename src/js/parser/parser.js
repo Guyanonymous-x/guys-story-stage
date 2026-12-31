@@ -180,10 +180,15 @@
       if (nameKey) return { word: w, classes: ["name"], nameOf: names[nameKey], raw: raw, possessive: possessive };
     }
     var e = direct(w);
+    // a word that is a noun and also a past verb form ("rose": the flower, or the sun rose) keeps both
+    if (e && L.irregularVerbs[w] && e.classes.indexOf("verb") < 0 && L.verbs[L.irregularVerbs[w]]) {
+      e.classes.push("verb"); e.verbWord = L.irregularVerbs[w]; e.form = /ing$/.test(w) ? "ing" : "past";
+    }
     if (!e && NEGATIONS[w]) e = { word: w, classes: ["neg"] };
     if (!e && L.irregularVerbs[w]) {
       e = direct(L.irregularVerbs[w]);
-      if (e) { e.form = "past"; e.classes = ["verb"]; }
+      // "running", "setting": an -ing form in the table is the doing form, not the past
+      if (e) { e.form = /ing$/.test(w) ? "ing" : "past"; e.classes = ["verb"]; }
     }
     if (!e) {
       var pk = irregularPlural(w);
@@ -248,6 +253,16 @@
   }
   function isComma(tok) { return has(tok, "punct") && tok.word === ","; }
   function creatureKind(kind) { var d = L.nouns[kind]; return !!(d && (d.person || d.animal || d.monster)); }
+  // "sun" for the sun and the sky words drawn as it, "moon" for the moon and the night, else null
+  function skyBody(e) {
+    if (!e) return null;
+    var d = L.nouns[e.kind] || {};
+    if (d.family !== "sky") return null;
+    var look = d.drawAs || e.kind;
+    if (look === "sun") return "sun";
+    if (look === "moon" || e.kind === "night") return "moon";
+    return null;
+  }
   function nounFollows(tok) { return !!tok && (has(tok, "noun") || has(tok, "part") || isAdjective(tok)); }
   // words the fuzzer must leave alone (kiss is out on purpose: D22)
   var NO_FUZZ = { kiss: 1, kisses: 1, kissed: 1, kissing: 1 };
@@ -1020,6 +1035,19 @@
     return any;
   };
 
+  // true when every id is a sun-like or moon-like sky thing (sun, day, sunset, sunrise, moon, night)
+  Parser.prototype.allSky = function (ids) {
+    var self = this;
+    return ids.length > 0 && ids.every(function (id) { return !!skyBody(self.entityById(id)); });
+  };
+  // the sky phase a sun or moon going up or down asks for, or null
+  Parser.prototype.skyMove = function (ids, dir) {
+    if (dir !== "up" && dir !== "down") return null;
+    var body = skyBody(this.entityById(ids[0]));
+    if (body === "sun") return dir === "up" ? "sunrise" : "sunset";
+    return dir === "up" ? "night" : "day";
+  };
+
   Parser.prototype.emitClause = function (clause) {
     var self = this;
     var vp = clause.vp;
@@ -1029,6 +1057,10 @@
     var sceneOnly = def.kind === "scene" && clause.subjects.length === 1 && clause.subjects[0].pronoun === "it";
     if (!sceneOnly) clause.subjects.forEach(function (np) { subjIds = subjIds.concat(self.resolveNP(np)); });
     this.currentSubjects = subjIds;
+    // D64: "The sun set." changes the sky; "The boy set the cup down." is the everyday verb
+    if (def.skyVerb && !sceneOnly && !this.allSky(subjIds) && L.verbs[def.fallback]) {
+      vp.verb = def.fallback; def = vp.def = L.verbs[def.fallback];
+    }
     var objIds = vp.object ? this.resolveNP(vp.object) : [];
     (vp.objects || []).forEach(function (np) { objIds = objIds.concat(self.resolveNP(np)); });
     var dest = this.destinationFrom(vp);
@@ -1037,6 +1069,9 @@
     var companions = this.companionsFrom(vp);
     var manner = this.mannerFrom(vp);
     if (this.partial) return null;
+    // D64: "The sun went down." / "The moon came up." change the sky instead of moving the sun
+    var skyDir = def.kind === "move" && !dest && !objIds.length && this.allSky(subjIds) ? this.skyMove(subjIds, manner.dir) : null;
+    if (skyDir) return [{ type: "scene", time: skyDir }];
     if (def.kind === "scene") {
       var scene = { type: "scene" };
       if (def.weather) scene.weather = def.weather;

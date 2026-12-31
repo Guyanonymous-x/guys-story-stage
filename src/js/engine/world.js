@@ -37,6 +37,23 @@
   function clampX(x) { return Math.max(30, Math.min(W - 30, x)); }
   function lerp(a, b, k) { return a + (b - a) * k; }
 
+  // D64: the sky has a time of day. "sun" for the sun and the sky words
+  // drawn as it (day, sunset, sunrise), "moon" for the moon and the night.
+  var SKY_PHASES = ["day", "sunset", "night", "sunrise"];
+  function skyBody(e) {
+    var def = L.nouns[e.kind] || {};
+    if (def.family !== "sky") return null;
+    var look = def.drawAs || e.kind;
+    if (look === "sun") return "sun";
+    if (look === "moon" || e.kind === "night") return "moon";
+    return null;
+  }
+  // where the sun and the moon sit in each phase, and how plainly they show
+  var SKY_SPOTS = {
+    sun: { day: { y: 70, a: 1 }, sunset: { y: 200, a: 1 }, night: { y: 250, a: 0 }, sunrise: { y: 130, a: 1 } },
+    moon: { day: { y: 90, a: 1 }, sunset: { y: 90, a: 1 }, night: { y: 60, a: 1 }, sunrise: { y: 90, a: 1 } }
+  };
+
   function World() { this.reset(); }
 
   // chance; tests replace it
@@ -73,6 +90,9 @@
     this.notes = [];
     this.weather = null;
     this.night = false;
+    this.sky = "day";        // day | sunset | night | sunrise (D64)
+    this.skyFrom = "day";    // the phase the sky is fading from
+    this.skyK = 1;           // 0..1, how far the fade has got
     this.lastBlock = null;
     this.flash = 0;
   };
@@ -155,8 +175,10 @@
     var self = this;
     if (e.family === "sky") {
       var skies = this.entities.filter(function (o) { return o.alive && o.family === "sky" && o !== e; });
-      e.x = e.kind === "sun" || e.kind === "moon" ? 860 : 160 + (skies.length * 120) % 680;
-      e.skyY = e.kind === "sun" || e.kind === "moon" ? 70 : e.kind === "rainbow" ? 120 : 60 + (skies.length % 2) * 30;
+      var sunMoon = skyBody(e) === "sun" || e.kind === "moon";
+      e.x = sunMoon ? 860 : 160 + (skies.length * 120) % 680;
+      e.skyY = sunMoon ? 70 : e.kind === "rainbow" ? 120 : 60 + (skies.length % 2) * 30;
+      if (skyBody(e)) { var spot = SKY_SPOTS[skyBody(e)][this.sky]; e.skyY = spot.y; e.alpha = spot.a; }
       return;
     }
     var others = this.entities.filter(function (o) { return o.alive && o !== e && o.family !== "sky" && !o.heldBy; });
@@ -232,6 +254,7 @@
       if (def.person && !def.monster) this.pickTone(e);
       this.place(e);
       if (def.weather) this.setWeather(def.weather);
+      if (def.time) this.setSky(def.time);
       if (def.water) e.animate = false;
     }
     this.applySpec(e, cmd);
@@ -664,11 +687,40 @@
   };
 
   World.prototype.setWeather = function (weather) {
-    if (weather === "sun" || weather === "clear") { this.weather = null; this.night = false; return; }
-    if (weather === "night") { this.night = true; return; }
+    if (weather === "sun" || weather === "clear") { this.weather = null; this.setSky("day"); return; }
+    if (weather === "night") { this.setSky("night"); return; }
     this.weather = weather;
     this.weatherSince = this.time;
     if (weather === "wind") this.blowHats();
+  };
+
+  // D64: the time of day changes with an eased fade; the sun sinks at
+  // sunset, hides at night and climbs at sunrise (driftSky moves it).
+  World.prototype.setSky = function (phase) {
+    if (SKY_PHASES.indexOf(phase) < 0) return;
+    this.night = phase === "night";
+    if (phase === this.sky) return;
+    this.skyFrom = this.sky; this.sky = phase; this.skyK = 0;
+    if (phase === "sunrise") {
+      // a sunrise starts with the sun low behind the hills, then it climbs
+      this.entities.forEach(function (e) {
+        if (e.alive && skyBody(e) === "sun" && (e.skyY || 70) < 180) { e.skyY = 250; e.alpha = 0; }
+      });
+    }
+  };
+
+  // each frame: the sun and the moon ease towards their place for the phase
+  World.prototype.driftSky = function (e, dt) {
+    var body = skyBody(e);
+    if (!body) return;
+    var spot = SKY_SPOTS[body][this.sky] || SKY_SPOTS[body].day;
+    var alphaTo = spot.a;
+    if (e.kind === "night" && this.sky !== "night") alphaTo = 0;
+    var rate = Math.min(1, dt * 1.2);
+    e.skyY = lerp(e.skyY === undefined ? 70 : e.skyY, spot.y, rate);
+    e.alpha = lerp(e.alpha === undefined ? 1 : e.alpha, alphaTo, rate);
+    if (Math.abs(e.skyY - spot.y) < 0.5) e.skyY = spot.y;
+    if (Math.abs(e.alpha - alphaTo) < 0.01) e.alpha = alphaTo;
   };
 
   // wind blows hats off
@@ -705,10 +757,9 @@
         return e;
       }
       case "scene":
-        if (cmd.clear) { this.weather = null; this.night = false; }
+        if (cmd.clear) { this.weather = null; this.setSky("day"); }
         if (cmd.weather) this.setWeather(cmd.weather);
-        if (cmd.time === "night") this.night = true;
-        if (cmd.time === "day") this.night = false;
+        if (cmd.time) this.setSky(cmd.time);
         return null;
     }
     return null;
@@ -2559,13 +2610,13 @@
   // BURPs it back out beside itself. The sun swallowed makes the stage dark
   // until it comes back.
   World.prototype.burpTask = function (e, t, home) {
-    var self = this, from = e.scale, wasNight = this.night, burped = false;
+    var self = this, from = e.scale, wasSky = this.sky, burped = false;
     var oldX = home ? home.x : t.x, oldY = home ? home.y : t.y;
     var big = Math.min(2.6, Math.max(from * 1.6, this.halfWidth(t) / Math.max(1, this.halfWidth(e)) * from));
     this.growTo(e, big, true); e.face = "silly";
-    if (t.kind === "sun") this.night = true;
+    if (t.kind === "sun") this.setSky("night");
     return this.timedTask(e, function (el) {
-      if (!e.alive) { if (t.kind === "sun") self.night = wasNight; return true; }
+      if (!e.alive) { if (t.kind === "sun") self.setSky(wasSky); return true; }
       if (el < 1.6) { e.sway = Math.sin(el * 12) * 4; return false; }
       if (!burped) {
         burped = true; e.sway = 0;
@@ -2579,7 +2630,7 @@
           t.x = clampX(e.x + e.facing * (self.halfWidth(e) + self.halfWidth(t) + 10)); t.y = 0;
           self.running.push(self.arcTask(t, t.x, 0, 0.5, 30, null));
         }
-        if (t.kind === "sun") self.night = wasNight;
+        if (t.kind === "sun") self.setSky(wasSky);
         self.growTo(e, from, true);
         return false;
       }
@@ -2869,9 +2920,11 @@
     var kept = tasks.filter(function (task) { return !task.update(dt); });
     this.running = kept.concat(this.running);
     this.idleHabits(dt);
+    if (this.skyK < 1) this.skyK = Math.min(1, this.skyK + dt / 2.5);
     // held things follow hands; blends advance; followers follow
     this.entities.forEach(function (e) {
       if (!e.alive) return;
+      if (e.family === "sky") self.driftSky(e, dt);
       if (e.blend) { e.blendK = Math.min(1, (e.blendK || 0) + dt / 0.28); if (e.blendK >= 1) e.blend = false; }
       if (e.growTo !== undefined && e.growK !== undefined) {
         e.growK = Math.min(1, e.growK + dt / (e.growSlow || 0.8));

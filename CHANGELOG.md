@@ -6,6 +6,20 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Day, night, sunset and sunrise written into the story (D64, 2026-12-31). "It is
+  nighttime.", "The sun set.", "The sun went down.", "The sun rose.", "It is morning.",
+  "It is daytime.", "The girl watched the sunset." and "There is a sunrise." change
+  the sky, which fades between day, sunset, night and sunrise over about 2.5 seconds;
+  the sun sinks at sunset, hides behind the hills at night and climbs back at sunrise,
+  the moon rises at night, stars show at night and faintly at dusk and dawn. New sky
+  words day, sunset, sunrise (drawn as the sun), scene verbs set, rise, get light, and
+  the time words morning, evening, dusk, dawn, daytime, noon, midnight and more. "Set"
+  and "rise" keep their everyday meaning for anything but the sky ("The boy set the cup
+  down.", "The balloon rose."). The sun or moon going up or down is a sky change, not a
+  move; "The boy goes down the slide." still moves. Doing forms in the irregular verb
+  table ("is running", "is sitting", "is setting") now parse as doing forms.
+  tests/sky.test.js.
+
 - Water to swim in (D63). "pool" (swimming pool, wading pool) is a new core water word
   with its own drawing. A swimmer with no pond, lake, river, sea, pool or puddle on the
   stage looks each way and says "I wish there was a pond to swim in."; the child then

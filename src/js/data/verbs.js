@@ -21,6 +21,12 @@
   function scene(word, grade, weather, extra) {
     add(word, { kind: "scene", effect: word, weather: weather, grade: grade }, extra);
   }
+  // D64: changes the time of day (sky phase). skyVerb verbs only mean
+  // this when the subject is the sky or "it"; otherwise the parser uses
+  // the fallback verb (the sun sets, but the boy sets the cup down).
+  function timeOfDay(word, grade, time, extra) {
+    add(word, { kind: "scene", effect: word, time: time, grade: grade }, extra);
+  }
 
   // shorthand for the flags
   var TOGETHER = { together: true };
@@ -219,6 +225,9 @@
   scene("shine", "1", "sun");
   scene("blow", "1", "wind");
   scene("get dark", "1", "night");
+  timeOfDay("get light", "1", "day");
+  timeOfDay("set", "1", "sunset", { skyVerb: true, fallback: "put down" });
+  timeOfDay("rise", "1", "sunrise", { skyVerb: true, fallback: "float" });
 
   // ---------- being ----------
 
@@ -291,7 +300,8 @@
   forms("build", ["made"]);
   forms("put down", ["put"]);
   forms("call", ["rang"]);
-  forms("float", ["rose"]);
+  forms("rise", ["rose", "risen", "rising"]);
+  forms("set", ["setting"]);
   forms("give", ["sent", "sold"]);
   forms("throw", ["shot"]);
   forms("talk", ["spoke", "spoken"]);
@@ -319,6 +329,7 @@
     "shake hands": ["shakes hands", "shook hands", "shaking hands"],
     "turn into": ["turns into", "turned into", "turning into"],
     "get dark": ["gets dark", "got dark", "getting dark"],
+    "get light": ["gets light", "got light", "getting light"],
     "sit down": ["sits down", "sat down", "sitting down"],
     "stand up": ["stands up", "stood up", "standing up"],
     "dig up": ["digs up", "dug up", "digging up"]

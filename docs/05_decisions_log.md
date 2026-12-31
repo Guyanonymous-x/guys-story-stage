@@ -396,6 +396,18 @@ bottom of each day. Nothing here is undone without a newer entry.
   in the next sentence adds it and the swim happens in it. The dry-land flail
   surprise now needs a dry place named ("swims in the sandbox").
 
+- D64. Day, night, sunset and sunrise written into the story (2026-12-31:
+  "and add day/night, sunrise, sunset as options"; "to write in the story.
+  The boy looked at the moon. The girl watched the sunset. It is nighttime.
+  etc"). The sky has a time of day (day, sunset, night, sunrise) that
+  fades over about 2.5 seconds; the sun sinks at sunset, hides at night and
+  climbs at sunrise, the moon rises at night. day, sunset and sunrise are
+  sky words drawn as the sun so every noun shows something; set, rise and
+  get light are scene verbs; morning and dawn mean sunrise, evening and
+  dusk mean sunset (evening moved from night to sunset). The sun or moon
+  going up or down is a sky change, not a move; set and rise fall back to
+  put down and float when the subject is not the sky.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

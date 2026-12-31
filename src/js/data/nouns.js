@@ -358,6 +358,12 @@
   sky("lightning", "2", "yellow", { weather: "storm" });
   sky("fog", "3", "silver", { weather: "fog" });
   sky("night", "1", "navy", { weather: "night" });
+  // D64: the time of day is written into the story. Each of these is
+  // drawn as the sun (so every noun spawns something to see) and sets
+  // the sky phase.
+  sky("day", "K", "yellow", { drawAs: "sun", time: "day" });
+  sky("sunset", "1", "orange", { drawAs: "sun", time: "sunset" });
+  sky("sunrise", "1", "yellow", { drawAs: "sun", time: "sunrise" });
 
   // ---------- clothes and worn things ----------
 
