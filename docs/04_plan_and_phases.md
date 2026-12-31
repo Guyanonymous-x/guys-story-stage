@@ -104,6 +104,16 @@ Strongest grades in brackets.
     (K-1)
 15. Planet and fairness: oceans, plastic, recycling, endangered animals,
     peace (3-6)
+16. School days (added 2026-12-31, Dave: "add to the list a pack for
+    elementary school words, classrooms, etc"): subjects and periods
+    (math, reading, spelling, science class, art, music, gym, recess,
+    lunch), classroom things (pencil sharpener, eraser, glue stick,
+    calendar, clock, flag, alphabet chart, class hamster, hall pass),
+    school events (show and tell, spelling bee, picture day, field day,
+    book fair, science fair, talent show, first day of school), and
+    doing words (sharpen, erase, colour in, cut out, present, read aloud,
+    sit criss-cross, take attendance, go to recess). Pack 5 already has
+    the people, places and kindness words of school. (K-5)
 
 Running through every pack, not a pack of its own: humour. Slapstick,
 silly names, burps and pranks are the top wish of seven children in ten,

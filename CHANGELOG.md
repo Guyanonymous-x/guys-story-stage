@@ -6,6 +6,16 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Tidy-up before v1.3.0 (2026-12-31). The word list PDF (tools/make_word_list_pdf.py)
+  now carries the word packs: after the core pages, one section per pack, titled with
+  the pack's title, its words by grade and group, with a line saying the pack can be
+  turned off in Settings; the pack files are read from src/index.html so later packs
+  are picked up without a change to the tool. README names the five packs and says
+  what a pack is. Wiring of packs 3 to 5 checked: script order in index.html and
+  tests/run.js, every pack word on the word wall with an area on the posters, the
+  settings dialog's pack titles. Pack 16, School days, planned (D70): docs/04 and
+  docs/09 "Packs still to build".
+
 - When the packs meet (D69, 2026-12-31): the surprise interactions for packs 3, 4 and 5
   with the core, packs 1 and 2 and each other, the first run of the D68 rule. Always on:
   the vampire and the sun (cape over his head and "The sun, it hurts!" in daylight, fine

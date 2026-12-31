@@ -523,6 +523,14 @@ bottom of each day. Nothing here is undone without a newer entry.
   tests/crosspack.test.js and a line in docs/11 section 9. This is the
   first run of the D68 rule for packs 3, 4 and 5.
 
+- D70. A School days pack (2026-12-31: "add to the list a pack for
+  elementary school words, classrooms, etc"). Added to the pack list in
+  docs/04 as pack 16: subjects and periods, classroom things, school
+  events and their doing words, for K-5. Pack 5 already holds the people,
+  places and kindness words of school, so this one is the classroom day
+  itself. On hold with packs 6 to 15 until Dave says go; docs/09 "Packs
+  still to build" lists it.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

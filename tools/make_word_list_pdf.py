@@ -1,9 +1,13 @@
 """Write the printable word list PDF for a release, by grade, with no
 PDF library: plain PDF 1.4 with the built-in Helvetica fonts.
 
+The core words come first, one page per grade. After them comes one
+section per word pack (the pack files named in src/index.html, so a new
+pack is picked up without a change here), its words by grade and group,
+with a line saying the pack can be turned off in Settings.
+
 Run from the repository root:
-    node tools/dump_words.js > words.json   (or let this script run it)
-    python -I tools/make_word_list_pdf.py Releases/v1/word_list_v1.0.0.pdf
+    python -I tools/make_word_list_pdf.py Releases/v1/word_list_v1.0.0.pdf 1.0.0
 """
 import json
 import os
@@ -24,7 +28,11 @@ GROUP_ORDER = ["Things", "Doing", "Looks", "Feelings", "How", "Where", "Small"]
 DUMP = r"""
 globalThis.SM = {};
 var fs = require("fs"), path = require("path");
-"core/colours.js data/nouns.js data/verbs.js data/words.js parser/lexicon.js".split(" ").forEach(function (file) {
+// the pack files in the order the page loads them (pack.js first)
+var page = fs.readFileSync("src/index.html", "utf8");
+var packFiles = [];
+page.replace(/<script src="js\/(data\/packs\/[^"]+)"/g, function (whole, file) { packFiles.push(file); return whole; });
+["core/colours.js", "data/nouns.js", "data/verbs.js", "data/words.js"].concat(packFiles, ["parser/lexicon.js"]).forEach(function (file) {
   eval(fs.readFileSync(path.join("src/js", file), "utf8"));
 });
 var data = SM.data, lex = SM.lexicon, grades = data.grades || {};
@@ -34,13 +42,28 @@ function gradeOf(word) {
   var entry = lex.nouns[word] || lex.verbs[word];
   return entry && entry.grade ? String(entry.grade) : "2";
 }
-var out = {};
+// the core words by wall group, with every pack off
+var core = {};
 Object.keys(data.wall).forEach(function (group) {
   var seen = {};
-  out[group] = data.wall[group].filter(function (word) { if (seen[word]) return false; seen[word] = true; return true; })
+  core[group] = data.wall[group].filter(function (word) { if (seen[word]) return false; seen[word] = true; return true; })
     .map(function (word) { return [word, gradeOf(word)]; });
 });
-process.stdout.write(JSON.stringify(out));
+// each pack's own words, the pack turned on alone: its things and doing words
+var packs = [];
+var loader = lex.packs;
+if (loader) {
+  loader.available().forEach(function (name) {
+    loader.set([name]);
+    var groups = { Things: [], Doing: [] };
+    loader.wordsOf(name).forEach(function (word) {
+      groups[lex.nouns[word] ? "Things" : "Doing"].push([word, gradeOf(word)]);
+    });
+    packs.push({ name: name, title: loader.titleOf(name), groups: groups });
+  });
+  loader.set([]);
+}
+process.stdout.write(JSON.stringify({ core: core, packs: packs }));
 """
 
 
@@ -60,50 +83,86 @@ class Page:
         self.ops.append("%.1f %.1f m %.1f %.1f l S" % (x1, y1, x2, y2))
 
 
-def build(words_by_group, version):
-    pages = []
+def section(pages, title, subtitle, blocks):
+    """One titled run of pages: headed blocks of words flow down the columns
+    and on to continuation pages. blocks is a list of (heading, size, words)."""
     col_w = (PAGE_W - 2 * MARGIN) / COLUMNS
+    page = Page()
+    pages.append(page)
+    top = PAGE_H - MARGIN
+    page.text(MARGIN, top - TITLE_SIZE, TITLE_SIZE, title, True)
+    page.text(MARGIN, top - TITLE_SIZE - 14, BODY_SIZE, subtitle)
+    page.line(MARGIN, top - TITLE_SIZE - 20, PAGE_W - MARGIN, top - TITLE_SIZE - 20)
+    y = top - TITLE_SIZE - 34
+    col = 0
+    bottom = MARGIN
+
+    def place(line_text, size, bold):
+        nonlocal y, col, page
+        if y < bottom:
+            col += 1
+            y = top - TITLE_SIZE - 34
+            if col >= COLUMNS:
+                page = Page()
+                pages.append(page)
+                page.text(MARGIN, top - HEAD_SIZE, HEAD_SIZE, title + " (continued)", True)
+                col = 0
+                y = top - HEAD_SIZE - 20
+        page.text(MARGIN + col * col_w, y, size, line_text, bold)
+        y -= LINE
+
+    for heading, size, words in blocks:
+        # a heading near the foot of a column moves to the next column; a
+        # heading with no words of its own (a grade) keeps room for the next
+        if y < bottom + (3 if words else 4) * LINE:
+            y = bottom - 1
+        place(heading, size, True)
+        for word in words:
+            place(word, BODY_SIZE, False)
+        if words:
+            y -= LINE * 0.5
+
+
+def build(words_by_group, version):
+    """The core words: one page (or more) per grade."""
+    pages = []
     for grade_key, grade_name in GRADE_NAMES:
         groups = []
         for group in GROUP_ORDER:
             picked = [word for word, grade in words_by_group.get(group, []) if grade == grade_key]
             if picked:
-                groups.append((group, picked))
+                groups.append((group, HEAD_SIZE - 2, picked))
         if not groups:
             continue
-        page = Page()
-        pages.append(page)
-        top = PAGE_H - MARGIN
-        page.text(MARGIN, top - TITLE_SIZE, TITLE_SIZE, "Guy's Story Stage: words for " + grade_name, True)
-        count = sum(len(picked) for _, picked in groups)
-        page.text(MARGIN, top - TITLE_SIZE - 14, BODY_SIZE,
-                  "%d new words at this grade. Earlier grades' words stay in play. Version %s." % (count, version))
-        page.line(MARGIN, top - TITLE_SIZE - 20, PAGE_W - MARGIN, top - TITLE_SIZE - 20)
-        y = top - TITLE_SIZE - 34
-        col = 0
-        bottom = MARGIN
+        count = sum(len(picked) for _, _, picked in groups)
+        section(pages, "Guy's Story Stage: words for " + grade_name,
+                "%d new words at this grade. Earlier grades' words stay in play. Version %s." % (count, version),
+                groups)
+    return pages
 
-        def place(line_text, size, bold):
-            nonlocal y, col, page
-            if y < bottom:
-                col += 1
-                y = top - TITLE_SIZE - 34
-                if col >= COLUMNS:
-                    page = Page()
-                    pages.append(page)
-                    page.text(MARGIN, top - HEAD_SIZE, HEAD_SIZE, "Guy's Story Stage: words for " + grade_name + " (continued)", True)
-                    col = 0
-                    y = top - HEAD_SIZE - 20
-            page.text(MARGIN + col * col_w, y, size, line_text, bold)
-            y -= LINE
 
-        for group, picked in groups:
-            if y < bottom + 3 * LINE:
-                y = bottom - 1
-            place(group, HEAD_SIZE - 2, True)
-            for word in picked:
-                place(word, BODY_SIZE, False)
-            y -= LINE * 0.5
+def build_pack(pack, version):
+    """One word pack: its words by grade, things then doing words, in one
+    run of pages headed with the pack's title."""
+    pages = []
+    blocks = []
+    total = 0
+    for grade_key, grade_name in GRADE_NAMES:
+        at_grade = []
+        for group in GROUP_ORDER:
+            picked = [word for word, grade in pack["groups"].get(group, []) if grade == grade_key]
+            if picked:
+                at_grade.append((group, BODY_SIZE + 1, picked))
+                total += len(picked)
+        if at_grade:
+            blocks.append((grade_name, HEAD_SIZE - 2, []))
+            blocks.extend(at_grade)
+    if not blocks:
+        return pages
+    section(pages, "Guy's Story Stage: " + pack["title"] + " (word pack)",
+            "%d words on top of the core words, by the grade they first appear. "
+            "This pack can be turned off in Settings for parents and teachers. Version %s." % (total, version),
+            blocks)
     return pages
 
 
@@ -149,8 +208,10 @@ def main():
     out_path = sys.argv[1]
     version = sys.argv[2] if len(sys.argv) > 2 else "1.0.0"
     dump = subprocess.run(["node", "-e", DUMP], capture_output=True, text=True, check=True)
-    words_by_group = json.loads(dump.stdout)
-    pages = build(words_by_group, version)
+    dumped = json.loads(dump.stdout)
+    pages = build(dumped["core"], version)
+    for pack in dumped["packs"]:
+        pages.extend(build_pack(pack, version))
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     write_pdf(pages, out_path)
     print("wrote", out_path, len(pages), "pages")

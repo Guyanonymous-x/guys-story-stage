@@ -20,6 +20,13 @@ public settings. Version 1.2.1, released 2026-12-31. See CHANGELOG.md.
   patterns, states, amounts, places and how-words that go with them,
   about 670 words on the word wall plus 977 everyday synonyms
   (docs/02_vocabulary_v1.md). Every word does something on the stage.
+- Word packs on top of the core words: Animals and creatures, Fantasy and
+  magic, Adventure and survival, Building and game worlds, and Friends,
+  family and school (docs/09_vocabulary_packs.md). A pack is a set of
+  extra things and doing words with their own drawings, sounds and
+  behaviours, loaded over the core without changing a core word. Packs
+  are on by default; each can be turned off in Settings for parents and
+  teachers, and the word wall and posters follow.
 - Anything can do anything the grammar allows. A rock can dance, a fence
   can hug a house, a tree can pick up a boy. Characters are jointed paper
   cutouts; animals, birds, fish, bugs, an octopus and a spider have rigs

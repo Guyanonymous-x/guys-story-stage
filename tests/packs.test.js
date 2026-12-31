@@ -32,7 +32,7 @@ function parse(text) {
   return SM.parser.parse(text, { entities: [], provisional: {}, nextId: function (kind) { return kind + "_" + (++n); } }, {});
 }
 
-test("packs: animals, fantasy and adventure are registered, with titles, and start off", function () {
+test("packs: all five packs are registered in load order, with titles, and start off", function () {
   assert.deepStrictEqual(packs.available(), ["animals", "fantasy", "adventure", "building", "friends"]);
   assert.ok(/animal/i.test(packs.titleOf("animals")));
   assert.ok(/fantasy|magic/i.test(packs.titleOf("fantasy")));

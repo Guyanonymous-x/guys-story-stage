@@ -415,8 +415,11 @@ FINGER, and the cheat's BOO from the whole class.
 
 ## Packs still to build
 
-Numbers 6 to 15 in docs/04 (superheroes, dinosaurs, sports, mystery,
-science, space, scary, crafting, vehicles, our planet).
+Numbers 6 to 16 in docs/04 (superheroes, dinosaurs, sports, mystery,
+science, space, scary, crafting, vehicles, our planet, and school days:
+subjects, classroom things, school events and their doing words, added
+2026-12-31 at Dave's request, "add to the list a pack for elementary
+school words, classrooms, etc"). On hold until Dave says go.
 Each follows the same shape: one file in src/js/data/packs/, sprites in
 draw_packs.js where the core rigs do not fit, a test file, and a line in
 this document.
