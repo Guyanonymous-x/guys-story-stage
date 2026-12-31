@@ -755,6 +755,8 @@
     // what is said: a quote, or the rest of the sentence after a talking verb
     if (TALK_VERBS[vp.verb]) {
       var q = this.at();
+      // a comma may come before the quote: The girl says, "Hello."
+      if (isComma(q) && has(this.at(this.p + 1), "quote")) { this.p++; q = this.at(); }
       if (q && has(q, "quote")) { vp.text = q.quote; this.p++; }
       else if (q && !has(q, "prep") && !has(q, "conj") && !has(q, "punct") &&
                (PLAIN_SPEECH[vp.verb] || (vp.verb === "sing" && /^(a|the)$/i.test(q.raw) && /^songs?$/i.test((this.at(this.p + 1) || {}).raw || "")) ||
@@ -794,7 +796,9 @@
       }
     }
     this.collectAdverbs(vp);
-    // a quote after everything: The boy says to the dog "Hello".
+    // a quote after everything: The boy says to the dog "Hello". A comma
+    // may come first: The girl says to the boy, "That was not nice."
+    if (TALK_VERBS[vp.verb] && vp.text === null && isComma(this.at()) && has(this.at(this.p + 1), "quote")) this.p++;
     if (TALK_VERBS[vp.verb] && vp.text === null && has(this.at(), "quote")) { vp.text = this.at().quote; this.p++; }
     vp.end = this.p;
     return vp;
@@ -1217,7 +1221,36 @@
     return parser.run();
   }
 
+  // Two or more sentences typed at once, split at . ! or ? but never inside
+  // a quote: The girl says to the boy, "That was not nice." is one sentence.
+  // A closing quote right after the mark stays with its sentence.
+  function splitSentences(text) {
+    text = String(text || "");
+    var pieces = [], start = 0, inQuote = false, pos = 0;
+    while (pos < text.length) {
+      var ch = text.charAt(pos);
+      if (ch === '"') {
+        inQuote = !inQuote;
+        // a quote that ends with a mark ends the sentence: "Run away!" The knight runs.
+        if (!inQuote && pos > start && /[.!?]/.test(text.charAt(pos - 1))) {
+          pieces.push(text.slice(start, pos + 1).trim());
+          start = pos + 1;
+        }
+      } else if (!inQuote && /[.!?]/.test(ch)) {
+        while (pos + 1 < text.length && /[.!?]/.test(text.charAt(pos + 1))) pos++;
+        if (pos + 1 < text.length && text.charAt(pos + 1) === '"') pos++;
+        pieces.push(text.slice(start, pos + 1).trim());
+        start = pos + 1;
+      }
+      pos++;
+    }
+    var rest = text.slice(start).trim();
+    if (rest) pieces.push(rest);
+    return pieces.filter(function (piece) { return piece.length > 0; });
+  }
+
   SM.parser = { parse: parse, classify: classify, tokenize: tokenize, lookup: lookup, editDistance: editDistance,
+                splitSentences: splitSentences,
                 NEGATIONS: NEGATIONS, TALK_VERBS: TALK_VERBS, MORPH_VERBS: MORPH_VERBS, JOIN: JOIN,
                 resetCaches: function () { pluralIndex = null; allWordsCache = null; } };
 })();

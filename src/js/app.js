@@ -60,10 +60,14 @@
     return Object.keys(map || {}).some(function (k) { return map[k] === id; });
   }
 
+  function insideQuote(text) { return (text.match(/"/g) || []).length % 2 === 1; }
+
   function onInput() {
     var text = input.value;
     // while editing a line, the period does not send it: Enter or Go does
-    if (editing < 0 && /[.!?]\s*$/.test(text) && text.trim().length > 1) { commit(text); return; }
+    // a mark inside an open quote does not send it either: the child is still
+    // typing what the character says
+    if (editing < 0 && /[.!?]"?\s*$/.test(text) && text.trim().length > 1 && !insideQuote(text)) { commit(text); return; }
     if (editing >= 0) return;
     var res = SM.parser.parse(text, parserContext(), { partial: true });
     applySpawns(res);
@@ -75,7 +79,7 @@
     if (!text) { if (editing >= 0) cancelEdit(); return; }
     if (editing >= 0) {
       // replace the line being edited, then play the story again from the start
-      if (!/[.!?]$/.test(text)) text += ".";
+      if (!/[.!?]"?$/.test(text)) text += ".";
       var texts = story.map(function (s) { return s.text; });
       texts[editing] = text;
       editing = -1;
@@ -84,8 +88,8 @@
       return;
     }
     // two or more sentences typed or pasted at once become separate lines
-    var pieces = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
-    if (pieces.length > 1) { pieces.forEach(function (p) { commitOne(p.trim()); }); return; }
+    var pieces = SM.parser.splitSentences(text);
+    if (pieces.length > 1) { pieces.forEach(function (p) { commitOne(p); }); return; }
     commitOne(text);
   }
 
@@ -139,7 +143,7 @@
 
   function commitOne(text) {
     if (!text) return;
-    if (!/[.!?]$/.test(text)) text += ".";
+    if (!/[.!?]"?$/.test(text)) text += ".";
     var res = SM.parser.parse(text, parserContext(), {});
     applySpawns(res);
     var index = story.length;

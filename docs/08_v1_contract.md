@@ -24,7 +24,8 @@ session; the files in section 7 are owned by helpers.
     js/stage/draw_animals.js  SM.drawCharacter.quadruped species, bird, swimmer, crawler, octopus, spider
     js/stage/sprites.js       SM.sprites[kind], SM.spriteDims[kind]
     js/stage/renderer.js
-    js/ui/*.js                page pieces (modes, settings, export, speech, sound)
+    js/ui/*.js                page pieces (modes, settings, voices, speech, sound, export);
+                              voices.js loads before speech.js and settings.js before both
     js/app.js
 
 Each data or art file is a single (function () { ... })() block that
@@ -282,10 +283,36 @@ from app.js by one call SM.ui.start(app) where app is SM.app:
                  word wall (K-2, 3-5, all), read-aloud on/off, voice input on/off, sound on/off,
                  big text, high contrast, allow cartoon gulp (off by default), which packs are on
                  (version 1 had only the core; since 2026-12-30 the Animals and Fantasy packs,
-                 on by default, saved as packsOff). Saved in localStorage under
-                 guyanonymous_story_machine_settings.
-    speech.js    read-aloud with window.speechSynthesis (each committed line and each speech bubble),
-                 voice input with webkitSpeechRecognition where it exists (a microphone button).
+                 on by default, saved as packsOff), and since 2026-12-30 a Voice section
+                 (shown only where speechSynthesis exists): voiceName (the narrator's voice,
+                 picked from the voices installed on the device; "" means the device's usual
+                 voice, and a saved name the device lacks falls back to ""), voicePitch and
+                 voiceSpeed (low / normal / high, slow / normal / fast). The picker fills
+                 again on voiceschanged and is disabled with a note when no voice is
+                 installed. Saved in localStorage under guyanonymous_story_machine_settings.
+    voices.js    SM.ui.voices: who sounds how. The narrator takes the Voice settings
+                 (pitch 0.7 / 1.0 / 1.3, rate 0.7 / 0.9 / 1.15). Every character kind gets a
+                 pitch and rate offset from the narrator and a voice slot: TABLE names about
+                 sixty kinds by hand (boy higher and quicker, man lower, dragon lowest and
+                 slow, robot low and fast, ...); any other kind (packs included) gets an
+                 offset from its gender, size and monster flag plus a hash of its name,
+                 snapped to a grid (pitch -0.6..0.6, rate -0.25..0.35, steps of 0.05, never
+                 0) and moved to the nearest free pair, so no two kinds ever sound the same
+                 and none sounds like the narrator. character(kind, def, installed, settings)
+                 picks a voice from the installed English voices (all voices when there is
+                 no English one), never the narrator's own voice when another exists,
+                 preferring a voice whose name reads as a woman's or a man's to match the
+                 kind's gender, by slot. With one installed voice the kinds still differ by
+                 pitch and rate; with none the voice is null and the browser's default reads.
+    speech.js    read-aloud with window.speechSynthesis: each committed line is read by the
+                 narrator up to the quote, and what a character says is read in that
+                 character's voice when its speech bubble appears (splitSpoken). Word
+                 reading (D45): a click on a word in a finished line reads that word; a
+                 press of one second on a word in the sentence being typed reads it (a
+                 plain click still places the caret); both work with mouse and touch and
+                 whether or not Read aloud is on. Character voices need Read aloud on.
+                 Voice input with webkitSpeechRecognition where it exists (a microphone
+                 button). Pure helpers for tests: wordAt, indexAtX, splitSpoken, spoken.
     sound.js     short stings with WebAudio, no files: appear (pop), walk steps (soft), eat (crunch),
                  OUCH (boing), hug (chime), fall (thud), rain (hiss), each thing's signature phrase
                  of 3 to 5 notes played after it acts (1982 had a tune per thing).
@@ -317,6 +344,12 @@ tests/*.test.js. Each helper adds a test file for its own files:
                             a fake 2d context without throwing, in every state it declares
     tests/ui.test.js        the sentence generator only makes sentences the parser accepts; the GIF
                             and PDF writers produce files with valid headers
+    tests/speech.test.js    the voice table has no two kinds alike; every creature kind, packs
+                            included, gets its own pitch and rate, with one voice, two, many or
+                            none; gender matching and the narrator's voice kept for the narrator;
+                            the word under a caret or a point; a line split between narrator and
+                            speaker; the parser keeps a quote after a comma; sentences are not
+                            split at a mark inside a quote
 
 tests/fakeCanvas.js (lead) gives a fake 2d context that records calls
 and accepts every method, for drawing tests in Node.

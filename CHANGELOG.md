@@ -6,6 +6,48 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Word reading. In a finished line, clicking a word reads it
+  aloud; in the sentence being typed, pressing a word for one second
+  before letting go reads it (a plain click still places the caret).
+  Mouse and touch. Names are read as the voice best can. Works whether
+  or not "Read the story aloud" is on, since a child asks for one word
+  on purpose. (Dave: "For completed sentences, clicking on a word reads
+  the word aloud. For a sentence in progress, click on the word for 1
+  second before releasing and it's read aloud.", "to the best of its
+  ability. like children's names.")
+- 2026-12-30: A Voice section in the settings dialog, shown where the
+  device can speak: who reads (a picker of the voices installed on this
+  device, which is also how the gender changes), pitch low / normal /
+  high and speed slow / normal / fast. Saved with the other settings;
+  changing one says hello in the new voice. A device with no voices
+  says so and reads with the browser's default. (Dave: "Can the voice
+  be changed by users? pitch increased, gender changed?", "pitch
+  decreased.", "just a few choices.", "As well as speed.", "What if
+  it's not opened on a windows computer?")
+- 2026-12-30: Speech practice. When a character says something ("The
+  girl says to the boy, "That was not nice.""), the narrator reads the
+  line up to the quote and the quoted words are read in the speaker's
+  own voice as the speech bubble appears, while the two face each
+  other. Character voices follow "Read the story aloud" so parents and
+  teachers keep one switch for sound. (Dave: "have it read outloud in a
+  different voice than the narators.")
+- 2026-12-30: Default character voices in the new src/js/ui/voices.js.
+  Every kind gets a pitch and speed offset from the narrator (a table
+  for about sixty kinds, a grid rule for the rest, pack creatures
+  included) so no two kinds sound the same and none sounds like the
+  narrator, and a voice from the installed ones that matches the kind's
+  gender where the voice names tell and is never the narrator's own
+  when there is another. One installed voice still gives every kind
+  its own pitch and speed. Documented in docs/08 under voices.js.
+  tests/speech.test.js. (Dave: "figure out default voices for the
+  characters with each different.")
+- 2026-12-30: Fixes found on the way: a comma before the quote ("The
+  girl says to the boy, "That was not nice."") lost the quote; a full
+  stop inside a quote sent the sentence before the closing quote was
+  typed and split a pasted line in two; a line ending with a closing
+  quote got a second full stop. Sentences now end only outside a quote
+  (SM.parser.splitSentences).
+
 - 2026-12-30: The first two word packs, Animals and creatures (96 nouns,
   61 verbs) and Fantasy and magic (78 nouns, 35 verbs), in
   src/js/data/packs/, loaded on top of the core by the new pack loader

@@ -7,7 +7,8 @@
   var KEY = "guyanonymous_story_machine_settings";
   var DEFAULTS = {
     strict: false, band: "all", readAloud: false, voiceInput: false, sound: true,
-    bigText: false, highContrast: false, cartoonGulp: false, wallHidden: false, packsOff: []
+    bigText: false, highContrast: false, cartoonGulp: false, wallHidden: false, packsOff: [],
+    voiceName: "", voicePitch: "normal", voiceSpeed: "normal"
   };
   var listeners = [];
   var app = null;
@@ -140,6 +141,62 @@
     return box;
   }
 
+  // a select whose options are [value, label] pairs, saved under key
+  function choice(parent, key, labelText, pairs) {
+    var sel = document.createElement("select");
+    sel.id = "set_" + key;
+    pairs.forEach(function (pair) {
+      var opt = document.createElement("option");
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      sel.appendChild(opt);
+    });
+    sel.value = SM.settings[key];
+    sel.addEventListener("change", function () { set(key, sel.value); });
+    row(parent, labelText, sel);
+    return sel;
+  }
+
+  // The Voice section: which installed voice reads the story (this is also
+  // how the gender changes), its pitch and its speed, nothing more (D45).
+  // The characters' voices follow from these; see voices.js.
+  function voiceSection() {
+    var box = document.createElement("fieldset");
+    var legend = document.createElement("legend");
+    legend.textContent = "Voice";
+    box.appendChild(legend);
+    var picker = document.createElement("select");
+    picker.id = "set_voiceName";
+    function fill() {
+      var list = SM.ui.speech && SM.ui.speech.voices ? SM.ui.speech.voices() : [];
+      if (SM.ui.voices) list = SM.ui.voices.usable(list);
+      picker.innerHTML = "";
+      var first = document.createElement("option");
+      first.value = "";
+      first.textContent = list.length ? "The device's usual voice" : "No voices are installed on this device";
+      picker.appendChild(first);
+      list.forEach(function (voice) {
+        var opt = document.createElement("option");
+        opt.value = voice.name;
+        opt.textContent = voice.name + (voice.lang ? " (" + voice.lang + ")" : "");
+        picker.appendChild(opt);
+      });
+      picker.disabled = !list.length;
+      // a saved voice that is not on this device falls back to the usual one
+      picker.value = SM.settings.voiceName;
+      if (picker.value !== SM.settings.voiceName) picker.value = "";
+    }
+    fill();
+    if (globalThis.speechSynthesis && globalThis.speechSynthesis.addEventListener) {
+      globalThis.speechSynthesis.addEventListener("voiceschanged", fill);
+    }
+    picker.addEventListener("change", function () { set("voiceName", picker.value); });
+    row(box, "Who reads", picker);
+    choice(box, "voicePitch", "Pitch", [["low", "Low"], ["normal", "Normal"], ["high", "High"]]);
+    choice(box, "voiceSpeed", "Speed", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]]);
+    return box;
+  }
+
   function build() {
     var dialog = SM.ui.dialog("Settings for parents and teachers");
     var body = dialog.body;
@@ -157,7 +214,10 @@
     band.addEventListener("change", function () { set("band", band.value); });
     row(body, "Word wall grade band", band);
 
-    if (globalThis.speechSynthesis) check(body, "readAloud", "Read the story aloud");
+    if (globalThis.speechSynthesis) {
+      check(body, "readAloud", "Read the story aloud");
+      body.appendChild(voiceSection());
+    }
     if (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition) {
       check(body, "voiceInput", "Microphone button to speak a sentence (some browsers send the sound to their maker to turn it into words)");
     }
