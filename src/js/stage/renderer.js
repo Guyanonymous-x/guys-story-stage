@@ -119,6 +119,15 @@
                    { x: ws.x + wi * 32 * u, y: ws.y + 2 * u }, { x: ws.x + wi * 16 * u, y: ws.y + 24 * u + flap }], wingCol);
       }
     }
+    // a worn cape hangs from the shoulders behind the body (the king, the
+    // hero, the vampire); it swings a little with each step
+    var cape = present.cape && col.cape ? col.cape : null;
+    if (cape && !e.hanging) {
+      var cs0 = J.shoulder, cp0 = J.pelvis, swing = Math.sin((time || 0) * 3) * 3 * u + (e.pose === "walk" || e.pose === "run" ? -8 * u : 0);
+      var hem = cp0.y + 24 * u;
+      poly(ctx, [{ x: cs0.x - 14 * u, y: cs0.y - 4 * u }, { x: cs0.x + 14 * u, y: cs0.y - 4 * u },
+                 { x: cp0.x + 22 * u + swing, y: hem }, { x: cp0.x - 20 * u + swing, y: hem }], cape);
+    }
     // back arm
     limb(ctx, J.shoulder, J.elbowB, armW, dk(upperArmCol));
     limb(ctx, J.elbowB, J.handB, armW, dk(skin));
@@ -254,6 +263,21 @@
       for (var fi = -1; fi <= 1; fi++) limb(ctx, { x: J.handF.x + fi * 3.5 * u, y: J.handF.y - 4 * u }, { x: J.handF.x + fi * 4.5 * u, y: J.handF.y - 12 * u }, 4 * u, skin);
     } else {
       disc(ctx, J.handF.x, J.handF.y, 5 * u, skin, true);
+    }
+    // garlic too close: a hand clapped over the nose (D69)
+    if (e.noseUntil > time) disc(ctx, hc.x + r * 0.35, hc.y + r * 0.3, r * 0.4, skin);
+    // the vampire in the sun: the cape pulled up over his head, only the
+    // fangs showing underneath (D69). Hanging upside down to sleep, the cape
+    // wraps the whole body like a bat's wings.
+    if ((e.caped || e.hanging) && cape) {
+      var top = hc.y - r * 1.4, bottom = e.hanging ? Math.max(J.ankleF.y, J.ankleB.y) + 2 * u : J.pelvis.y + 6 * u;
+      var wobble = Math.sin((time || 0) * 6) * 2 * u;
+      poly(ctx, [{ x: hc.x, y: top - 4 * u }, { x: hc.x + r * 1.5 + wobble, y: hc.y + r * 0.2 }, { x: J.pelvis.x + 24 * u, y: bottom },
+                 { x: J.pelvis.x, y: bottom - 6 * u }, { x: J.pelvis.x - 24 * u, y: bottom }, { x: hc.x - r * 1.5 - wobble, y: hc.y + r * 0.2 }], cape);
+      if (e.caped) {
+        poly(ctx, [{ x: hc.x + r * 0.1, y: hc.y + r * 0.95 }, { x: hc.x + r * 0.3, y: hc.y + r * 0.95 }, { x: hc.x + r * 0.2, y: hc.y + r * 1.2 }], "#ffffff");
+        poly(ctx, [{ x: hc.x + r * 0.5, y: hc.y + r * 0.95 }, { x: hc.x + r * 0.7, y: hc.y + r * 0.95 }, { x: hc.x + r * 0.6, y: hc.y + r * 1.2 }], "#ffffff");
+      }
     }
   };
 
@@ -625,6 +649,7 @@
       var e = world.get(b.id);
       if (!e) return;
       var y = self.baseY(world, e) - (e.family === "sky" ? world.height(e) * 0.5 : world.height(e)) - 14 + (e.y || 0);
+      if (e.hangY) y = self.baseY(world, e) + e.hangY - 10;
       self.bubble(ctx, e.x, y, b.text, time - b.born, b.size);
     });
     ctx.restore();
@@ -650,6 +675,12 @@
     var pop = Math.min(1, (time - e.appearT) / 0.4);
     var ps = pop < 1 ? Math.max(0.01, easeOutBack(pop)) : 1;
     ctx.scale(ps * e.facing * (e.wide || 1), ps);
+    if (e.hangY) {
+      // asleep upside down (the vampire with no coffin, D69): the feet grip
+      // the branch and the head hangs below it
+      var hh = world.height(e);
+      ctx.translate(0, e.hangY - hh / 2); ctx.rotate(Math.PI); ctx.translate(0, hh / 2);
+    }
     var alpha = 1;
     if (e.blinkUntil > time) alpha = Math.sin(time * 40) > 0 ? 1 : 0.3;
     if (e.inside) alpha = Math.min(alpha, 0.35);
@@ -741,6 +772,12 @@
         faceFront(ctx, 0, f[1] * k * shrink, f[2] * k * shrink, e, PP.eyesClosed);
         ctx.restore();
       }
+    }
+    if (e.hatColour && e.family !== "biped") {
+      // a hat on a creature that has no head slot for one (the kraken in the pirate captain's hat, D69)
+      var hty = -world.height(e) + (e.y || 0) + 6, hhw = Math.min(26, world.halfWidth(e) * 0.7);
+      rrect(ctx, -hhw, hty - 4, hhw * 2, 6, 2, e.hatColour);
+      rrect(ctx, -hhw * 0.6, hty - 20, hhw * 1.2, 17, 3, e.hatColour);
     }
     ctx.globalAlpha = 1;
     if (e.chute || e.dish) {

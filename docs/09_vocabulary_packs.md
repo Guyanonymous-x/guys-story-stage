@@ -73,7 +73,7 @@ nanny goat (goat); ewe, ram (sheep); boar (warthog); gosling, cygnet
 (croak); tweet, peep, cheep (chirp); yap, yelp (yip); whinny, bray
 (neigh); caw, screech (squawk); snarl (growl).
 
-## Pack 2. Fantasy and magic (78 nouns, 35 verbs, 51 synonyms)
+## Pack 2. Fantasy and magic (80 nouns, 35 verbs, 51 synonyms)
 
 People: mermaid, merman, elf, gnome, dwarf, genie, fairy godmother, tooth
 fairy, snow queen, hero, heroine, squire, jester, sorcerer, prince
@@ -88,7 +88,8 @@ monster, kraken, giant spider, basilisk.
 Things: potion, cauldron, crystal ball, broomstick, magic carpet,
 spellbook, spell, sword, shield, throne, magic mirror, dragon egg, golden
 egg, fairy dust, magic bean, scroll, magic lamp, wishing well, golden
-goose, gold coin, magic ring, poison apple, pumpkin coach, beanstalk.
+goose, gold coin, magic ring, poison apple, pumpkin coach, beanstalk,
+coffin (casket), garlic (D69).
 
 To wear: tiara, helmet, armor, glass slipper.
 

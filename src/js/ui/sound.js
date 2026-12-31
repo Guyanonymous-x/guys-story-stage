@@ -107,6 +107,9 @@
     ding: function () { tone(880, 0, 0.12, "square", 0.3); tone(1760, 0.12, 0.3, "square", 0.3); },
     blip: function () { tone(600, 0, 0.06, "square", 0.3); tone(900, 0.07, 0.08, "square", 0.3); },
     // Friends, family and school (word pack 5): the school bell, two bright clangs
+    // a coffin lid closing, and a genie's wish (D69)
+    creak: function () { tone(160, 0, 0.5, "sawtooth", 0.18, 120); tone(130, 0.3, 0.3, "square", 0.1, 100); },
+    poof: function () { tone(500, 0, 0.1, "sine", 0.3, 900); tone(900, 0.08, 0.3, "triangle", 0.25, 1400); },
     bell: function () { tone(1320, 0, 0.35, "triangle", 0.35); tone(1980, 0, 0.2, "sine", 0.15); tone(1320, 0.3, 0.45, "triangle", 0.3); tone(1980, 0.3, 0.25, "sine", 0.12); }
   };
 

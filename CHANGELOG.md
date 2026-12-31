@@ -6,6 +6,26 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- When the packs meet (D69, 2026-12-31): the surprise interactions for packs 3, 4 and 5
+  with the core, packs 1 and 2 and each other, the first run of the D68 rule. Always on:
+  the vampire and the sun (cape over his head and "The sun, it hurts!" in daylight, fine
+  under a tree, indoors, in the rain or after sunset, "Ahh, much better." when the sun
+  sets, a yawn in the daytime shade), the magic mirror that sees nobody, garlic ("Not
+  garlic!"), the coffin he sleeps in (CREAK, Zzz, "Good evening." on waking, night or an
+  opened lid, hanging upside down from a tree like a bat when there is none, "Excuse me,
+  that is mine." when someone else takes it), and every swimming creature of every pack
+  using the pond or wishing for one. Behind Surprises: the creeper and the cat or dog, the
+  puppy on the slime, the campfire and the creeper, the slime in the pond, the golem and
+  the bully, the golem in quicksand, the wizard's dancing blocks, the unicorn in the mine,
+  the principal pausing the game world, the skeleton off the minecart, the compass by the
+  portal, the zombie at school, the explorer's field notes, the castaway and the
+  gingerbread house, the kraken in the captain's hat, the mermaid and the map, the ice
+  dragon and the volcano, the genie granting wishes, the teacher and the noob's hole, the
+  mirror and the twins, the substitute teacher and the dragon, the campfire toasting held
+  food, the hugged monster, the bully and the lion, and the goat and the mystery meat.
+  New Fantasy pack words coffin (casket) and garlic with sprites; new stings creak and
+  poof. Tests in tests/crosspack.test.js; listed in docs/11 section 9, PDF regenerated.
+
 - Rule: every new word pack gets its surprise interactions (its words combined with the
   core words and every earlier pack's words) built, tested and listed in docs/11 before
   it is published (D68, 2026-12-31). CLAUDE.md Vocabulary, RELEASE_RULES.md R8.

@@ -374,7 +374,8 @@
     p.disc(0, -15, 15, s.body);
     p.disc(0, -15, 11.5, WHITE, true);
     for (var i = 0; i < 4; i++) { var a = i * PI / 2; p.line([cos(a) * 8, -15 + sin(a) * 8, cos(a) * 10.5, -15 + sin(a) * 10.5], 1.2, BLACK); }
-    var needle = s.e && s.e.needle ? (s.e.needle > 0 ? 0 : PI) : s.t * 1.5;
+    // near a portal the needle spins wildly (D69); otherwise it points at treasure or drifts
+    var needle = s.e && s.e.needleSpin ? s.t * 16 : s.e && s.e.needle ? (s.e.needle > 0 ? 0 : PI) : s.t * 1.5;
     p.shape([cos(needle) * 9, -15 + sin(needle) * 9, cos(needle + PI / 2) * 2.5, -15 + sin(needle + PI / 2) * 2.5, cos(needle - PI / 2) * 2.5, -15 + sin(needle - PI / 2) * 2.5], RED, true);
     p.shape([cos(needle + PI) * 9, -15 + sin(needle + PI) * 9, cos(needle + PI / 2) * 2.5, -15 + sin(needle + PI / 2) * 2.5, cos(needle - PI / 2) * 2.5, -15 + sin(needle - PI / 2) * 2.5], NAVY, true);
     p.disc(0, -15, 1.8, s.body, true);
@@ -1633,5 +1634,34 @@
     p.line([-70, -100, -40, -92, -10, -100, 20, -92, 50, -100, 70, -94], 1.2, GREY);
     for (var k = 0; k < 7; k++) p.shape([-66 + k * 22, -98 + (k % 2) * 6, -58 + k * 22, -98 + (k % 2) * 6, -62 + k * 22, -88 + (k % 2) * 6], CRAYON[k % 6], true);
     p.rect(-40, -46, 12, 10, 2, GOLD); p.bar(-34, -46, -34, -36, 2, RED); p.rect(28, -44, 10, 8, 2, BLUE); p.bar(33, -44, 33, -36, 2, YELLOW);
+  });
+
+  // ---------- the vampire's things (Fantasy pack, D69) ----------
+  // a coffin lying on the ground, lid closed with a silver cross-bar, or
+  // open with the lid standing up behind and the dark inside showing
+  thing("coffin", { hw: 50, h: 40, face: [0, -22, 8], seat: 14 }, BLACK, function (p, s) {
+    var wood = s.body, trim = SILVER;
+    if (s.st.open) {
+      p.shape([-46, -30, -40, -78, 40, -78, 46, -30], dark(wood, 0.1));
+      p.rect(-38, -72, 76, 38, 2, "#3a2a44");
+      p.line([-20, -76, 20, -76], 2, trim);
+      p.shape([-48, -14, -40, -34, 40, -34, 48, -14, 44, 0, -44, 0], wood);
+      p.rect(-40, -30, 80, 12, 2, "#5a3f6b");
+    } else {
+      p.shape([-48, -14, -40, -40, 40, -40, 48, -14, 44, 0, -44, 0], wood);
+      p.line([-30, -27, 30, -27], 3, trim);
+      p.line([0, -36, 0, -18], 3, trim);
+      p.line([-44, -14, 44, -14], 1.4, dark(wood, 0.4));
+    }
+    p.rect(-36, -3, 10, 4, 1, trim, true);
+    p.rect(26, -3, 10, 4, 1, trim, true);
+  });
+  // a bulb of garlic: white cloves with a dry stalk
+  thing("garlic", { hw: 12, h: 26, face: [0, -11, 5] }, WHITE, function (p, s) {
+    p.shape([-11, -6, -12, -14, -6, -22, 0, -24, 6, -22, 12, -14, 11, -6, 6, 0, -6, 0], s.body);
+    p.line([-4, -1, -5, -20], 1.2, dark(s.body, 0.15));
+    p.line([4, -1, 5, -20], 1.2, dark(s.body, 0.15));
+    p.line([0, -24, 1, -34], 2.4, "#b9a66b");
+    p.line([0, -24, -3, -31], 1.6, "#b9a66b");
   });
 })();

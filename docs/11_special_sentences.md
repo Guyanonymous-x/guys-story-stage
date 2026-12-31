@@ -387,7 +387,126 @@ plain animation or a refusal.
 - The boy plants the dog. -- The dog is planted and pops back out of the
   ground with a "Pfft." A seed stays planted.
 
+## 9. When the packs meet (Surprises, except where marked always on)
+
+Words from different packs, or a pack word next to a core word, that make
+their own small scene (D69). The vampire's rules and the swimmers' pond
+rule are plain consequences and always on; the rest sit behind Surprises.
+
+The vampire and the sun (always on):
+
+- The vampire stands in the sun. -- In full daylight the vampire pulls his
+  cape over his head, moans "The sun, it hurts!" once (not again until a
+  new day), and shuffles toward the nearest tree when nothing else is
+  asked of him. Nothing burns; nobody is hurt.
+- It is daytime. The vampire hides under the tree. -- Under or right beside
+  any tree, or the enchanted forest, he is fine and uncovered. Inside any
+  building he has gone into also counts as shade, and so do rain and storm
+  clouds (It rains.).
+- The sun set. The vampire comes out. -- When the sun sets or night falls he
+  throws the cape back with a happy "Ahh, much better." Sunset, night and
+  sunrise are all soft enough for him.
+- The vampire hides under the tree. (daytime) -- In the shade by day he is
+  sleepy: one "Yaaawn." and heavy eyes until night.
+- The vampire looks in the magic mirror. -- The mirror shows nobody and says
+  so: "Mirror mirror... I see nobody." Any other mirror does the same.
+- The boy holds the garlic. The boy walks to the vampire. -- Garlic (a new
+  food word in the Fantasy pack) held or lying near him: "Not garlic!", a
+  hand over his nose, and he backs away while it is close.
+
+The vampire's coffin (always on; coffin is a new Fantasy pack thing, also
+casket):
+
+- There is a coffin. The vampire sleeps. -- He walks to the coffin, climbs
+  in, the lid closes with a soft CREAK and "Zzz" rises from the crack.
+- The vampire wakes up. / It is nighttime. / The girl opens the coffin. --
+  Any of these lifts the lid and he sits up: "Good evening."
+- There is a tree. The vampire sleeps. -- With no coffin he flies up and
+  hangs upside down from the tree (or the top edge of the nearest
+  building), wrapped in his cape like a bat, snoring: "No coffin? This
+  will do." Night, waking up or any new order brings him down. With nothing
+  to hang from, he lies down like anyone else.
+- The boy sleeps in the coffin. -- Anyone may sleep in the coffin. If the
+  vampire is about he comes over, taps the lid, and says "Excuse me, that
+  is mine." The sleeper wakes when anyone opens the lid: "Good morning."
+
+Water (always on, D63): every swimming creature of every pack (the
+goldfish, the otter, the mermaid, the sea serpent, the kraken, the
+piranha, the diver and the rest) told to swim, paddle, dive or splash uses
+the pond, pool, lake, river, sea, moat or puddle on stage, and with no
+water says "I wish there was a pond to swim in." Creatures that live in
+water (fish, the kraken, the mermaid, the sea serpent) make the wish on
+arrival if the stage is dry; land animals that can swim, like the
+crocodile, do not.
+
+Building and game worlds meet the core and the animals:
+
+- The creeper walks to the cat. -- A cat hisses ("HISS!") or a dog barks
+  ("WOOF!") before the fuse starts, and the creeper hops back: "Sorry,
+  sorry." No boom.
+- The puppy jumps on the slime. -- A puppy, kitten or other small pet lands
+  on a slime and bounces three times ("Boing!") instead of splitting it.
+  The slime: "Again?"
+- There is a campfire. The creeper is here. (beside it) -- A lit campfire
+  lights a creeper's fuse by itself: SSSS, then its harmless confetti boom.
+- There is a pond. The slime swims. -- A slime in water comes apart in
+  bubbles and gathers itself on the bank, wet and dizzy: "Whoa. Dizzy."
+- The golem is here. The bully is here. (near someone) -- The golem steps
+  between the bully and whoever he is near, hand up: "BE KIND." The bully
+  turns kind: "Okay. Sorry."
+- There is quicksand. The golem is here. (in it) -- A golem in quicksand
+  sinks to its knees, says "Hm.", and steps out unbothered.
+- The wizard casts a spell on the block. -- Every block on stage dances with
+  sparks ("Dance, blocks, dance!") and restacks itself into one column.
+- The unicorn enters the mine. (with ore) -- The ore glows and turns to
+  diamonds.
+- The principal enters the game world. -- "Ahem." and the whole game pauses
+  with PAUSED across the stage.
+- The skeleton rides the minecart. -- At the end of the ride the skeleton
+  comes off in a heap, "RATTLE RATTLE!", then stands and counts: "All my
+  bones. Phew."
+- The compass is here. There is a portal. -- Near a portal the compass
+  needle spins wildly.
+- The zombie enters the classroom. (with a teacher) -- The zombie sits, puts
+  a hand up and asks "Braaains?" The teacher: "Not today."
+
+Adventure meets fantasy and the animals:
+
+- The explorer finds the creeper. -- Field notes: "A green pillar. It
+  hisses!" The creeper hisses and nothing more. The explorer finds the
+  lion. -- "A wild lion! Fascinating." and the animal looks proud.
+- The castaway eats the gingerbread house. -- "Saved! And delicious." The
+  house stays standing.
+- The pirate captain walks to the kraken. -- The kraken takes the captain's
+  hat and wears it. "That's my hat!" "GLUB."
+- The mermaid reads the treasure map. -- "X marks the... sea?" and she
+  points at the nearest water.
+- The ice dragon walks to the volcano. The volcano erupts. -- "FREEZE!"
+  The eruption turns to an ice sculpture: "Brr. An ice sculpture!"
+- The genie is here. The castaway escapes. -- Any wish on stage (a raft to
+  escape on, a pond to swim in, a portal) is granted: "Your wish is
+  granted! POOF!" and the thing appears. "Thank you!"
+- The noob digs. (with a teacher) -- When the noob falls in his own hole,
+  the teacher asks "Did you read the instructions?"
+
+Friends, family and school meet the rest:
+
+- The twins look in the mirror. -- The mirror gives up: "Mirror mirror,
+  which is which?" One twin: "I'm me!"
+- The substitute teacher says hello to the dragon. -- Every dragon is "Dave"
+  too: "Hello, Dave." "I'm not Dave!"
+- The boy holds the apple. The boy walks to the campfire. -- Anything held
+  near a lit campfire gets toasted, with sparks: "Mmm. Toasty."
+- The boy hugs the troll. -- A hugged monster (troll, ogre, goblin, yeti and
+  the rest) blushes: "Nobody ever hugs me."
+- The bully teases the lion. -- A big or growly animal roars back, the bully
+  shivers, says "Eep! Sorry!" and is kind from then on.
+- The goat eats the mystery meat. -- Goats and pigs love it: "Yum!" The
+  lunch lady, if she is there: "Finally! Someone likes it." Everyone else
+  still says "Ew. No thanks."
+
 ## Switching surprises off
 
-Settings has a Surprises checkbox. With it off, sections 4 to 8 give the
-plain animation only; sections 1 to 3 always work.
+Settings has a Surprises checkbox. With it off, sections 4 to 9 give the
+plain animation only; sections 1 to 3 always work, and so do the vampire's
+rules and the swimmers' pond rule in section 9.

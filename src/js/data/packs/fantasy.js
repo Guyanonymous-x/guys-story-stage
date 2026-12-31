@@ -33,7 +33,7 @@
     monster("imp", "3", "red", { heightMul: 0.5, sound: "TEE-HEE", features: ["pointyEars", "horns"] });
     monster("cyclops", "3", "tan", { heightMul: 1.7, sound: "HRMM", features: ["oneEye"], plural: "cyclopes" });
     monster("werewolf", "2", "brown", { heightMul: 1.2, sound: "AWOOO", plural: "werewolves" });
-    person("vampire", "m", "2", "white", "black", "black", "black", { wear: { cape: "black" }, sound: "BLAH", features: ["fangs"] });
+    person("vampire", "m", "2", "white", "black", "black", "black", { wear: { cape: "black" }, sound: "BLAH", features: ["fangs"], vampire: true });
     person("zombie", "n", "2", "lime", "brown", "grey", "brown", { sound: "BRAINS", features: ["zombie"] });
     person("skeleton", "n", "2", "white", null, "white", "white", { features: ["bald", "bones"], sound: "RATTLE", wear: { shoes: "white" } });
     person("mummy", "n", "2", "cream", null, "cream", "cream", { features: ["bald", "wrapped"], sound: "MMMPH", wear: { shoes: "cream" }, plural: "mummies" });
@@ -47,7 +47,7 @@
     beast("sphinx", "4", 1.2, "gold", ["mane", "human", "wings"], "RIDDLE", { plural: "sphinxes" });
     bird("phoenix", "2", "orange", "SCREE", { glows: true, plural: "phoenixes", synonyms: ["firebird"] });
     bird("thunderbird", "4", "navy", "BOOM");
-    critter("sea serpent", "crawler", "2", 1.4, "teal", "HISS", { swims: true, monster: true, synonyms: ["sea snake"] });
+    critter("sea serpent", "crawler", "2", 1.4, "teal", "HISS", { swims: true, monster: true, seaDweller: true, synonyms: ["sea snake"] });
     critter("sea monster", "octopus", "1", 1.5, "teal", "GLUB", { swims: true, monster: true });
     critter("kraken", "octopus", "3", 1.8, "purple", "RUMBLE", { swims: true, monster: true });
     critter("giant spider", "spider", "2", 1.4, "black", "SKITTER", { monster: true });
@@ -55,6 +55,10 @@
 
     // ---------- magic things ----------
     prop("potion", "1", 0.6, "purple", { drinkable: true, container: true, states: ["open"] });
+    // the vampire's things (D69): he sleeps in a coffin, and garlic sends him
+    // backing away with a hand over his nose
+    prop("coffin", "2", 1.6, "black", { container: true, states: ["open"], coffin: true, synonyms: ["casket", "vampire's coffin", "vampire coffin"] });
+    prop("garlic", "1", 0.5, "white", { edible: true, garlic: true, synonyms: ["garlic bulb", "clove of garlic", "garlic clove"] });
     prop("cauldron", "2", 1.0, "black", { container: true, states: ["open"] });
     prop("crystal ball", "2", 0.6, "skyblue", { glows: true });
     prop("broomstick", "1", 1.2, "tan", { rideable: true, flies: true, synonyms: ["flying broom", "witch's broom"] });

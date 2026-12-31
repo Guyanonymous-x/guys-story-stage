@@ -478,6 +478,51 @@ bottom of each day. Nothing here is undone without a newer entry.
   make sure everything is added correctly to the app, and that it gets
   pushed, published, released, a live version etc.": packs 6 to 15 wait.
 
+- D69. When the packs meet: the vampire, the water creatures and the
+  cross-pack surprises (2026-12-31: "does the vampire with the sun out
+  burst into flame? or hide under his cape  moaning, "The Sun, it hurts".
+  would he be fine standing uunder the tree?"; "do the swimming/water
+  creatures use the pond/pool?"; "does he sleep only in a coffin too?";
+  "what you're listing fits the spirit of what these extras add to the
+  fun for young writers"). The vampire never burns. In full daylight he
+  pulls his cape over his head, moans "The sun, it hurts!" once and
+  shuffles toward the nearest tree; under or beside a tree, inside a
+  building, under rain or storm clouds, or at sunset, night and sunrise
+  he is fine and uncovered, and when the sun sets he throws the cape back
+  with "Ahh, much better." In the shade by day he yawns and is sleepy.
+  The magic mirror sees nobody when he looks; garlic (a new Fantasy pack
+  food) held or placed near him gets "Not garlic!", a hand over his nose
+  and a step back. He sleeps only in a coffin (a new Fantasy pack thing,
+  also casket): the lid creaks shut and Zzz rises; waking up, night
+  falling or anyone opening the lid sits him up with "Good evening."
+  With no coffin he hangs upside down from a tree or roof edge like a
+  bat: "No coffin? This will do." Anyone else may sleep in the coffin;
+  he taps the lid: "Excuse me, that is mine." All of this is always on,
+  like the swimmers' wish (D63). Every swimming creature of every pack
+  uses the pond, pool, lake, river, sea, moat or puddle on stage and
+  wishes for one when there is none; creatures that live in water wish on
+  arrival to a dry stage. Behind Surprises, the packs meet each other and
+  the core: a cat or dog sends the creeper off with "Sorry, sorry."; a
+  puppy bounces on the slime; a campfire lights a creeper's fuse; a slime
+  dissolves in the pond and gathers itself on the bank; the golem stands
+  between the bully and his target ("BE KIND."); the golem in quicksand
+  says "Hm." and steps out; the wizard's spell makes the blocks dance and
+  restack; the unicorn in the mine turns ore to diamonds; the principal
+  pauses the game world; the skeleton rattles apart off the minecart; the
+  compass spins near a portal; the zombie at school asks "Braaains?"
+  ("Not today."); the explorer takes notes on creepers and wild animals;
+  the castaway eats the gingerbread house ("Saved! And delicious."); the
+  kraken wears the pirate captain's hat ("That's my hat!"); the mermaid
+  reads the map toward the sea; the ice dragon freezes the eruption; a
+  genie grants any wish on stage with POOF; the teacher asks the noob in
+  his hole "Did you read the instructions?"; the mirror cannot tell the
+  twins apart; the substitute teacher calls every dragon "Dave"; the
+  campfire toasts whatever is held near it; a hugged monster blushes
+  ("Nobody ever hugs me."); the bully who teases a big animal gets a roar
+  and turns kind; goats and pigs love the mystery meat. Each has a test in
+  tests/crosspack.test.js and a line in docs/11 section 9. This is the
+  first run of the D68 rule for packs 3, 4 and 5.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

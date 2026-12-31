@@ -165,6 +165,14 @@
               e.kind === "balloon" || e.kind === "kite" || e.kind === "plane" || e.kind === "rocket" || e.family === "sky" ||
               (e.held && this.get(e.held) && this.get(e.held).kind === "balloon"));
   };
+  // a pack creature that lives in water (fish, octopuses, the mermaid, the
+  // sea serpent): on a stage with no water it wishes for a pond on arrival
+  function waterDweller(def, kind) {
+    if (!def || !def.swims || !isCreature(def)) return false;
+    var inPack = Object.keys((SM.data && SM.data.packs) || {}).some(function (name) { return !!(SM.data.packs[name].nouns || {})[kind]; });
+    if (!inPack) return false;
+    return def.family === "swimmer" || def.family === "octopus" || (def.features || []).indexOf("tail") >= 0 || def.seaDweller === true;
+  }
   World.prototype.canSwim = function (e) {
     var d = e.def || {};
     return !!(d.swims || e.family === "swimmer" || d.water || e.kind === "duck" || e.kind === "frog" || e.kind === "boat" || e.kind === "ship");
@@ -258,6 +266,7 @@
       if (def.time) this.setSky(def.time);
       if (def.water) e.animate = false;
       if (def.party || def.bully || def.hardToFind || def.lunchLady) this.friendArrives(e);
+      if (waterDweller(def, cmd.kind) && !this.entities.some(function (o) { return o.alive && o.def.water; })) this.running.push(this.wishForWaterTask(e));
     }
     this.applySpec(e, cmd);
     return e;
@@ -1023,6 +1032,8 @@
     if (mover.onTop && !mover.riding) mover.onTop = null;
     // a thing being carried wriggles free before it goes anywhere
     if (mover.heldBy) this.release(mover);
+    if (mover.hanging) this.unhang(mover, null);
+    if (mover.coffinId) this.leaveCoffin(mover, null);
     if (mover.inside && prep !== "into" && prep !== "in") mover.inside = null;
     mover.following = null; mover.fleeing = null; mover.behind = null;
     if (dir === "down") mover.hover = false;
@@ -2531,7 +2542,7 @@
       var e = c.e, self = c.self;
       var raft = self.nearest(e, raftLike);
       if (raft) { c.run = self.makeMove(e, { type: "move", id: e.id, gait: "run", to: { target: raft.id, prep: "onto" }, speed: 1 }); c.raft = raft; return; }
-      if (e.def.castaway && isCreature(e.def)) { self.running.push(self.wishTask(e, "I wish there was a raft to escape on.")); c.done = true; return; }
+      if (e.def.castaway && isCreature(e.def)) { self.running.push(self.wishTask(e, "I wish there was a raft to escape on.", "raft")); c.done = true; return; }
       c.edgeX = e.x > W / 2 ? W + 70 : -70;
       self.setPose(e, "run");
     },
@@ -3257,7 +3268,7 @@
       var e = c.e, self = c.self;
       var portal = self.nearest(e, function (o) { return o.kind === "portal" || o.def.portal; });
       if (!portal && L.nouns.portal) { portal = self.spawn({ type: "spawn", id: "portal_" + (self.order++), kind: "portal", parts: {}, scale: 1 }); if (portal) { portal.x = clampX(e.x + e.facing * 90); portal.appearT = self.time; } }
-      if (!portal) { self.running.push(self.wishTask(e, "I wish there was a portal.")); c.done = true; return; }
+      if (!portal) { self.running.push(self.wishTask(e, "I wish there was a portal.", "portal")); c.done = true; return; }
       c.portal = portal; portal.state.glowing = true; portal.state.open = true; portal.state.lit = true;
       self.spray("spark", portal.x, G - self.height(portal) / 2, 10, 30, 40); self.sting("glitter");
       c.walk = self.makeMove(e, { type: "move", id: e.id, gait: "walk", to: { target: portal.id, prep: "to" }, speed: 1 });
@@ -3430,6 +3441,20 @@
           return;
         }
         var near = people.some(function (p) { return Math.abs(p.x - e.x) < self.halfWidth(p) + self.halfWidth(e) + 24 && !p.inFlight; });
+        if (self.surprises()) {
+          // a cat hisses or a dog barks first, and the creeper backs off: "Sorry, sorry." (D69)
+          var pet = near ? self.nearest(e, function (p) { return (CATS[p.kind] || DOGS[p.kind]) && !p.hidden && !p.heldBy && Math.abs(p.x - e.x) < self.halfWidth(p) + self.halfWidth(e) + 24; }) : null;
+          if (pet && e.sorryAt && time - e.sorryAt < 12) { near = false; e.cooldown = 2; }
+          else if (pet) {
+            near = false; e.cooldown = 4; e.face = "scared"; e.sorryAt = time;
+            pet.face = "angry"; pet.facing = e.x >= pet.x ? 1 : -1; self.bubble(pet, CATS[pet.kind] ? "HISS!" : "WOOF!", 1.2, "big");
+            self.bubble(e, "Sorry, sorry.", 1.4); self.sting("hiss");
+            self.running.push(self.arcTask(e, clampX(e.x + (e.x >= pet.x ? 1 : -1) * 150), 0, 0.5, 30, null));
+            self.running.push(self.timedTask(pet, function (el) { if (el < 1.4) return false; if (pet.alive && pet.face === "angry") pet.face = "proud"; return true; }));
+          }
+          // a campfire lights a creeper's fuse by itself
+          if (!near && fires.some(function (f) { return Math.abs(f.x - e.x) < self.halfWidth(f) + self.halfWidth(e) + 10 && !f.heldBy; })) near = true;
+        }
         if (near) { e.state.fuse = true; e.fuseLeft = 1.5; e.face = "surprised"; self.sting("hiss"); self.bubble(e, "SSSS", 1.4); }
       }
       if (e.def.tnt) {
@@ -3470,7 +3495,11 @@
       begin: jump.begin,
       update: function (c, el, dt) {
         var done = jump.update(c, el, dt);
-        if (done && c.landOn && c.landOn.alive && c.landOn.def.slime && !c.split) { c.split = true; c.e.onTop = null; c.e.y = 0; c.e.x = clampX(c.landOn.x + c.e.facing * 40); c.self.splitSlime(c.landOn); }
+        if (done && c.landOn && c.landOn.alive && c.landOn.def.slime && !c.split) {
+          c.split = true;
+          if (SMALL_PETS[c.e.kind] && c.self.surprises()) { c.self.running.push(c.self.bounceOnSlimeTask(c.e, c.landOn)); return true; }
+          c.e.onTop = null; c.e.y = 0; c.e.x = clampX(c.landOn.x + c.e.facing * 40); c.self.splitSlime(c.landOn);
+        }
         return done;
       }
     };
@@ -4143,7 +4172,7 @@
   // card given is a card received, teasing brings the sad cloud
   var WRONG_NAMES = ["Dave", "Bartholomew", "Susan", "Kevin", "Mildred", "Gerald"];
   function wrongName(t) {
-    if (t.kind === "dog") return "Dave";
+    if (t.kind === "dog" || /dragon$/.test(t.kind)) return "Dave";
     return WRONG_NAMES[(t.kind.length + (t.name || "").length) % WRONG_NAMES.length];
   }
   World.prototype.otherTwin = function (e) {
@@ -4219,7 +4248,7 @@
     EFFECTS.eat = {
       begin: function (c) {
         var t = c.target, e = c.e, self = c.self;
-        if (t && t !== e && t.def.mystery) {
+        if (t && t !== e && t.def.mystery && !(LIKES_MYSTERY[e.kind] && self.surprises())) {
           e.face = "silly"; self.setPose(e, "shake");
           self.bubble(e, "Ew. No thanks.", 1.6);
           if (t.heldBy === e.id) self.release(t);
@@ -4288,6 +4317,8 @@
       if (stopsIt && !stopped && target.alive) { stopIt(); return; }
       if (target && target.alive && target !== e && Math.abs(target.x - e.x) > 2 && !target.heldBy) e.facing = target.x >= e.x ? 1 : -1;
       if (e.pose === "sleep" && verb !== "sleep" && verb !== "dream") self.setPose(e, "stand");
+      if (e.hanging && verb !== "sleep" && effectName !== "wake") self.unhang(e, null);
+      if (e.coffinId && verb !== "sleep" && verb !== "dream" && effectName !== "wake") self.leaveCoffin(e, null);
       if (cmd.bow) { self.setPose(e, "bow"); e.bowUntil = self.time + 0.7; }
       effect.begin(c);
       if (WAKE_LINES[verb]) self.wakeThing(e, verb);
@@ -4437,19 +4468,32 @@
   // Swimming with no water on the stage at all (D63, Dave: "the swimmers with
   // no water say, I wish there was a pond to swim in."): a look each way,
   // then the wish. Always on. Naming the water in the next sentence adds it.
-  World.prototype.wishForWaterTask = function (e) { return this.wishTask(e, "I wish there was a pond to swim in."); };
+  World.prototype.wishForWaterTask = function (e) { return this.wishTask(e, "I wish there was a pond to swim in.", "pond"); };
   // the same look each way and wish, in other words (D65: a castaway with
   // no raft says "I wish there was a raft to escape on.")
-  World.prototype.wishTask = function (e, text) {
-    var self = this, facing = e.facing, wished = false;
+  // With Surprises on and a genie on the stage, a wish for a thing (kind)
+  // is granted: "Your wish is granted! POOF!" and the thing appears (D69).
+  World.prototype.wishTask = function (e, text, kind) {
+    var self = this, facing = e.facing, wished = false, granted = false;
     this.setPose(e, "stand");
     return this.timedTask(e, function (el) {
       if (!e.alive) return true;
       if (el < 0.5) e.facing = -facing;
       else if (el < 1.0) e.facing = facing;
       else if (!wished) { wished = true; e.face = "sad"; self.bubble(e, text, 2.6); }
+      if (wished && !granted && el > 2.0 && kind && L.nouns[kind] && self.surprises()) {
+        granted = true;
+        var genie = self.nearest(e, function (o) { return o.kind === "genie" && !o.hidden; });
+        if (genie) {
+          genie.facing = e.x >= genie.x ? 1 : -1; self.setPose(genie, "wave"); genie.face = "happy"; genie.handUpUntil = self.time + 1.4;
+          self.bubble(genie, "Your wish is granted! POOF!", 2.0, "big"); self.sting("poof");
+          var gift = self.spawn({ type: "spawn", id: kind + "_" + (self.order++), kind: kind, parts: {}, scale: 1 });
+          if (gift) { gift.x = clampX(e.x + e.facing * (self.halfWidth(e) + self.halfWidth(gift) + 30)); gift.appearT = self.time; self.puff(gift.x, G - self.height(gift) / 2); self.spray("spark", gift.x, G - self.height(gift), 8, self.halfWidth(gift), 40); }
+          e.face = "happy"; self.bubble(e, "Thank you!", 1.4);
+        }
+      }
       if (el < 3.0) return false;
-      e.face = "neutral";
+      if (e.face === "sad") e.face = "neutral";
       return true;
     });
   };
@@ -4474,12 +4518,21 @@
         var near = null, best = Infinity;
         treasures.forEach(function (t) { var d = Math.abs(t.x - e.x); if (d < best) { best = d; near = t; } });
         e.needle = near ? (near.x >= e.x ? 1 : -1) : 0;
+        // a portal nearby sends the needle spinning (D69)
+        e.needleSpin = self.surprises() && self.entities.some(function (o) { return o.alive && o.kind === "portal" && Math.abs(o.x - e.x) < 150; });
       }
       if (!sands.length && !e.inQuicksand) return;
       if (!isCreature(e.def) || e.heldBy || e.inFlight || e.onTop || e.inside || e.hidden || (e.y || 0) < -2) return;
       var inSand = sands.some(function (q) { return Math.abs(q.x - e.x) < self.halfWidth(q) * 0.8; });
       var still = !MOVE_POSES[e.pose] && e.pose !== "jump";
-      if (inSand && still) {
+      if (inSand && still && e.def.golem && self.surprises()) {
+        // a golem sinks halfway, says "Hm.", and steps out unbothered (D69)
+        if (!e.inQuicksand) { e.inQuicksand = true; e.sandT = 0; }
+        e.sandT += dt;
+        if (e.sandT < 2.5) e.sunk = Math.min(0.4, (e.sunk || 0) + dt * 0.2);
+        else if (!e.sandSaid) { e.sandSaid = true; self.bubble(e, "Hm.", 1.2); }
+        else if (e.sandT > 3.5) { var q0 = sands[0], side = e.x >= q0.x ? 1 : -1; e.x = clampX(q0.x + side * (self.halfWidth(q0) + self.halfWidth(e))); e.sunk = 0; e.inQuicksand = false; e.sandSaid = false; self.puff(e.x, G - 10); }
+      } else if (inSand && still) {
         if (!e.inQuicksand) { e.inQuicksand = true; e.face = "scared"; self.bubble(e, "Help! Quicksand!", 1.8); }
         e.sunk = Math.min(0.85, (e.sunk || 0) + dt * 0.12);
       } else if (e.inQuicksand) {
@@ -4524,6 +4577,7 @@
   // A habit is a task flagged habit: true: it never counts as busy, and the
   // next command drops it at once. Only with the Surprises switch on.
   var CATS = { cat: 1, kitten: 1 };
+  var DOGS = { dog: 1, puppy: 1 };
   var HORSEY = { horse: 1, pony: 1, cow: 1, zebra: 1, donkey: 1, camel: 1, llama: 1, alpaca: 1, deer: 1, goat: 1, sheep: 1 };
   var FROGS = { frog: 1, toad: 1 };
   var DREAMS = {
@@ -4734,6 +4788,8 @@
     this.wildRules(dt);
     this.gameRules(dt);
     this.friendRules(dt);
+    this.vampireRules(dt);
+    this.meetRules(dt);
     if (this.skyK < 1) this.skyK = Math.min(1, this.skyK + dt / 2.5);
     // held things follow hands; blends advance; followers follow
     this.entities.forEach(function (e) {
@@ -5065,6 +5121,552 @@
       return false;
     });
   };
+
+  // ---------- when the packs meet (D69) ----------
+  // Dave (2026-12-31): "does the vampire with the sun out burst into flame?
+  // or hide under his cape moaning, 'The Sun, it hurts'. would he be fine
+  // standing under the tree?" He hides under his cape, moans once, shuffles
+  // to the shade and is fine under a tree, indoors, in the rain or after
+  // sunset; nothing burns. "does he sleep only in a coffin too?" Yes: with a
+  // coffin he climbs in and the lid creaks shut; with none he hangs upside
+  // down from a branch like a bat. A mirror shows nobody, garlic sends him
+  // backing off with a hand over his nose. The vampire's rules are always
+  // on. Below them, the cross-pack surprises (Surprises switch): creepers
+  // and cats, zombies at school, the kraken in the captain's hat and more.
+  function treeLike(o) {
+    return !!(o && o.alive && (o.kind === "tree" || o.def.shape === "tree" || o.def.drawAs === "tree" || o.kind === "enchanted forest" || o.def.forest));
+  }
+  function isBuilding(o) { return !!(o && o.alive && o.family === "scenery" && o.def.container && !treeLike(o) && o.kind !== "hole"); }
+  function isMirror(o) { return !!(o && o.alive && (o.kind === "mirror" || o.def.drawAs === "mirror")); }
+  var SMALL_PETS = { cat: 1, kitten: 1, dog: 1, puppy: 1, bunny: 1, hamster: 1, mouse: 1, chick: 1, duckling: 1 };
+  var LIKES_MYSTERY = { goat: 1, pig: 1, piglet: 1, warthog: 1, "goat kid": 1 };
+  // out of the sun: night, sunset or sunrise, storm clouds, indoors, behind
+  // or right beside a tree
+  World.prototype.shaded = function (e) {
+    var self = this;
+    if (this.sky !== "day" || this.weather === "rain" || this.weather === "storm") return true;
+    if (e.inside || e.hidden) return true;
+    if (e.behind && treeLike(this.get(e.behind))) return true;
+    return this.entities.some(function (o) { return treeLike(o) && !o.hidden && Math.abs(o.x - e.x) < self.halfWidth(o) * 1.1 + self.halfWidth(e); });
+  };
+  World.prototype.vampireRules = function (dt) {
+    var self = this, sky = this.sky, time = this.time;
+    var day = sky === "day" && this.weather !== "rain" && this.weather !== "storm";
+    var nightFell = sky === "night" && this.lastSky !== "night";
+    this.lastSky = sky;
+    this.entities.forEach(function (e) {
+      if (!e.alive || !e.def.vampire) return;
+      // asleep in the coffin or hanging from a branch: Zzz, until night falls
+      if (e.coffinId || e.hanging) {
+        if (e.coffinId && !self.get(e.coffinId)) { e.coffinId = null; e.inside = null; self.setPose(e, "stand"); return; }
+        if (nightFell) { if (e.coffinId) self.leaveCoffin(e, "Good evening."); else self.unhang(e, "Good evening."); return; }
+        if (!e.nextZ || time > e.nextZ) { e.nextZ = time + 2.2; self.bubble(e, "Zzz", 1.6, "thought"); }
+        return;
+      }
+      if (e.hidden) return;
+      var still = !self.hasTask(e) && !e.heldBy && !e.riding && !e.inFlight && !e.onTop && !SIT_POSES[e.pose];
+      var sunlit = day && !self.shaded(e);
+      if (sunlit) {
+        if (!e.caped) { e.caped = true; e.face = "sad"; if (!e.moaned) { e.moaned = true; self.bubble(e, "The sun, it hurts!", 1.8); } }
+        // shuffles toward the nearest tree when nothing else is asked of him
+        var shade = still ? self.nearest(e, function (o) { return treeLike(o) && !o.hidden; }) : null;
+        if (shade) {
+          var dx = shade.x - e.x;
+          e.facing = dx > 0 ? 1 : -1; e.x += sign(dx) * Math.min(Math.abs(dx), 45 * dt); e.phase += dt * 4;
+          if (e.pose !== "walk") self.setPose(e, "walk");
+          e.shuffling = true;
+        }
+      } else {
+        if (e.shuffling) { e.shuffling = false; if (e.pose === "walk") self.setPose(e, "stand"); }
+        if (e.caped) {
+          e.caped = false;
+          if (!day) { e.face = "happy"; self.bubble(e, "Ahh, much better.", 1.6); }
+          else if (e.face === "sad") e.face = "neutral";
+        }
+        // daytime in the shade still makes him sleepy: one yawn, heavy eyes
+        if (day) {
+          if (!e.yawned && (still || e.pose === "hide")) { e.yawned = true; self.bubble(e, "Yaaawn.", 1.2, "small"); if (still) { self.setPose(e, "yawn"); e.yawnUntil = time + 1.2; } }
+          if (e.face === "neutral") e.face = "sleepy";
+        }
+      }
+      if (!day) { e.moaned = false; if (e.yawned) { e.yawned = false; if (e.face === "sleepy") e.face = "neutral"; } }
+      if (e.yawnUntil && time > e.yawnUntil) { e.yawnUntil = 0; if (e.pose === "yawn") self.setPose(e, "stand"); }
+      // garlic held or lying near: "Not garlic!", a hand over the nose, and he backs away
+      var garlic = self.nearest(e, function (o) { return o.def.garlic && !o.hidden && o.heldBy !== e.id; });
+      var reach = garlic ? self.halfWidth(e) + self.halfWidth(garlic) + 50 : 0;
+      if (garlic && Math.abs(garlic.x - e.x) < reach) {
+        if (!e.garlicked) { e.garlicked = true; e.noseUntil = time + 2.2; e.face = "scared"; self.bubble(e, "Not garlic!", 1.6); }
+        if (still) {
+          var away = e.x >= garlic.x ? 1 : -1;
+          e.x = clampX(e.x + away * 90 * dt); e.facing = -away; e.phase += dt * 6;
+          if (e.pose !== "walk") self.setPose(e, "walk");
+          e.backing = true;
+        }
+      } else if (e.garlicked && (!garlic || Math.abs(garlic.x - e.x) > reach + 40)) { e.garlicked = false; if (e.face === "scared") e.face = "neutral"; }
+      if (e.backing && (!garlic || Math.abs(garlic.x - e.x) >= reach)) { e.backing = false; if (e.pose === "walk") self.setPose(e, "stand"); }
+    });
+  };
+  // out of the coffin: the lid lifts and he sits up
+  World.prototype.leaveCoffin = function (e, line) {
+    var coffin = this.get(e.coffinId);
+    e.coffinId = null; e.inside = null;
+    if (coffin && coffin.alive) { coffin.state.open = true; e.x = clampX(coffin.x + coffin.facing * this.halfWidth(coffin) * 0.5); }
+    this.setPose(e, "stand");
+    if (line) { e.face = "happy"; this.bubble(e, line, 1.6); } else if (e.face === "sleepy") e.face = "neutral";
+  };
+  // down from the branch
+  World.prototype.unhang = function (e, line) {
+    if (!e.hanging) return;
+    e.hanging = false; e.hover = false; e.inFlight = false;
+    e.y = Math.min(-20, (e.hangY || 0) - this.height(e)); e.hangY = 0;
+    this.setPose(e, "stand");
+    if (line) { e.face = "happy"; this.bubble(e, line, 1.6); } else if (e.face === "sleepy") e.face = "neutral";
+  };
+  // no coffin: up to the nearest branch (or roof edge) and hang upside down, wrapped in the cape
+  World.prototype.hangTask = function (e, perch) {
+    var self = this, x0 = e.x, y0 = e.y || 0, hung = false;
+    var branchH = Math.max(this.height(e) + 24, treeLike(perch) ? this.height(perch) * 0.72 : this.height(perch) + 4);
+    var toX = clampX(perch.x + (treeLike(perch) ? (e.x >= perch.x ? 1 : -1) * this.halfWidth(perch) * 0.45 : 0));
+    var toY = -branchH + this.height(e);
+    e.inFlight = true; e.hover = true; e.caped = false; e.shuffling = false;
+    this.setPose(e, "fly");
+    return this.timedTask(e, function (el) {
+      if (!e.alive) return true;
+      if (!perch.alive && !hung) { e.inFlight = false; e.hover = false; self.setPose(e, "stand"); return true; }
+      var k = Math.min(1, el / 1.1);
+      if (!hung) { e.x = lerp(x0, toX, k); e.y = lerp(y0, toY, k); e.facing = toX >= x0 ? 1 : -1; }
+      if (k < 1) return false;
+      if (!hung) {
+        hung = true;
+        e.y = 0; e.inFlight = false; e.hover = true; e.hanging = true; e.hangY = toY;
+        self.setPose(e, "stand"); e.face = "sleepy"; e.nextZ = self.time + 2.4;
+        self.bubble(e, "No coffin? This will do.", 1.8);
+        return false;
+      }
+      return el > 2.4;
+    });
+  };
+  // someone else is asleep in his coffin: the vampire comes over and taps the lid
+  World.prototype.tapLidTask = function (owner, coffin) {
+    var self = this, walk = null, t1 = null;
+    return this.timedTask(owner, function (el, dt) {
+      if (!owner.alive || !coffin.alive) return true;
+      if (walk === null) walk = self.needsApproach(owner, coffin) ? self.makeMove(owner, { type: "move", id: owner.id, gait: "walk", to: { target: coffin.id, prep: "to" }, speed: 1 }) : false;
+      if (walk) { if (!walk.update(dt)) return false; walk = false; }
+      if (t1 === null) { t1 = el; owner.facing = coffin.x >= owner.x ? 1 : -1; self.setPose(owner, "wave"); self.sting("thud"); owner.face = "grumpy"; self.bubble(owner, "Excuse me, that is mine.", 2.0); }
+      if (el - t1 > 2.0) { self.setPose(owner, "stand"); owner.face = "neutral"; return true; }
+      return false;
+    });
+  };
+  (function () {
+    var sleep = EFFECTS.sleep;
+    EFFECTS.sleep = {
+      begin: function (c) {
+        var e = c.e, self = c.self, t = c.target && c.target !== e ? c.target : null;
+        var coffin = t && t.def.coffin ? t : (e.def.vampire ? self.nearest(e, function (o) { return o.def.coffin && !o.hidden; }) : null);
+        if (coffin && self.entities.some(function (o) { return o.alive && o !== e && o.inside === coffin.id; })) coffin = null;
+        if (coffin) {
+          c.coffin = coffin;
+          if (self.needsApproach(e, coffin)) c.walk = self.makeMove(e, { type: "move", id: e.id, gait: "walk", to: { target: coffin.id, prep: "to" }, speed: c.cmd.speed });
+          return;
+        }
+        if (e.def.vampire && !e.heldBy && !e.riding) {
+          var perch = self.nearest(e, function (o) { return (treeLike(o) || isBuilding(o)) && !o.hidden; });
+          if (perch) { self.running.push(self.hangTask(e, perch)); c.done = true; return; }
+        }
+        sleep.begin(c);
+      },
+      update: function (c, el, dt) {
+        if (c.done) return true;
+        if (c.coffin) {
+          var e = c.e, self = c.self, coffin = c.coffin;
+          if (c.walk) { if (!c.walk.update(dt)) return false; c.walk = null; c.t1 = el; }
+          if (c.t1 === undefined) c.t1 = 0;
+          if (!c.lidDown) {
+            c.lidDown = true;
+            if (!coffin.alive) { sleep.begin(c); c.coffin = null; return false; }
+            coffin.state.open = false; e.inside = coffin.id; e.x = coffin.x; e.coffinId = coffin.id;
+            self.setPose(e, "sleep"); e.face = "neutral"; e.caped = false; e.nextZ = self.time + 0.6;
+            self.sting("creak");
+            if (!e.def.vampire) {
+              var owner = self.nearest(e, function (o) { return o.def.vampire && !o.hidden && !o.coffinId && !o.hanging; });
+              if (owner) self.running.push(self.tapLidTask(owner, coffin));
+            }
+          }
+          return el - c.t1 > 1.0;
+        }
+        return sleep.update(c, el, dt);
+      }
+    };
+    var wake = EFFECTS.wake;
+    EFFECTS.wake = {
+      begin: function (c) {
+        var self = c.self, t = c.target && c.target !== c.e ? c.target : null;
+        if (c.e.coffinId) self.leaveCoffin(c.e, "Good evening.");
+        if (c.e.hanging) self.unhang(c.e, "Good evening.");
+        if (t && t.coffinId) self.leaveCoffin(t, t.def.vampire ? "Good evening." : null);
+        if (t && t.hanging) self.unhang(t, "Good evening.");
+        wake.begin(c);
+      },
+      update: wake.update
+    };
+    // the lid lifted by anyone: whoever sleeps inside sits up
+    var open = EFFECTS.open;
+    EFFECTS.open = {
+      begin: function (c) {
+        open.begin(c);
+        var t = c.target, self = c.self;
+        if (!c.done && t && t.def.coffin) {
+          self.entities.forEach(function (o) {
+            if (!o.alive || o.coffinId !== t.id) return;
+            self.running.push(self.timedTask(o, function (el) { if (el < 0.4) return false; if (o.alive && o.coffinId === t.id) self.leaveCoffin(o, o.def.vampire ? "Good evening." : "Good morning."); return true; }));
+          });
+        }
+      },
+      update: open.update
+    };
+    // the mirror: it shows no vampire, and cannot tell the twins apart
+    var look = EFFECTS.look;
+    EFFECTS.look = {
+      begin: function (c) {
+        look.begin(c);
+        var e = c.e, t = c.target, self = c.self;
+        if (!t || t === e || !isMirror(t)) return;
+        if (e.def.vampire) {
+          self.running.push(self.timedTask(t, function (el) { if (el < 0.6) return false; if (t.alive) { self.bubble(t, "Mirror mirror... I see nobody.", 2.2); t.animate = true; t.face = "surprised"; } if (e.alive) e.face = "silly"; return true; }));
+        } else if (e.def.twin && self.surprises()) {
+          var twin = self.otherTwin(e);
+          self.running.push(self.timedTask(t, function (el) {
+            if (el < 0.6) return false;
+            if (t.alive) { self.bubble(t, "Mirror mirror, which is which?", 2.2); t.animate = true; t.face = "surprised"; }
+            if (twin && twin.alive) { twin.face = "silly"; self.bubble(twin, "I'm me!", 1.4); }
+            if (e.alive) e.face = "silly";
+            return true;
+          }));
+        }
+      },
+      update: look.update
+    };
+    EFFECTS["look at"] = EFFECTS.look;
+  })();
+
+  // ---------- the cross-pack surprises (Surprises switch) ----------
+  // a slime that gets into water comes apart in bubbles and gathers itself
+  // on the bank, dizzy
+  World.prototype.dissolveSlimeTask = function (slime, water) {
+    var self = this, side = slime.x >= water.x ? 1 : -1, out = false;
+    slime.dissolving = true;
+    return this.timedTask(slime, function (el) {
+      if (!slime.alive) return true;
+      if (el < 0.9) {
+        slime.alpha = 1 - el / 0.9;
+        if (Math.floor(el * 10) !== Math.floor((el - 1 / 60) * 10)) self.spray("bubble", slime.x, G - 10, 2, self.halfWidth(slime), 50);
+        return false;
+      }
+      if (!out) {
+        out = true;
+        slime.inWaterId = null; slime.x = clampX(water.x + side * (self.halfWidth(water) + self.halfWidth(slime) + 10)); slime.alpha = 1;
+        self.setPose(slime, "stand"); slime.face = "silly"; slime.state.wet = true; slime.animate = true;
+        self.puff(slime.x, G - self.height(slime) / 2); self.bubble(slime, "Whoa. Dizzy.", 1.6);
+        return false;
+      }
+      slime.sway = el < 2.4 ? Math.sin(el * 14) * 4 : 0;
+      if (el > 2.4) { slime.dissolving = false; return true; }
+      return false;
+    });
+  };
+  // a puppy or kitten lands on a slime: it is a trampoline, three boings
+  World.prototype.bounceOnSlimeTask = function (pet, slime) {
+    var self = this, heights = [40, 26, 14], hop = 0, hopT = 0;
+    pet.inFlight = true; pet.onTop = null; self.setPose(pet, "jump"); pet.face = "excited";
+    self.sting("boing"); self.bubble(pet, "Boing!", 0.8);
+    return this.timedTask(pet, function (el, dt) {
+      if (!pet.alive) return true;
+      if (hop < heights.length) {
+        hopT += dt;
+        var dur = 0.5, k = Math.min(1, hopT / dur);
+        pet.y = -4 * heights[hop] * k * (1 - k);
+        if (slime.alive) { pet.x = slime.x; slime.bounceUntil = self.time + 0.3; }
+        if (k >= 1) { hop++; hopT = 0; if (hop < heights.length) { self.sting("boing"); self.bubble(pet, "Boing!", 0.8); } }
+        return false;
+      }
+      pet.y = 0; pet.inFlight = false; pet.x = clampX(pet.x + pet.facing * (self.halfWidth(slime) + self.halfWidth(pet) + 6));
+      self.setPose(pet, "stand"); pet.face = "happy";
+      if (slime.alive) { slime.face = "happy"; self.bubble(slime, "Again?", 1.2, "small"); }
+      return true;
+    });
+  };
+  // every frame, with Surprises on: the kraken borrows the captain's hat, a
+  // slime in the pond comes apart, the golem stands up to the bully, the
+  // campfire toasts whatever is held near it
+  World.prototype.meetRules = function (dt) {
+    if (!this.surprises()) return;
+    var self = this, time = this.time;
+    var fires = this.entities.filter(function (o) { return o.alive && o.def.fire && o.kind !== "tnt" && !o.state.out && !o.hidden; });
+    this.entities.forEach(function (e) {
+      if (!e.alive || e.hidden) return;
+      if (e.family === "octopus" && e.def.monster && !e.hatColour) {
+        var captain = self.nearest(e, function (o) { return o.kind === "pirate captain" && o.present && o.present.hat && !o.hidden; });
+        if (captain && Math.abs(captain.x - e.x) < 170) {
+          e.hatColour = captain.colours.hat || "#222";
+          captain.specs.hat = { removed: true, present: false }; self.recolour(captain);
+          captain.face = "surprised"; self.bubble(captain, "That's my hat!", 1.8); captain.facing = e.x >= captain.x ? 1 : -1;
+          e.face = "happy"; e.animate = true; self.puff(e.x, G - self.height(e)); self.sting("pop");
+          self.running.push(self.timedTask(e, function (el) { if (el < 1.8) return false; if (e.alive) self.bubble(e, "GLUB.", 1.2, "big"); return true; }));
+        }
+      }
+      if (e.def.slime && !e.dissolving && !e.heldBy && !e.inFlight) {
+        var water = self.inWater(e);
+        if (water) self.running.push(self.dissolveSlimeTask(e, water));
+      }
+      if (e.def.golem && isCreature(e.def) && !e.heldBy && !e.inFlight) {
+        var bully = self.nearest(e, function (o) { return o.def.bully && !o.kindNow && !o.golemed && !o.hidden && Math.abs(o.x - e.x) < 200; });
+        if (bully) {
+          var picked = self.nearest(bully, function (o) { return isCreature(o.def) && !o.def.bully && !o.def.golem && !o.hidden && Math.abs(o.x - bully.x) < 150; });
+          if (picked) {
+            bully.golemed = true; bully.kindNow = true;
+            var dir = bully.x >= picked.x ? 1 : -1;
+            e.x = clampX(bully.x - dir * (self.halfWidth(bully) + self.halfWidth(e) + 6)); e.facing = dir;
+            self.setPose(e, "stop"); e.stopUntil = time + 1.6; self.sting("thud");
+            self.bubble(e, "BE KIND.", 1.6, "big");
+            bully.face = "surprised";
+            self.running.push(self.timedTask(bully, function (el) { if (el < 1.4) return false; if (bully.alive) { bully.face = "happy"; self.clearCloud(bully); self.bubble(bully, "Okay. Sorry.", 1.4); } return true; }));
+          }
+        }
+      }
+      if (e.def.edible && e.heldBy && !e.toasted && fires.length) {
+        var holder = self.get(e.heldBy);
+        var fire = fires.filter(function (f) { return Math.abs(f.x - e.x) < self.halfWidth(f) + self.halfWidth(e) + 40; })[0];
+        if (fire && holder && isCreature(holder.def)) {
+          e.toasted = true; e.state.toasted = true;
+          self.spray("spark", e.x, G - self.height(holder) * 0.5, 5, 10, 30); self.spray("steam", e.x, G - self.height(holder) * 0.6, 2, 8, 30);
+          holder.face = "happy"; self.bubble(holder, "Mmm. Toasty.", 1.6);
+        }
+      }
+    });
+  };
+  // the explorer takes notes on everything, a hugged monster blushes, the
+  // bully picks on the wrong animal, the mermaid reads the map her own way,
+  // the ice dragon freezes the eruption, the wizard's spell makes the blocks
+  // dance, the skeleton comes off the minecart in pieces, the castaway finds
+  // the gingerbread house, the unicorn turns ore to diamonds, the principal
+  // pauses the game, the zombie goes to school
+  (function () {
+    var find = EFFECTS.find;
+    EFFECTS.find = {
+      begin: function (c) {
+        find.begin(c);
+        var e = c.e, t = c.target, self = c.self;
+        if (c.done || !t || t === e || e.kind !== "explorer" || !self.surprises()) return;
+        if (t.def.creeper) {
+          self.bubble(e, "A green pillar. It hisses!", 2.0); e.face = "surprised";
+          t.cooldown = 4; t.face = "happy"; self.bubble(t, "SSSS", 1.4); self.sting("hiss");
+        } else if (t.def.animal) {
+          self.bubble(e, "A wild " + t.kind + "! Fascinating.", 2.0);
+          t.face = "proud"; if (!t.heldBy) t.facing = e.x >= t.x ? 1 : -1;
+        }
+      },
+      update: find.update
+    };
+    var hug = EFFECTS.hug;
+    EFFECTS.hug = {
+      begin: function (c) {
+        hug.begin(c);
+        var t = c.target, self = c.self;
+        if (c.done || !t || t === c.e || !t.def.monster || t.hugged || !self.surprises()) return;
+        t.hugged = true;
+        self.running.push(self.timedTask(t, function (el) { if (el < 1.2) return false; if (t.alive) { t.face = "shy"; self.bubble(t, "Nobody ever hugs me.", 1.8); self.hearts(t.x, headTop(self, t), 3); } return true; }));
+      },
+      update: hug.update
+    };
+    var tease = EFFECTS.tease;
+    EFFECTS.tease = {
+      begin: function (c) {
+        tease.begin(c);
+        var e = c.e, t = c.target, self = c.self;
+        if (c.done || !t || t === e || !e.def.bully || !t.def.animal || !self.surprises()) return;
+        if ((t.def.size || 1) < 1.2 && !/ROAR|GRR|GROWL|SNAP|HISS|TRUMPET/.test(t.def.sound || "")) return;
+        self.running.push(self.timedTask(e, function (el) {
+          if (el < 0.8) return false;
+          if (!c.roared) { c.roared = true; if (t.alive) { t.face = "angry"; self.bubble(t, (t.def.sound || "GRR") + "!", 1.4, "big"); } e.face = "scared"; self.setPose(e, "shiver"); return false; }
+          if (el < 1.9) return false;
+          if (e.alive) { e.kindNow = true; e.face = "happy"; self.setPose(e, "stand"); self.bubble(e, "Eep! Sorry!", 1.4); }
+          if (t.alive) t.face = "happy";
+          return true;
+        }));
+      },
+      update: tease.update
+    };
+    var wayfind = EFFECTS.wayfind;
+    EFFECTS.wayfind = {
+      begin: function (c) {
+        wayfind.begin(c);
+        var e = c.e, self = c.self;
+        if (e.def.swims && (e.def.features || []).indexOf("tail") >= 0 && self.surprises()) c.seaward = self.nearest(e, function (o) { return !!o.def.water; }) || true;
+      },
+      update: function (c, el, dt) {
+        if (c.seaward && el > 1.0 && !c.said) {
+          c.said = true;
+          var e = c.e, self = c.self;
+          self.setPose(e, "point"); e.face = "surprised"; self.bubble(e, "X marks the... sea?", 1.8);
+          if (c.seaward !== true) e.facing = c.seaward.x >= e.x ? 1 : -1;
+        }
+        return wayfind.update(c, el, dt);
+      }
+    };
+    var erupt = EFFECTS.erupt;
+    EFFECTS.erupt = {
+      begin: function (c) {
+        erupt.begin(c);
+        var e = c.e, self = c.self;
+        var icy = self.surprises() ? self.nearest(e, function (o) { return o.kind === "ice dragon" && !o.hidden && Math.abs(o.x - e.x) < 240; }) : null;
+        if (icy) { c.icy = icy; icy.facing = e.x >= icy.x ? 1 : -1; self.bubble(icy, "FREEZE!", 1.4, "big"); }
+      },
+      update: function (c, el, dt) {
+        if (c.icy && !c.frozen && el > 1.0) {
+          c.frozen = true;
+          var e = c.e, self = c.self;
+          e.state.lit = false; e.state.frozen = true; e.face = "surprised";
+          self.spray("spark", e.x, G - self.height(e), 12, self.halfWidth(e), 60); self.sting("glitter");
+          self.bubble(e, "Brr. An ice sculpture!", 2.0);
+        }
+        if (c.icy && c.frozen) { if (el > 2.6) { if (c.e.face === "surprised") c.e.face = "neutral"; return true; } return false; }
+        return erupt.update(c, el, dt);
+      }
+    };
+    var glow = EFFECTS.glow;
+    EFFECTS.glow = {
+      begin: function (c) {
+        glow.begin(c);
+        var e = c.e, t = c.target, self = c.self;
+        if (!t || t === e || !isBlock(t) || !self.surprises()) return;
+        var blocks = self.entities.filter(function (o) { return isBlock(o) && !o.heldBy; });
+        if (blocks.length < 2) return;
+        c.blocks = blocks;
+        blocks.forEach(function (b) { b.bounceUntil = self.time + 1.2; b.animate = true; b.face = "happy"; self.spray("spark", b.x, G - self.height(b), 3, 20, 30); });
+        self.sting("glitter"); self.bubble(e, "Dance, blocks, dance!", 1.6);
+      },
+      update: function (c, el, dt) {
+        if (c.blocks && !c.stacked && el > 1.3) {
+          c.stacked = true;
+          var self = c.self, base = c.target.alive ? c.target : c.blocks[0];
+          var below = null;
+          c.blocks.forEach(function (b) {
+            if (!b.alive) return;
+            b.onTop = null; b.x = base.x; b.y = 0; b.face = "neutral";
+            if (below) b.onTop = below.id;
+            below = b;
+          });
+          self.puff(base.x, G - 10); self.sting("thud");
+        }
+        if (c.blocks) return el > 1.6;
+        return glow.update(c, el, dt);
+      }
+    };
+    var ridecart = EFFECTS.ridecart;
+    EFFECTS.ridecart = {
+      begin: ridecart.begin,
+      update: function (c, el, dt) {
+        var done = ridecart.update(c, el, dt);
+        var e = c.e, self = c.self;
+        if (done && e.kind === "skeleton" && !c.rattled && self.surprises()) {
+          c.rattled = true;
+          e.onTop = null; e.riding = null; e.y = 0;
+          e.x = clampX(c.cart.x + c.dir * (self.halfWidth(c.cart) + self.halfWidth(e)));
+          self.setPose(e, "fall"); e.face = "surprised"; e.blinkUntil = self.time + 1.2;
+          self.puff(e.x, G - 20); self.sting("crunch"); self.bubble(e, "RATTLE RATTLE!", 1.4, "big");
+          self.running.push(self.timedTask(e, function (el2) { if (el2 < 1.4) return false; if (e.alive) { self.setPose(e, "stand"); e.face = "proud"; self.bubble(e, "All my bones. Phew.", 1.6); } return true; }));
+        }
+        return done;
+      }
+    };
+    var eat = EFFECTS.eat;
+    EFFECTS.eat = {
+      begin: function (c) {
+        var e = c.e, t = c.target, self = c.self;
+        if (t && t !== e && t.kind === "gingerbread house" && e.def.castaway && self.surprises()) {
+          c.gingerbread = true;
+          e.facing = t.x >= e.x ? 1 : -1; self.setPose(e, "eat"); e.face = "excited";
+          self.sting("crunch"); self.spray("spark", e.x + e.facing * self.halfWidth(e), G - self.height(e) * 0.7, 4, 10, 20);
+          return;
+        }
+        if (t && t !== e && t.def.mystery && LIKES_MYSTERY[e.kind] && self.surprises()) {
+          c.likesIt = true;
+          var cook = self.nearest(e, function (o) { return o.def.lunchLady && !o.hidden; });
+          if (cook) self.running.push(self.timedTask(cook, function (el) { if (el < 1.4) return false; if (cook.alive) { cook.face = "proud"; self.bubble(cook, "Finally! Someone likes it.", 1.8); } return true; }));
+        }
+        eat.begin(c);
+      },
+      update: function (c, el, dt) {
+        if (c.gingerbread) {
+          if (el > 0.9 && !c.said) { c.said = true; c.self.bubble(c.e, "Saved! And delicious.", 1.8); c.e.face = "happy"; }
+          if (el > 1.8) { c.self.setPose(c.e, "stand"); return true; }
+          return false;
+        }
+        var done = eat.update(c, el, dt);
+        if (done && c.likesIt && c.e.alive) c.self.bubble(c.e, "Yum!", 1.2);
+        return done;
+      }
+    };
+    var enter = EFFECTS.enter;
+    EFFECTS.enter = {
+      begin: function (c) {
+        c.room = c.target || c.self.nearest(c.e, function (o) { return o.def.container; });
+        enter.begin(c);
+      },
+      update: function (c, el, dt) {
+        var done = enter.update(c, el, dt);
+        var e = c.e, room = c.room, self = c.self;
+        if (!done || !room || !room.alive || c.met || !self.surprises()) return done;
+        c.met = true;
+        if (e.kind === "unicorn" && room.kind === "mine") {
+          var ores = self.entities.filter(function (o) { return o.alive && o.def.ore; });
+          if (ores.length) {
+            ores.forEach(function (o) { o.state.glowing = true; o.glowUntil = self.time + 1.2; self.spray("spark", o.x, G - self.height(o), 4, 20, 30); });
+            self.sting("glitter");
+            self.running.push(self.timedTask(e, function (el2) {
+              if (el2 < 1.2) return false;
+              ores.forEach(function (o) {
+                if (!o.alive || !L.nouns.diamond) return;
+                var gem = self.spawn({ type: "spawn", id: "diamond_" + (self.order++), kind: "diamond", parts: {}, scale: 1 });
+                if (gem) { gem.x = o.x; gem.appearT = self.time; }
+                self.puff(o.x, G - self.height(o) / 2); self.remove(o.id, "magic");
+              });
+              return true;
+            }));
+          }
+        } else if (e.def.onlySays === "Ahem." && room.kind === "game world") {
+          self.bubble(e, "Ahem.", 1.4);
+          self.running.push(self.timedTask(e, function (el2) { if (el2 < 0.8) return false; self.running.push(self.freezeAll("PAUSED", 2.0)); return true; }));
+        } else if (e.kind === "zombie" && room.kind === "classroom") {
+          self.setPose(e, "sit"); e.face = "happy";
+          self.running.push(self.timedTask(e, function (el2) {
+            if (el2 < 0.6) return false;
+            if (!c.asked) {
+              c.asked = true;
+              if (e.alive) { self.setPose(e, "wave"); e.handUpUntil = self.time + 1.6; self.bubble(e, "Braaains?", 1.6); }
+              return false;
+            }
+            if (el2 < 1.8) return false;
+            var teacher = self.nearest(e, function (o) { return (o.kind === "teacher" || o.def.sub || o.def.onlySays === "Ahem.") && !o.hidden; });
+            if (teacher) { teacher.facing = e.x >= teacher.x ? 1 : -1; teacher.face = "grumpy"; self.bubble(teacher, "Not today.", 1.4); }
+            return true;
+          }));
+        }
+        return done;
+      }
+    };
+    // the noob in the hole: the teacher has a question
+    var fallIn = World.prototype.fallInHoleTask;
+    World.prototype.fallInHoleTask = function (e, spot) {
+      var self = this, task = fallIn.call(this, e, spot);
+      if (e.def.clumsy && this.surprises()) {
+        var teacher = this.nearest(e, function (o) { return (o.kind === "teacher" || o.def.sub) && !o.hidden; });
+        if (teacher) this.running.push(this.timedTask(teacher, function (el) { if (el < 1.0) return false; if (teacher.alive) { teacher.facing = e.x >= teacher.x ? 1 : -1; self.bubble(teacher, "Did you read the instructions?", 2.0); } return true; }));
+      }
+      return task;
+    };
+  })();
 
   SM.World = World;
   SM.HALF_WIDTH = HALF_WIDTH;
