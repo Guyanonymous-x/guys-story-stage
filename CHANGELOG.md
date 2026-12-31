@@ -6,6 +6,15 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-31
+
+Chaining with "and", the Surprises (eating again and again, idle habits,
+keep-doing-it rewards, towers, twists on what kids try first, very strange
+combinations), animals that speak in their own sounds, a Print button for
+the stage and story, a Words in play checklist that saves, loads and
+prints, and a PDF of every special sentence.
+Live page: https://guyanonymous-x.github.io/guys-story-stage/
+
 - 2026-12-30: Special sentences PDF (D59). docs/11_special_sentences.md
   lists every combination the stage answers with something out of the
   ordinary, one example sentence each: and-joining shapes, speaking lines

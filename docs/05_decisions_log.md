@@ -366,6 +366,15 @@ bottom of each day. Nothing here is undone without a newer entry.
   docs/11_special_sentences.pdf. The markdown is the source; the PDF is
   made again after any change to it.
 
+- D60. Release 1.2.0 (2026-12-31: "wait for it to be completed and when
+  it is, and its features integrated and tested, tehn push, publish,
+  release etc.", then "after integrating the story stage word reading
+  session's message telling you it's done, integrate what it's done (if
+  not already done by it), test, push, publish, release (and live page)
+  and finish for the evening."). Everything committed since 1.1.0
+  (D49 to D59) goes out as 1.2.0, the same evening, with the release
+  files in Releases/v1.2. "no more new word packs today."
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,
