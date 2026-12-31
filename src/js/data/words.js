@@ -121,11 +121,47 @@
     // time and order
     again: { repeat: true }, now: { order: "now" }, then: { order: "then" },
     suddenly: { cut: true }, first: { order: "first" }, next: { order: "next" },
-    finally: { order: "finally" }, twice: { repeat: 2 }, together: { together: true },
-    later: { order: "later" },
+    finally: { order: "finally" }, twice: { times: 2 }, together: { together: true },
+    later: { order: "later", wait: 2 }, soon: { order: "later", wait: 1 },
+    once: { times: 1 }, meanwhile: { parallel: true }, forever: { keep: true },
     // degree
     very: { degree: 2 }, too: { degree: 2 }
   };
+
+  // Time phrases (D76), each read as one word: how many times ("three
+  // times", "again and again"), how long ("for five seconds", "for a
+  // while"), how long before ("a moment later", "after a while"), at the same
+  // time, and forever. Not on the word wall: they are made of wall words.
+  // Nothing lasts or waits longer than 20 seconds.
+  var timePhrases = data.timePhrases = {
+    "again and again": { times: 3 }, "over and over": { times: 3 }, "over and over again": { times: 3 },
+    "one more time": { repeat: 1 }, "a few times": { times: 3 }, "a couple of times": { times: 2 },
+    "many times": { times: 5 }, "lots of times": { times: 5 },
+    "for a second": { seconds: 1 }, "for a moment": { seconds: 1 }, "for a bit": { seconds: 2 },
+    "for a little while": { seconds: 2 }, "for a few seconds": { seconds: 3 }, "for a while": { seconds: 4 },
+    "for a long time": { seconds: 8 }, "for a long while": { seconds: 8 }, "for ages": { seconds: 8 },
+    "for a minute": { seconds: 20 },
+    "a second later": { wait: 1 }, "a moment later": { wait: 1 }, "a bit later": { wait: 2 },
+    "a little later": { wait: 2 }, "a few seconds later": { wait: 3 }, "a while later": { wait: 4 },
+    "a long time later": { wait: 8 }, "much later": { wait: 6 },
+    "after a second": { wait: 1 }, "after a moment": { wait: 1 }, "after a bit": { wait: 2 },
+    "after a few seconds": { wait: 3 }, "after a while": { wait: 4 }, "after a long time": { wait: 8 },
+    "at the same time": { parallel: true }, "at the very same time": { parallel: true },
+    "for ever": { keep: true }, "all the time": { keep: true },
+    "once upon a time": { story: true }
+  };
+  var countWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+  countWords.forEach(function (word, at) {
+    var count = at + 1;
+    [word, String(count)].forEach(function (said) {
+      var unit = count === 1 ? "second" : "seconds";
+      timePhrases[said + (count === 1 ? " time" : " times")] = { times: count };
+      timePhrases["for " + said + " " + unit] = { seconds: count };
+      timePhrases[said + " " + unit + " later"] = { wait: count };
+      timePhrases["after " + said + " " + unit] = { wait: count };
+    });
+  });
 
   // ---------- small words ----------
 
@@ -602,6 +638,7 @@
   });
   compound("on top of");
   data.synonyms["on top of"] = "on";
+  Object.keys(timePhrases).forEach(compound);
 
   // ---------- grades ----------
 
@@ -642,7 +679,7 @@
     "because while never can't doesn't didn't wearing wears wear wore " +
     "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty");
   giveAll("3", "pale proud grumpy invisible ginger towards upon above below " +
-    "angrily carefully suddenly finally twice until");
+    "angrily carefully suddenly finally twice until meanwhile forever");
   giveAll("4", "deep dull auburn underneath beneath proudly sneakily bravely politely " +
     "gently wildly clumsily backward");
   ["lots of", "a dozen"].forEach(function (word) { give("2", word); });

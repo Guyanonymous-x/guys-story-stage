@@ -18,9 +18,16 @@ the built-in grammar, from a language model, or from a replay file.
     remove { id, how: "eaten" }
     say    { id, text: "Hello", volume: "shout" }
     scene  { weather: "rain", time: "night" }
+    wait   { id, seconds }                       (id may be left out: a plain pause)
+    for    { id, seconds, blocks: [ ... ] }      (plays the blocks over and over, or holds a pose, that long)
+    until  { id, blocks: [ ... ], trigger: { id, verb } or null, cap: 20 }
 
 time is one of day, sunset, night, sunrise (D64); the sky fades between
-them. Everything in version 1 is written against this. The open layer, later, is
+them. wait, for and until are D76: for holds up the story until its time is
+up; until plays in the background and ends when the trigger deed has played,
+when the creature gets a new order or a stop, or after cap seconds (at most
+20). A block may carry meanwhile: true (starts without waiting for what is
+playing) or sudden: true (cuts what is playing short), each after 0.8 s of it. Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.
 
 ## 2. Layers
@@ -135,6 +142,15 @@ a second producer of the same commands.
 - "it" is the thing, never the one doing the deed: in "the dog chases it"
   it is whatever else is on stage, a plain thing before a creature.
 - Imperatives are allowed ("Run, dog!") and address the last named actor.
+- Time, order and repetition (D76). A count ("three times", "twice")
+  copies its own clause's blocks. "for N seconds" wraps them in for; "keeps
+  jumping" wraps them in until with no trigger; "stops jumping" is a stop
+  with cancel. "waits", "a moment later", "after a while" put a wait block
+  first. Order words ("first", "then", ", next", ", finally") between
+  clauses mean one after the other; "meanwhile" and "at the same time" mean
+  together; "suddenly" marks the next block sudden. "X after Y" plays Y
+  first, "Before Y, X" plays X first, "X until Y" plays X in an until loop
+  whose trigger is Y's deed, then a 2-second wait, then Y.
 - Pronouns resolve to the most recent matching entity in the given-list
   (gender, number, person or animal or thing). "It" never resolves to a
   person.

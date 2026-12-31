@@ -143,6 +143,8 @@
   merge(feelings, data.feelings);
   merge(shades, data.shades);
   merge(adverbs, data.adverbs);
+  // time phrases (D76) read as adverbs; the word wall keeps to data.adverbs
+  merge(adverbs, data.timePhrases);
   merge(determiners, data.determiners);
   merge(pronouns, data.pronouns);
   merge(prepositions, data.prepositions);

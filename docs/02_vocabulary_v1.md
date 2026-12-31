@@ -304,7 +304,7 @@ with black wheels" splits by part the same way as clothes.
 
 ------------------------------------------------------------------------
 
-## 4. ADVERBS (42)
+## 4. ADVERBS (46)
 
 ### Manner (16) - change speed, posture and face during an action
 quickly, fast, slowly, quietly, loudly, happily, sadly, angrily, carefully,
@@ -315,11 +315,24 @@ politely (a little bow first)
 up, down, left, right, away, back, forward, backward, here, there, home,
 around, inside, outside
 
-### Time and order (10) - sequence the story
+### Time and order (14) - sequence the story
 again, now, then, suddenly (a jump cut and a sting), first, next, finally,
-twice, together, later
-  - again replays the last action; twice runs it two times; together makes
-    the last two actors act at once
+twice, together, later, soon, once, meanwhile, forever
+  - again replays the last action; twice runs it two times; once runs it
+    one time; together makes the last two actors act at once
+  - suddenly cuts short what is playing; meanwhile starts without waiting;
+    later and soon wait a moment first; forever keeps doing it (D76)
+  - Time phrases (D76), each read as one word: "N times" (one to twenty),
+    "for N seconds", "N seconds later", "after N seconds", "for a while"
+    (4 s), "for a long time" (8 s), "for a minute" (20 s), "a moment
+    later" (1 s), "after a while" (4 s), "again and again", "over and
+    over" (3 times), "a few times" (3), "a couple of times" (2), "one more
+    time", "at the same time", "for ever", "once upon a time" (a story
+    opening, plays nothing)
+  - Joiners (D76): "after" and "before" between two clauses set the order
+    they play in; "until" loops the first clause until the second has
+    played (20 s at most); "keeps" / "keeps on" + -ing repeats until
+    stopped; "stops" + -ing stops it
 
 ### Degree (2)
 very (doubles an adjective: very big), too (too big to fit in the box)

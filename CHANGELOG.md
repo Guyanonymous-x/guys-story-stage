@@ -6,6 +6,27 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Time, order and repetition (D76, 2026-12-31). Counts: "three times", "twice",
+  "five times", "once", "again and again", "a few times", "one more time"; each count
+  belongs to its own clause ("The boy jumps twice and the girl jumps three times.").
+  "twice" now plays two times (it played three). How long: "for three seconds" plays
+  the deed over and over, or holds a pose, until the time is up ("sleeps for five
+  seconds" then wakes); "for a while" is 4 seconds, "for a long time" 8, "for a minute"
+  20. Waits: "The boy waits.", "waits for two seconds", "a moment later", "after a
+  while", "later" add a wait command before what comes next. Order: "first ... then
+  ... finally", ", next", "soon"; "meanwhile" and "at the same time" start without
+  waiting; "suddenly", at the start or between clauses ("and suddenly the cat
+  jumps"), cuts what is playing short. "The cat runs after the dog jumps." plays the
+  dog first; "Before the sun sets the boy goes home." plays the boy first. "until":
+  "The dog runs until the cat comes." loops in the background until the cat's coming
+  has played, 20 seconds at most; "Until the cat comes, the dog runs." the same.
+  "keeps jumping" goes on in the background until "stops jumping", a new order for
+  the same creature, or 20 seconds. New stage commands: wait { id?, seconds }, and
+  the wrappers for { id, seconds, blocks } and until { id, blocks, trigger, cap }
+  (docs/03 section 1). New adverbs soon, once, meanwhile, forever (46 in all), and
+  the time phrases in src/js/data/words.js. Tests: tests/timing.test.js. Special
+  sentences section 12.
+
 - Picking who does it (D72, 2026-12-31): words that choose from what is already on the
   stage. Group words sit with the things they stand for on the wall and pick every one
   of their kind on stage: all the animals, the children (kids), the grown-ups (adults),

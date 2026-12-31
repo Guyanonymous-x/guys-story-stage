@@ -26,6 +26,8 @@
   // idle habits are tasks too, but they never hold the story up
   function isHabit(task) { return !!task.habit; }
   function notHabit(task) { return !task.habit; }
+  // what the story waits for: not habits, not "keeps jumping" in the background (D76)
+  function blocking(task) { return !task.habit && !task.background; }
   var SLOTS = [200, 520, 360, 700, 110, 620, 450, 800, 270, 880, 560, 60, 740, 330];
   var SPEED = { walk: 120, run: 260, hop: 150, skip: 170, crawl: 60, tiptoe: 70, sneak: 70, march: 110, roll: 180,
                 slide: 160, spin: 140, climb: 60, fly: 220, swim: 130, dive: 200 };
@@ -73,6 +75,7 @@
     if (clearTones || !this.tones) this.tones = {};
     this.entities = [];
     this.queue = [];
+    this.loops = [];
     this.running = [];
     this.particles = [];
     this.bubbles = [];
@@ -841,7 +844,7 @@
     commands.forEach(function (c) { self.queue.push(c); });
   };
 
-  World.prototype.busy = function () { return this.running.some(notHabit) || this.queue.length > 0; };
+  World.prototype.busy = function () { return this.running.some(blocking) || this.queue.length > 0; };
 
   World.prototype.baseline = function (e) {
     return e.family === "sky" ? (e.skyY || 70) : G;
@@ -873,9 +876,13 @@
     if (cmd.type === "mark") { this.sentenceNo++; if (this.onSentence) this.onSentence(cmd.sentence); return; }
     if (cmd.type === "when") { this.rules.push(cmd); return; }
     if (cmd.type === "again") { if (this.lastBlock) this.startTask(JSON.parse(JSON.stringify(this.lastBlock))); return; }
+    if (cmd.type === "wait") { this.running.push(this.waitTask(cmd)); return; }
+    if (cmd.type === "for" || cmd.type === "until") { this.running.push(this.loopTask(cmd)); return; }
     if (cmd.type !== "move" && cmd.type !== "act") { this.apply(cmd); return; }
     var e = this.get(cmd.id);
     if (!e) return;
+    // a new order ends whatever it kept doing in the background (D76)
+    if (!this.inLoop) this.endLoopsOf(e);
     this.lastBlock = cmd;
     e.lastTouched = this.order++;
     if (cmd.face) e.face = cmd.face;
@@ -886,7 +893,124 @@
     var task = null;
     if (cmd.type === "move") task = this.makeMove(e, cmd);
     else if (cmd.type === "act") task = this.makeAct(e, cmd);
-    if (task) this.running.push(task);
+    if (task) { task.fromCmd = true; task.startedAt = this.time; this.running.push(task); }
+    this.untilSeen(e, cmd.type === "move" ? cmd.gait : cmd.verb, task);
+  };
+
+  // ---------- time, order and repetition (D76) ----------
+  // A pause: "The boy waits.", "A moment later ..." Whoever waits looks about.
+  World.prototype.waitTask = function (cmd) {
+    var self = this, e = cmd.id ? this.get(cmd.id) : null, t0 = this.time;
+    var seconds = Math.min(20, cmd.seconds || 2);
+    if (e && e.alive && !e.heldBy) { this.setPose(e, "look"); e.animate = true; }
+    return { e: e, fromCmd: true, startedAt: t0, update: function () {
+      if (self.time - t0 < seconds) return false;
+      if (e && e.alive && e.pose === "look") self.setPose(e, "stand");
+      return true;
+    } };
+  };
+
+  function idsIn(blocks, out) {
+    (blocks || []).forEach(function (block) {
+      if (!block) return;
+      if (block.type === "parallel") idsIn(block.items, out);
+      else if (block.type === "for" || block.type === "until") idsIn(block.blocks, out);
+      else if (block.id && out.indexOf(block.id) < 0) out.push(block.id);
+    });
+    return out;
+  }
+  // poses that are kept, not done again, while "for five seconds" runs out
+  var HELD_POSES = { sleep: 1, sit: 1, lieDown: 1, kneel: 1, hide: 1, look: 1 };
+
+  // "for five seconds": the blocks play over and over (a held pose is just
+  // kept) until the time is up, then stop; the sleeper wakes. "until" and
+  // "keeps": the same in the background, until the trigger has played, a
+  // new order or a stop comes, or 20 seconds pass.
+  World.prototype.loopTask = function (cmd) {
+    var self = this, t0 = this.time;
+    var timed = cmd.type === "for";
+    var limit = Math.min(20, timed ? (cmd.seconds || 1) : (cmd.cap || 20));
+    var ents = idsIn(cmd.blocks, []).map(function (id) { return self.get(id); }).filter(function (e) { return e && e.alive; });
+    function laps() { return JSON.parse(JSON.stringify(cmd.blocks || [])); }
+    var loop = { e: ents[0] || null, loop: true, background: !timed, fromCmd: true, startedAt: t0,
+                 kids: [], pending: laps(), trigger: cmd.trigger || null, triggered: false, ents: ents, over: false };
+    function end() {
+      if (loop.over) return;
+      loop.over = true;
+      loop.kids.forEach(function (kid) { if (kid.onStop) kid.onStop(); });
+      loop.kids = []; loop.pending = [];
+      self.loops = self.loops.filter(function (other) { return other !== loop; });
+      ents.forEach(function (e) {
+        if (!e.alive || e.heldBy) return;
+        if (MOVE_POSES[e.pose] || HELD_POSES[e.pose] || e.pose === "jump" || e.pose === "dance") self.setPose(e, "stand");
+        if (e.pose === "stand" && e.face === "neutral" && timed) e.face = "happy";
+        e.inFlight = false;
+      });
+    }
+    loop.onStop = end;
+    loop.update = function (dt) {
+      if (loop.over) return true;
+      if (self.time - t0 >= limit || (loop.trigger && loop.triggered) || !ents.some(function (e) { return e.alive; })) { end(); return true; }
+      loop.kids = loop.kids.filter(function (kid) { return !kid.update(dt); });
+      if (loop.kids.length) return false;
+      if (!loop.pending.length) {
+        if (timed && ents.length && ents.every(function (e) { return HELD_POSES[e.pose]; })) return false;
+        loop.pending = laps();
+      }
+      var outer = self.running;
+      self.running = []; self.inLoop = loop;
+      self.startTask(loop.pending.shift());
+      loop.kids = self.running;
+      self.running = outer; self.inLoop = null;
+      return false;
+    };
+    if (!timed) this.loops.push(loop);
+    return loop;
+  };
+
+  // "until the cat comes": the loop stops once the cat's coming has played
+  World.prototype.untilSeen = function (e, verb, task) {
+    this.loops.forEach(function (loop) {
+      var trig = loop.trigger;
+      if (!trig || loop.triggered || loop.watching || trig.id !== e.id || (trig.verb && trig.verb !== verb)) return;
+      if (!task) { loop.triggered = true; return; }
+      loop.watching = true;
+      var inner = task.update;
+      task.update = function (dt) { var done = inner.call(task, dt); if (done) loop.triggered = true; return done; };
+    });
+  };
+
+  // a new order for a creature ends the loops it is in
+  World.prototype.endLoopsOf = function (e) {
+    this.loops.filter(function (loop) { return loop.ents.indexOf(e) >= 0; }).forEach(function (loop) { loop.onStop(); });
+  };
+
+  // "Suddenly ...": what is playing now is cut short and the sudden thing
+  // starts; "Meanwhile ...": it starts without waiting. Either one waits for
+  // a moment (0.8 s) of what is playing first.
+  function jumpsIn(block) {
+    if (!block) return false;
+    if (block.meanwhile || block.sudden) return true;
+    return block.type === "parallel" && (block.items || []).some(function (item) { return item.sudden; });
+  }
+  World.prototype.nextJumpsIn = function () {
+    var at = 0;
+    while (this.queue[at] && this.queue[at].type === "mark") at++;
+    var block = this.queue[at];
+    if (!jumpsIn(block)) return false;
+    var self = this;
+    var now = this.running.filter(function (task) { return blocking(task); });
+    return now.every(function (task) { return task.startedAt === undefined || self.time - task.startedAt >= 0.8; });
+  };
+  World.prototype.cutShort = function () {
+    var self = this;
+    this.running = this.running.filter(function (task) {
+      if (!task.fromCmd || task.habit || task.background) return true;
+      if (task.onStop) task.onStop();
+      var e = task.e;
+      if (e && e.alive && !e.heldBy && (MOVE_POSES[e.pose] || e.pose === "jump")) { self.setPose(e, "stand"); e.inFlight = false; }
+      return false;
+    });
   };
 
   // "if the dog barks, the cat runs": rules that wait for a thing to act
@@ -1355,7 +1479,8 @@
   EFFECTS.stop = {
     begin: function (c) {
       var e = c.e, self = c.self;
-      self.running = self.running.filter(function (task) { return task.e !== e || task.isThis; });
+      self.running = self.running.filter(function (task) { if (task.e !== e || task.isThis) return true; if (task.onStop) task.onStop(); return false; });
+      self.endLoopsOf(e);
       e.following = null; e.fleeing = null; e.hover = e.hover && c.cmd.cancel !== "fly";
       var cancel = c.cmd.cancel;
       if (cancel === "sleep" || cancel === "lie down" || cancel === "sit" || cancel === "hide" || cancel === "kneel") { self.setPose(e, "stand"); e.onTop = null; e.inside = null; e.behind = null; }
@@ -4782,9 +4907,11 @@
     var self = this;
     this.time += dt;
     if (this.flash > 0) this.flash -= dt;
-    // start the next command when nothing is running
-    while (this.queue.length && !this.running.some(notHabit)) {
-      this.startTask(this.queue.shift());
+    // start the next command when nothing is running (or it jumps in: D76)
+    while (this.queue.length && (!this.running.some(blocking) || this.nextJumpsIn())) {
+      var nextCmd = this.queue.shift();
+      if (nextCmd.type !== "mark" && (nextCmd.sudden || (nextCmd.type === "parallel" && jumpsIn(nextCmd) && !nextCmd.meanwhile))) this.cutShort();
+      this.startTask(nextCmd);
     }
     // tasks started by a running task (a thrown ball's flight) are kept
     var tasks = this.running;

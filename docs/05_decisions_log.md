@@ -572,8 +572,23 @@ bottom of each day. Nothing here is undone without a newer entry.
   as needed"). Item 8 of D73.
 - D75. Talk between characters goes to Helper B on the branch talk
   (2026-12-31, same order). Item 6 of D73.
-- D76. Time, order and repetition go to Helper C on the branch timing
-  (2026-12-31, same order). Item 3 of D73.
+
+- D76. Time, order and repetition (approved 2026-12-31 as one of the ten
+  additions, see D73; built by Helper C on the branch timing, item 3 of
+  D73). Dave, 2026-12-31: "I approve all of these." Counts
+  ("three times", "twice", "again and again"), how long ("for five
+  seconds", "for a while" 4 s, "for a long time" 8 s), waits ("waits", "a
+  moment later", "after a while"), order words (first, then, next,
+  finally), "meanwhile" and "at the same time" (start without waiting),
+  "suddenly" (cuts the current action short), "after" and "before"
+  between clauses (the order the deeds play in, not the order they are
+  written), "until" (loops until the other clause has played, 20 seconds
+  at most) and "keeps jumping" / "stops jumping". The stage gets a wait
+  command and two wrappers, for and until, in the command format of
+  docs/03 section 1, so the open layer can produce them too. "twice" now
+  means two times, not three. Not read yet: "for N minutes" (only "for a
+  minute"). Tests in tests/timing.test.js, sentences in docs/11 section
+  12.
 
 ## Standing rules carried in from Dave's global rules
 
