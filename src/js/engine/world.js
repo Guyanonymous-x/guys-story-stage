@@ -122,9 +122,12 @@
           if (e.specs[p].present) has.push(p);
         });
         // order: when it came on the stage, for "the first dog" and "the last one" (D72)
+        // face, holds and heldBy: for "the girl who is happy", "the girl holding the kite" (D78)
+        var held = e.held ? self.get(e.held) : null, holder = e.heldBy ? self.get(e.heldBy) : null;
         return { id: e.id, kind: e.kind, gender: e.def.gender, person: !!e.def.person, animal: !!e.def.animal,
                  monster: !!e.def.monster, scale: e.scale, group: e.group, isMe: !!e.isMe, colourWords: words,
-                 has: has, order: self.entities.indexOf(e) };
+                 has: has, order: self.entities.indexOf(e), face: e.face || null,
+                 holds: held ? held.kind : null, heldBy: holder ? holder.id : null, heldByKind: holder ? holder.kind : null };
       });
   };
 

@@ -356,6 +356,8 @@
     this.npCount = 0;
     this.strictMissing = [];
     this.turnedOff = [];  // words typed that are turned off in Settings
+    this.deeds = [];      // who did what in this sentence, for "the dog that barked" later (D78)
+    this.noRelative = false;
   }
 
   Parser.prototype.at = function (k) { return this.T[k === undefined ? this.p : k] || null; };
@@ -498,6 +500,7 @@
       else if (inner && inner.carried && t.word !== "on" && t.word !== "in" && !creatureKind(inner.kind)) { np.carries = np.carries || []; np.carries.push(inner); }
       else { this.p = save2; break; }
     }
+    if (mode === "outer") this.parseRelative(np);
     this.applyOuterAdjectives(np);
     np.end = this.p;
     return np;
@@ -527,8 +530,152 @@
       if (inner && inner.head) this.attachPart(np, inner);
       else { this.p = save; break; }
     }
+    // "the one that is red", "the one who barked" (D78)
+    this.parseRelative(np);
     np.end = this.p;
     return np;
+  };
+
+  // ---------- describing clauses (D78) ----------
+  // "the dog that is red", "the boy who has a hat", "the girl holding the kite",
+  // "the dog that barked", "the cat that the dog chased", "the dog, which is red,".
+  // Read after a noun phrase; with "the" they pick from the stage like "the red
+  // one" (D72), with "a" they describe the new one as the adjectives would.
+  var REL_WORDS = { that: 1, which: 1, who: 1 };
+  var HOLD_VERBS = { hold: 1, carry: 1, has: 1 };
+  function isRelWord(tok) { return !!tok && !tok.quote && REL_WORDS[String(tok.raw || "").toLowerCase()] === 1; }
+  function verbOf(tok) { return L.verbs[tok.word] ? tok.word : (tok.verbWord || tok.word); }
+  function isBeTok(tok) { return has(tok, "verb") && verbOf(tok) !== "has" && (L.verbs[verbOf(tok)] || {}).kind === "be"; }
+  // where a clause stops: the main verb, a comma, a joining word or the end
+  function clauseEnds(tok) { return !tok || has(tok, "verb") || has(tok, "neg") || isComma(tok) || has(tok, "conj") || has(tok, "punct"); }
+
+  // a noun phrase read for its words only, with no clause of its own
+  Parser.prototype.plainNP = function () {
+    var was = this.noRelative;
+    this.noRelative = true;
+    var out = this.parseNP("outer");
+    this.noRelative = was;
+    return out;
+  };
+
+  Parser.prototype.parseRelative = function (np) {
+    if (this.noRelative) return false;
+    var save = this.p, t = this.at(), commaed = false, ok = false;
+    if (isComma(t) && isRelWord(this.at(this.p + 1))) { commaed = true; this.p++; t = this.at(); }
+    if (isRelWord(t)) { this.p++; ok = this.relativeBody(np); }
+    else if (t && has(t, "verb") && t.form === "ing" && !has(t, "noun")) ok = this.participle(np, false);
+    if (!ok) { this.p = save; return false; }
+    np.byClause = true;
+    // "The dog, which is red, jumps.": the closing comma before the main verb
+    if (commaed && isComma(this.at()) && (has(this.at(this.p + 1), "verb") || has(this.at(this.p + 1), "neg"))) this.p++;
+    return true;
+  };
+
+  Parser.prototype.relativeBody = function (np) {
+    var t = this.at();
+    if (!t) return false;
+    if (isBeTok(t)) {
+      this.p++;
+      var next = this.at();
+      // "who is holding a kite", "that is dancing"
+      if (next && has(next, "verb") && next.form === "ing") return this.participle(np, true);
+      // "who is in a red shirt", "that is wearing a hat"
+      if (next && L.partPrepositions[next.word] && next.word !== "on") {
+        this.p++;
+        return this.ownedPhrase(np) && clauseEnds(this.at());
+      }
+      // "that is red", "who is very happy", "which are big"
+      var vp = { adjs: [] };
+      this.collectAdjectives(vp);
+      var adjs = vp.adjs.filter(function (a) { return a.type !== "shade"; });
+      if (!adjs.length || !clauseEnds(this.at())) return false;
+      adjs.forEach(function (a) { np.adjs.push(a); });
+      np.clauseAdjs = adjs;
+      return true;
+    }
+    // "who has a hat", "that has red hair", "who holds a kite"
+    if (has(t, "verb") && HOLD_VERBS[verbOf(t)]) {
+      this.p++;
+      return this.ownedPhrase(np) && clauseEnds(this.at());
+    }
+    // "the cat that the dog chased", "the ball that the boy has"
+    if (startsNP(t) && !has(t, "verb")) {
+      var by = this.plainNP();
+      var v = this.at();
+      if (!by || !(by.kind || by.pronoun || by.nameOf) || !v || !has(v, "verb")) return false;
+      var verb = verbOf(v);
+      this.p++;
+      if (verb === "has" || verb === "hold" || verb === "carry") np.heldBy = { kind: by.kind || null, id: by.nameOf || null };
+      else if ((L.verbs[verb] || {}).kind === "be") return false;
+      else np.doneTo = { verb: verb, byKind: by.kind || null, byId: by.nameOf || null };
+      this.deedRest({});
+      return clauseEnds(this.at());
+    }
+    // "the dog that barked", "the boy who fell", "the girl who kicked the ball"
+    if (has(t, "verb")) {
+      this.p++;
+      np.deed = { verb: verbOf(t) };
+      this.deedRest(np.deed);
+      return clauseEnds(this.at());
+    }
+    return false;
+  };
+
+  // "holding the kite", "carrying a box": a thing carried; "dancing": a deed,
+  // read as a clause only when the main verb follows ("The girl dancing waves."),
+  // so "The boy sees the girl dancing." is left as it was
+  Parser.prototype.participle = function (np, afterBe) {
+    var t = this.at(), save = this.p;
+    var verb = verbOf(t);
+    this.p++;
+    if (HOLD_VERBS[verb]) {
+      if (this.ownedPhrase(np) && clauseEnds(this.at())) return true;
+      this.p = save;
+      return false;
+    }
+    var deed = { verb: verb };
+    this.deedRest(deed);
+    var next = this.at();
+    if (afterBe ? clauseEnds(next) : (next && (has(next, "verb") || has(next, "neg")))) { np.deed = deed; return true; }
+    this.p = save;
+    return false;
+  };
+
+  // "a hat", "red hair", "a kite and a hat": parts worn and things carried
+  Parser.prototype.ownedPhrase = function (np) {
+    var any = false;
+    for (;;) {
+      var save = this.p;
+      var inner = this.parseNP("part");
+      if (inner && inner.head) this.attachPart(np, inner);
+      else if (inner && inner.carried && !creatureKind(inner.kind)) { np.carries = np.carries || []; np.carries.push(inner); }
+      else { this.p = save; return any; }
+      any = true;
+      // "a hat and a kite"; "and the girl" starts something else
+      if (!(this.at() && this.at().word === "and" && has(this.at(), "conj"))) return true;
+      var andAt = this.p;
+      this.p++;
+      var peek = this.at(), after = this.at(this.p + 1);
+      var nextNoun = has(peek, "noun") ? peek : has(after, "noun") ? after : null;
+      if (!nextNoun || creatureKind(nextNoun.word)) { this.p = andAt; return true; }
+    }
+  };
+
+  // the rest of a deed: "quickly", "the ball", "over the fence"; the thing done to is kept
+  Parser.prototype.deedRest = function (deed) {
+    var t;
+    while ((t = this.at()) && has(t, "adverb") && !isDegree(t) && !has(t, "conj") && !has(t, "verb")) this.p++;
+    if (startsNP(this.at()) && !has(this.at(), "verb")) {
+      var obj = this.plainNP();
+      if (obj && obj.kind) deed.targetKind = obj.kind;
+    }
+    while ((t = this.at()) && (has(t, "prep") || (has(t, "adverb") && !isDegree(t) && !has(t, "conj") && !has(t, "verb")))) {
+      var save = this.p;
+      this.p++;
+      if (!has(t, "prep")) continue;
+      var pnp = this.plainNP();
+      if (!pnp) { this.p = save; break; }
+    }
   };
 
   Parser.prototype.attachPart = function (np, inner) {
@@ -773,6 +920,8 @@
       if (owner) this.touch(owner);
       return np.resolved;
     }
+    // "the dog that is red", "the boy who fell", "the one holding the kite" (D78)
+    if (np.byClause && np.det !== "indef") return this.resolveByClause(np);
     // group words, "the other one", "the red one", "the biggest dog", "the first one" (D72)
     if (np.anyKind || np.group || np.other || np.pick !== undefined || hasSuper(np)) return this.resolveSelection(np);
     if (np.amount === "none") {
@@ -810,6 +959,11 @@
       np.resolved = ids;
       this.spawnCarried(np, ids);
       return ids;
+    }
+    // "the dog with the bone": the one holding it, when one does (D78)
+    if (np.det !== "indef" && n === 1 && np.carries) {
+      var holder = this.holderFor(np, this.allOfKind(np.kind));
+      if (holder) { this.touch(holder); np.resolved = [holder.id]; return np.resolved; }
     }
     if (np.det !== "indef" && n === 1) {
       var existing = this.findKind(np);
@@ -883,7 +1037,72 @@
       var wearing = out.filter(function (e) { return e.has && e.has.indexOf(part) >= 0; });
       if (wearing.length || np.anyKind) out = wearing;
     });
+    if (np.byClause) out = this.clauseFilter(np, out);
     return out;
+  };
+
+  // ---------- picking by a describing clause (D78) ----------
+
+  // the ones holding every thing named: "the dog with the bone", "the girl holding the kite"
+  Parser.prototype.holderFor = function (np, list) {
+    var wanted = np.carries || [];
+    return list.filter(function (e) {
+      return wanted.every(function (inner) { return !inner.kind || e.holds === inner.kind; });
+    })[0] || null;
+  };
+
+  // who did what, this sentence and the ones before, most recent last (last 20)
+  Parser.prototype.allDeeds = function () {
+    return (this.ctx.deeds || []).concat(this.deeds);
+  };
+
+  Parser.prototype.clauseFilter = function (np, list) {
+    var self = this;
+    var deeds = this.allDeeds();
+    var adjs = np.clauseAdjs || [];
+    var size = adjs.filter(function (a) { return a.type === "size"; })[0];
+    var feel = adjs.filter(function (a) { return a.type === "feeling"; })[0];
+    var coloured = Object.keys(np.parts).filter(function (part) { return np.parts[part].colour; });
+    return list.filter(function (e) {
+      if (size && !(size.value > 1 ? e.scale > SCALE_UP_MIN : e.scale < SCALE_DOWN_MAX)) return false;
+      if (feel && e.face !== feel.value) return false;
+      if (coloured.length && !coloured.every(function (part) { return !!e.colourWords && e.colourWords[part] === np.parts[part].colour; })) return false;
+      if (np.carries && !self.holderFor(np, [e])) return false;
+      if (np.deed && !deeds.some(function (d) {
+        return d.id === e.id && d.verb === np.deed.verb && (!np.deed.targetKind || d.targetKind === np.deed.targetKind);
+      })) return false;
+      if (np.doneTo && !deeds.some(function (d) {
+        return d.target === e.id && d.verb === np.doneTo.verb && (!np.doneTo.byKind || d.kind === np.doneTo.byKind) &&
+               (!np.doneTo.byId || d.id === np.doneTo.byId);
+      })) return false;
+      if (np.heldBy && !(e.heldBy && (!np.heldBy.kind || e.heldByKind === np.heldBy.kind) && (!np.heldBy.id || e.heldBy === np.heldBy.id))) return false;
+      return true;
+    });
+  };
+
+  // a clause that fits nobody: a fitting one comes ("The dog that is red jumps." brings
+  // a red dog), but a deed nobody did asks which one
+  Parser.prototype.resolveByClause = function (np) {
+    var asked = np.deed || np.doneTo || np.heldBy;
+    if (asked && !this.candidatesFor(np).length) {
+      var there = np.kind ? this.allOfKind(np.kind).length > 0 : this.known().length > 0;
+      if (there || np.anyKind) {
+        if (!this.partial) this.notes.push(np.kind ? "Which " + np.kind + "? No " + np.kind + " did that yet." : "Which one? Say what it is.");
+        np.resolved = [];
+        return np.resolved;
+      }
+    }
+    return this.resolveSelection(np);
+  };
+
+  // remember who did what, for "the dog that barked" in a later sentence
+  Parser.prototype.noteDeeds = function (ids, targetId, verb) {
+    var self = this;
+    var target = targetId ? this.entityById(targetId) : null;
+    ids.forEach(function (id) {
+      var e = self.entityById(id) || {};
+      self.deeds.push({ id: id, kind: e.kind || null, verb: verb, target: targetId || null, targetKind: target ? target.kind : null });
+    });
   };
 
   // the biggest, the smallest, the first, the last of a list, or null when the phrase does not pick one
@@ -1201,7 +1420,8 @@
   Parser.prototype.listenerTalk = function (vp) {
     var save = this.p, listener = null;
     if (startsNP(this.at()) && !QUESTION_WORDS[lower(this.at())]) {
-      listener = this.parseNP("outer");
+      // "asks the boy who is there": the question, not a describing clause (D78)
+      listener = this.plainNP();
       if (listener && !listener.kind && !listener.pronoun && !listener.nameOf) listener = null;
       if (!listener) this.p = save;
     }
@@ -1705,6 +1925,7 @@
       });
     }
     if (!items.length) return null;
+    if (!vp.negated && def.kind !== "be") this.noteDeeds(subjIds.concat(compIds), objIds[0] || (dest ? dest.target : null), vp.verb);
     if (manner.together && this.actions.length) {
       var prev = this.actions.pop();
       items = (prev.type === "parallel" ? prev.items : [prev]).concat(items);
@@ -1764,6 +1985,9 @@
 
   Parser.prototype.run = function () {
     var self = this;
+    // "There is a girl who is happy.", "There are two dogs.": they come on (D78)
+    var t0 = this.at(0);
+    if (t0 && String(t0.raw || "").toLowerCase() === "there" && isBeTok(this.at(1)) && startsNP(this.at(2))) this.p = 2;
     // "A moment later, ...", "First, ...", "Meanwhile ...", "Suddenly ...": time words that start the sentence (D76)
     var leadAdvs = [], lt;
     while ((lt = this.at()) && has(lt, "adverb") && !isDegree(lt) && L.adverbs[lt.word] && !L.adverbs[lt.word].dir &&
@@ -1880,7 +2104,7 @@
     return {
       spawns: this.spawns, actions: this.actions, notes: this.notes, unknown: this.unknown,
       corrections: this.corrections, provisional: this.provisional, names: this.names,
-      strictMissing: this.strictMissing, turnedOff: this.turnedOff,
+      strictMissing: this.strictMissing, turnedOff: this.turnedOff, deeds: this.deeds,
       complete: sentence.clauses.length > 0 || sentence.subjects.length > 0
     };
   };

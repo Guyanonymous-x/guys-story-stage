@@ -634,3 +634,38 @@ bottom of each day. Nothing here is undone without a newer entry.
   means two times, not three. Not read yet: "for N minutes" (only "for a
   minute"). Tests in tests/timing.test.js, sentences in docs/11 section
   12.
+
+- D77. The roadmap comes before any push (2026-12-31). Asked in a dialog
+  where the four merges (additions, timing, talk, scenes) should go, Dave
+  answered "Do all the roadmap items first": nothing more is pushed until
+  the roadmap of D73 is built. He chose items "2 then 7, 4 Standing rules,
+  5 and 9" to start now, and for item 10 (the open layer, its model still
+  open since D7) "Hold item 10". Assignments: D78 describing clauses
+  (Guy's Story Stage 4, branch clauses), D79 standing rules (Helper B 2,
+  branch standing), D80 space (Helper A, branch space), D81 movement
+  (Helper C 2, branch movement), D82 change and owning (Guy's Story Stage
+  4, after D78), D83 kept for item 10.
+
+- D78. Describing clauses (approved 2026-12-31 as one of the ten additions,
+  see D73: "I approve all of these."; chosen to start first, "2 then 7", see
+  D77; built by Guy's Story Stage 4 on the branch clauses, item 2 of D73). A
+  clause after a noun phrase says which one: "The dog that is red jumps."
+  "The boy who has a hat waves." "The girl holding the kite runs." "The dog
+  with the ball sits." "The cat that the dog chased hides." "The dog that
+  barked runs." "The boy who fell cries." With the, a clause picks from the
+  stage like "the red one" (D72) and never changes the one it picks; when
+  nobody fits, a fitting one comes ("The dog that is red jumps." with only a
+  blue dog brings a red dog), but a deed nobody did gets "Which boy? No boy
+  did that yet." and nothing plays. With a or an, the clause describes the
+  new one as adjectives would ("A dog that is very big comes.", "A boy
+  wearing a red hat walks."). "There is a girl who is happy." and "There are
+  two dogs." bring them on. Commas around the clause read the same ("The
+  dog, which is red, jumps."). An -ing clause with no who ("the girl
+  dancing") is read only before the main verb, so "The boy sees the girl
+  dancing." stays as it was. The parser now returns the deeds of each
+  sentence (who, verb, to whom) and the app keeps the last 20 and hands
+  them back (docs/03 section 1); world.alive() also gives each one's face,
+  what it holds and who holds it. New words who and which, on the wall with
+  the small words; that stays a determiner too. Left out: whose ("The girl
+  whose dog is red waves."), which needs owning (item 7, D82). Tests in
+  tests/clauses.test.js, sentences in docs/11 section 13.

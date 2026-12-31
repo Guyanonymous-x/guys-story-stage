@@ -6,6 +6,20 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Describing clauses (D78, 2026-12-31). "The dog that is red jumps." picks the red dog,
+  "The boy who has a hat waves." the boy with the hat, "The girl holding the kite runs."
+  the girl holding it, "The dog with the ball sits." the dog holding the ball (no second
+  ball), "The cat that the dog chased hides." the cat that was chased, "The dog that
+  barked runs." and "The boy who fell cries." the one who did it earlier in the story.
+  A clause that fits nobody brings a fitting one on; a deed nobody did asks "Which boy?
+  No boy did that yet." With a or an the clause describes the new one: "A dog that is
+  very big comes." "There is a girl who is happy." and "There are two dogs." now work
+  with no "did not understand" note. Commas around the clause read the same. New words
+  who and which on the wall. The parser returns each sentence's deeds and the app keeps
+  the last 20; world.alive() gives face, holds and heldBy. Not yet: whose. Tests in
+  tests/clauses.test.js; examples in docs/11 section 13. Decision D77: the roadmap comes
+  before any push.
+
 - Places as whole scenes (D74, 2026-12-31). A place phrase now sets the whole scene:
   "at the beach", "in the jungle", "in space", "under the sea", "on the farm", "The boy
   goes to the beach.", "At the beach, the boy jumps.", "The story is at the beach."

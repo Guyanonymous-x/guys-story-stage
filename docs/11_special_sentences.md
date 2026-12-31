@@ -648,9 +648,38 @@ each shape.
 - The dog keeps jumping until the boy says stop. -- The boy says "stop" and
   the dog stops.
 
+## 13. Which one: who, that and -ing (always on)
+
+A describing clause after a thing says which one is meant. One example of
+each shape.
+
+- (A red dog and a blue dog.) The dog that is red jumps. -- The red dog
+  jumps; the blue one stays still. "The dog which is red" says the same.
+- (A blue dog.) The dog that is red jumps. -- A red dog comes and jumps; the
+  blue dog stays blue.
+- The dog, which is red, runs. -- Commas around the clause read the same.
+- (A sad girl and a happy girl.) The girl who is happy waves. -- The happy
+  one waves.
+- (A boy, and a boy with a hat.) The boy who has a hat waves. -- The one in
+  the hat. "who has red hair" and "who is wearing a hat" pick the same way.
+- (A girl holding a kite, and another girl.) The girl holding the kite runs.
+  -- The girl with the kite runs.
+- (A dog, and a dog with a ball.) The dog with the ball sits. -- The dog
+  holding the ball sits; no second ball comes.
+- (Two dogs; one barked.) The dog that barked runs. -- The one who barked.
+- (A boy who fell, then another boy.) The boy who fell cries. -- The one who
+  fell. If no boy fell yet: "Which boy? No boy did that yet."
+- (The dog chased a cat.) The cat that the dog chased hides. -- The chased
+  cat hides.
+- (One girl danced.) The girl dancing waves. -- The one who danced waves.
+- A dog that is very big comes. -- A very big dog comes.
+- A boy wearing a red hat walks. -- He comes in a red hat.
+- There is a girl who is happy. -- A happy girl comes. "There are two dogs."
+  brings two.
+
 ## Switching surprises off
 
 Settings has a Surprises checkbox. With it off, sections 4 to 9 give the
-plain animation only; sections 1 to 3 and 10 to 12 always work, and so
+plain animation only; sections 1 to 3 and 10 to 13 always work, and so
 do the vampire's rules and the swimmers' pond rule in section 9.
 

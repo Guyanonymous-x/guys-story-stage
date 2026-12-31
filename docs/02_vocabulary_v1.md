@@ -409,6 +409,17 @@ Numbers: one, two, three, four, five, six, seven, eight, nine, ten
 Conjunctions and story words: and, then, but, or, so, because, while,
 until, when, if (if the dog barks, the cat runs: a rule that waits)
 Yes/no helpers: not, don't, can't (the dog does not sleep: cancels)
+Describing clauses (D78): that, which, who after a noun phrase, and an -ing
+word or with, holding, carrying, wearing
+  - the dog that is red, the girl who is happy, the cat that is very big:
+    picks the one that is so; the boy who has a hat, the girl who has red
+    hair, the girl holding the kite, the dog with the ball: the one with it
+  - the dog that barked, the boy who fell, the girl dancing: the one who did
+    it earlier in the story (the last 20 deeds); the cat that the dog
+    chased, the ball that the boy kicked: the one it was done to
+  - with a or an the clause describes the new one; There is / There are
+    bring them on; commas around the clause read the same
+  - whose is not read yet
 Question words are not in version 1.
 
 ------------------------------------------------------------------------
