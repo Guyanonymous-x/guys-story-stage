@@ -1,5 +1,6 @@
 // The words in play: a checklist of every word the page knows right now
 // (the core list by word wall group, then each word pack that is on), a
+// Print button that prints the words that are on as the word bank posters (D58),
 // tick box per word, and Save and Load to a file the teacher names (D57).
 // A word ticked off is not understood by the parser and leaves the wall;
 // the choices live in SM.settings.wordsOff and so stay between visits.
@@ -323,6 +324,11 @@
 
     var done = document.createElement("div");
     done.className = "uiActions";
+    // the words that are on, as the word bank posters of wall.js (D58)
+    if (SM.ui.wall && SM.ui.wall.askPrint) {
+      SM.ui.button("Print these words", done, function () { SM.ui.wall.askPrint(); },
+        "Print the words that are on as posters: two letter sheets or one tabloid sheet");
+    }
     SM.ui.button("Done", done, function () { dialog.close(); });
     body.appendChild(done);
     return dialog;

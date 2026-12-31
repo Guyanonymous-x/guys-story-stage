@@ -173,3 +173,29 @@ test("the saved date is the local day", function () {
   var want = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
   assert.strictEqual(body.saved, want);
 });
+
+// ---------- printing the words in play (D58) ----------
+
+test("the posters print only the words in play and say what is on", function () {
+  var wall = SM.ui.wall;
+  var packsBefore = SM.lexicon.packs.enabled();
+  SM.lexicon.packs.set([]);
+  try {
+    assert.ok(wall.printHtml("all", "letter").indexOf("<li>dog</li>") > 0, "dog prints while it is on");
+    assert.strictEqual(wall.inPlayNote(), "", "nothing to note with no pack on and no word off");
+    withOff(["dog", "cat"], function () {
+      var html = wall.printHtml("all", "letter");
+      assert.ok(html.indexOf("<li>dog</li>") < 0 && html.indexOf("<li>cat</li>") < 0, "words ticked off stay off the paper");
+      assert.ok(html.indexOf("2 words are turned off in Words in play.") > 0, "the sheet says how many are off");
+    });
+    withOff(["dog"], function () { assert.strictEqual(wall.inPlayNote(), "1 word is turned off in Words in play."); });
+    SM.lexicon.packs.set(["animals"]);
+    var withPack = wall.printHtml("all", "letter");
+    assert.ok(withPack.indexOf("<li>puppy</li>") > 0, "a pack word prints when its pack is on");
+    assert.ok(withPack.indexOf("Word packs on: " + SM.lexicon.packs.titleOf("animals") + ".") > 0, "the sheet names the pack");
+    withOff(["puppy"], function () {
+      assert.ok(wall.printHtml("all", "letter").indexOf("<li>puppy</li>") < 0, "a pack word ticked off stays off the paper too");
+    });
+  } finally { SM.lexicon.packs.set(packsBefore); }
+  assert.strictEqual(typeof wall.askPrint, "function", "Words in play opens the same print choice as the wall");
+});

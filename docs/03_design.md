@@ -67,6 +67,10 @@ a second producer of the same commands.
    and strict mode's list leaves it out. Save to file writes
    { kind: "guys-story-stage-words", version, saved, packsOff, wordsOff }
    as .json under a name the teacher types; Load from file reads it back.
+   Print these words (D58) prints the words that are on as the word
+   bank posters (wall.js: two letter sheets or one tabloid sheet, the
+   grade band from Settings); the posters' title line names the word
+   packs that are on and counts the words turned off.
 
 ## 3. The parser, tier 1
 

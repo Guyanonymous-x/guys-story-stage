@@ -337,7 +337,13 @@ from app.js by one call SM.ui.start(app) where app is SM.app:
                  webm), picture book PDF (one page per line: the stage picture and the sentence in
                  large type; write a minimal PDF with JPEG images, no library).
     wall.js      word wall by grade band, with the groups of docs/02 and a search box; a tap puts the
-                 word in the sentence.
+                 word in the sentence. printHtml(band, paper) / printWall(paper) / askPrint() make the
+                 word bank posters (D39) from the words on the wall, which leave out words turned off
+                 in Words in play and take in the packs that are on; inPlayNote() is the title line's
+                 sentence about those (D58).
+    words.js     the Words in play checklist (D57): listing(), turn(words, on), fileText() / parseFile()
+                 / applyFile() for the saved choices, and a "Print these words" button that opens
+                 wall.askPrint() (D58).
     layout: touch and tablet (buttons at least 44 px, word wall as a drawer on narrow screens),
                  keyboard-only use, aria labels and live region for hints, big text option.
 

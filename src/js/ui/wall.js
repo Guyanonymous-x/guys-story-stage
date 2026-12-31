@@ -203,9 +203,32 @@
     return html + "</ul></section>";
   }
 
+  // What Words in play has changed (D58): the word packs that are on, and
+  // how many wall words are ticked off. Empty when nothing is changed.
+  function inPlayNote() {
+    var L = SM.lexicon;
+    var parts = [];
+    if (L.packs && L.packs.enabled) {
+      var titles = L.packs.enabled().map(function (name) { return L.packs.titleOf(name); });
+      if (titles.length) parts.push("Word packs on: " + titles.join(", ") + ".");
+    }
+    var offCount = 0;
+    if (L.isOff) {
+      var wallData = (L.data && L.data.wall) || L.wall, seen = {};
+      Object.keys(wallData).forEach(function (groupName) {
+        wallData[groupName].forEach(function (word) {
+          if (!seen[word] && L.isOff(word)) { seen[word] = true; offCount++; }
+        });
+      });
+    }
+    if (offCount) parts.push(offCount + (offCount === 1 ? " word is" : " words are") + " turned off in Words in play.");
+    return parts.join(" ");
+  }
+
   function titleBar(band, total, note) {
+    var text = ((note || "") + " " + inPlayNote()).trim();
     return "<div class=\"printTitle\"><h1>Guy's Story Stage</h1><p>The word bank: " + escapeHtml(BAND_NAMES[band] || band) + ", " + total +
-      " words. Type a sentence with them and watch it happen. " + escapeHtml(note || "") + "</p></div>";
+      " words. Type a sentence with them and watch it happen. " + escapeHtml(text) + "</p></div>";
   }
 
   // the six smaller groups as a block of tall panels, Feelings under How
@@ -310,7 +333,8 @@
     var band = SM.settings ? SM.settings.band : "all";
     var total = groups(band, "").reduce(function (sum, group) { return sum + group.words.length; }, 0);
     document.getElementById("printWallNote").textContent = "Prints the " + total + " words of the wall (" + (BAND_NAMES[band] || band) +
-      ") in columns, in black and white. Change the grade band in Settings to print fewer words.";
+      ") in columns, in black and white. Change the grade band in Settings to print fewer words." +
+      (inPlayNote() ? " " + inPlayNote() : "");
     printDialog.open();
   }
 
@@ -378,5 +402,5 @@
     render();
   }
 
-  SM.ui.wall = { start: start, groups: groups, gradeOf: gradeOf, printHtml: printHtml, pageStyle: pageStyle, printWall: printWall, PAPER: PAPER, setHidden: setHidden, fitPanels: fitPanels, areasOf: areasOf };
+  SM.ui.wall = { start: start, groups: groups, gradeOf: gradeOf, printHtml: printHtml, pageStyle: pageStyle, printWall: printWall, askPrint: askPrint, inPlayNote: inPlayNote, PAPER: PAPER, setHidden: setHidden, fitPanels: fitPanels, areasOf: areasOf };
 })();

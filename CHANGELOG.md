@@ -6,6 +6,15 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Print the words in play (D58). The Words in play checklist
+  gets a "Print these words" button: the same choice as the word wall's
+  Print (two letter sheets or one tabloid sheet) and the same posters, so
+  the sheets hold exactly the words that are on, core and packs, in the
+  grade band chosen in Settings. The poster's title line now says which
+  word packs are on and how many words are turned off in Words in play,
+  when either is so. Tests in tests/words.test.js. (Dave: "create a way to
+  print the list of words currently active (organized in the poster format
+  established)")
 - 2026-12-30: Voices suit the speaker (D55). When an animal says something,
   the speech bubble keeps the child's words but the voice says the animal's
   own sound, repeated about once per word ("I love you so much" from the dog

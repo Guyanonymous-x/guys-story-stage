@@ -350,6 +350,13 @@ bottom of each day. Nothing here is undone without a newer entry.
   understood by the parser; Save writes the choices to a file whose name
   the user types, Load reads one back.
 
+- D58. The words in play print as the posters (2026-12-30: "create a way
+  to print the list of words currently active (organized in the poster
+  format established)"). A Print button in the Words in play checklist
+  makes the word bank posters of D39 from the words that are on, core
+  and packs, two letter sheets or one tabloid sheet; the title line says
+  which packs are on and how many words are turned off.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,
