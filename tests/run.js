@@ -26,6 +26,7 @@ require(path.join(__dirname, "fakeCanvas.js"));
   "stage/draw_animals.js",
   "stage/sprites.js",
   "stage/draw_packs.js",
+  "stage/backdrops.js",
   "stage/renderer.js",
   "ui/wall.js",
   "ui/settings.js",

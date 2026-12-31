@@ -97,6 +97,9 @@
     this.sky = "day";        // day | sunset | night | sunrise (D64)
     this.skyFrom = "day";    // the phase the sky is fading from
     this.skyK = 1;           // 0..1, how far the fade has got
+    this.placeName = null;   // the whole scene (D74): null for the plain stage, or a name in PLACES
+    this.placeFrom = null;   // the place the backdrop is fading from
+    this.placeK = 1;         // 0..1, how far that fade has got
     this.lastBlock = null;
     this.flash = 0;
   };
@@ -276,7 +279,7 @@
       if (def.time) this.setSky(def.time);
       if (def.water) e.animate = false;
       if (def.party || def.bully || def.hardToFind || def.lunchLady) this.friendArrives(e);
-      if (waterDweller(def, cmd.kind) && !this.entities.some(function (o) { return o.alive && o.def.water; })) this.running.push(this.wishForWaterTask(e));
+      if (waterDweller(def, cmd.kind) && !this.underSea() && !this.entities.some(function (o) { return o.alive && o.def.water; })) this.running.push(this.wishForWaterTask(e));
     }
     this.applySpec(e, cmd);
     return e;
@@ -757,6 +760,25 @@
     }
   };
 
+  // D74: places as whole scenes. scene { place } switches the backdrop and
+  // the ground; the time of day and the weather carry on over it. Under the
+  // sea, in space and on the moon things fall at half speed; in space and on
+  // the moon a jump floats; under the sea a swimmer swims without a pond.
+  var PLACES = { beach: 1, jungle: 1, forest: 1, space: 1, undersea: 1, castle: 1, farm: 1, city: 1,
+                 desert: 1, snow: 1, moon: 1, playground: 1, cave: 1, mountain: 1 };
+  var LOW_GRAVITY = { undersea: 0.5, space: 0.5, moon: 0.5 };
+  var FLOATY = { space: 1, moon: 1 };
+  World.PLACES = PLACES;
+  World.prototype.setPlace = function (place) {
+    if (!PLACES[place] || place === this.placeName) return;
+    this.placeFrom = this.placeName; this.placeName = place; this.placeK = 0;
+    this.sting("place_" + place);
+  };
+  // 1 on the plain stage; 0.5 where things fall slowly
+  World.prototype.gravityScale = function () { return LOW_GRAVITY[this.placeName] || 1; };
+  World.prototype.floaty = function () { return !!FLOATY[this.placeName]; };
+  World.prototype.underSea = function () { return this.placeName === "undersea"; };
+
   // each frame: the sun and the moon ease towards their place for the phase
   World.prototype.driftSky = function (e, dt) {
     var body = skyBody(e);
@@ -808,6 +830,7 @@
         if (cmd.clear) { this.weather = null; this.setSky("day"); }
         if (cmd.weather) this.setWeather(cmd.weather);
         if (cmd.time) this.setSky(cmd.time);
+        if (cmd.place) this.setPlace(cmd.place);
         return null;
     }
     return null;
@@ -1099,7 +1122,7 @@
   // A thing in the air that nothing holds comes down.
   World.prototype.gravity = function (e, dt) {
     if (e.heldBy || e.hover || e.inFlight || e.family === "sky" || e.onTop) return;
-    if (e.y < 0) { e.y = Math.min(0, e.y + 420 * dt); }
+    if (e.y < 0) { e.y = Math.min(0, e.y + 420 * this.gravityScale() * dt); }
     if (e.y > 0) e.y = 0;
   };
 
@@ -1108,6 +1131,7 @@
     var self = this;
     var x0 = thing.x, y0 = thing.y || 0, t0 = this.time;
     thing.inFlight = true;
+    seconds = seconds / this.gravityScale();   // D74: a slow arc under the sea and in space
     return {
       e: thing, keepOnRemove: true,
       update: function () {
@@ -1128,6 +1152,8 @@
     var mover = e;
     // on a horse or in a car, the mount does the moving
     if (e.riding) { var mount = this.get(e.riding); if (mount) { mover = mount; if (gait === "walk") gait = mount.family === "quadruped" ? "run" : "run"; } }
+    // D74: under the sea, a creature that swims swims instead of walking or running
+    if (this.underSea() && (gait === "walk" || gait === "run") && isCreature(mover.def) && this.canSwim(mover) && mover === e) gait = "swim";
     var flies = gait === "fly" && this.canFly(mover);
     var dives = gait === "dive";
     var swims = gait === "swim";
@@ -1159,7 +1185,7 @@
       var box = this.nearest(mover, function (o) { return o.def.container; });
       if (box) { target = box; prep = "into"; }
     }
-    if (!target && (swims || dives)) {
+    if (!target && (swims || dives) && !this.underSea()) {
       var water = this.nearest(mover, function (o) { return o.def.water; });
       if (water) { target = water; prep = "into"; }
       // no water anywhere: the swimmer says so, and the child adds a pond (D63)
@@ -1274,10 +1300,12 @@
           if (target && target.def.water && !self.canSwim(mover) && prep !== "over") { mover.state.wet = true; self.spray("drop", mover.x, G - 10, 6, 30, 50); }
           if (gait === "swim" && target && !target.def.water && target !== mover) {
             // swimming in something dry ("swims in the sandbox"): a flail, a puzzled look (strange combinations, D53)
-            if (self.surprises() && isCreature(mover.def) && !self.inWater(mover)) { self.running.push(self.drySwimTask(mover)); return true; }
+            if (self.surprises() && isCreature(mover.def) && !self.inWater(mover) && !self.underSea()) { self.running.push(self.drySwimTask(mover)); return true; }
           }
           if (flies) { mover.y = 0; mover.hover = false; }
-          self.setPose(mover, cmd.bow ? "bow" : "stand");
+          // D74: under the sea a swimmer keeps swimming where it stops
+          var keepSwim = self.underSea() && (swims || dives) && self.canSwim(mover) && !cmd.bow;
+          self.setPose(mover, keepSwim ? "swim" : cmd.bow ? "bow" : "stand");
           if (cmd.bow) { mover.bowUntil = self.time + 0.8; }
           if (cmd.trip && !tripped) {
             tripped = true; self.setPose(mover, "fall"); mover.fallUntil = self.time + 0.9; self.bubble(mover, "Oops!", 1.2);
@@ -1364,10 +1392,13 @@
       }
       c.x0 = c.e.x; c.e.inFlight = true;
       if (c.e.onTop) c.e.onTop = null;
+      // D74: a slow jump under the sea; in space and on the moon it floats high
+      c.T = 0.75 / c.self.gravityScale();
+      if (c.self.floaty() && !c.rocket) c.height *= 1.6;
     },
     update: function (c, el) {
       if (c.rocket) return rocketJump(c, el);
-      var T = 0.75, k = Math.min(1, el / T);
+      var T = c.T || 0.75, k = Math.min(1, el / T);
       c.e.x = lerp(c.x0, c.landX, k);
       c.e.y = -4 * c.height * k * (1 - k);
       if (k >= 1) {
@@ -1404,12 +1435,13 @@
       if (c.target && c.cmd.prep === "off") { c.e.onTop = null; c.y0 = -c.self.seatHeight(c.target); c.e.x = clampX(c.target.x + c.e.facing * (c.self.halfWidth(c.target) + 10)); }
       if (c.y0 >= 0) c.y0 = -30 * c.e.scale;
       c.e.y = c.y0; c.e.inFlight = true;
+      c.T = 0.5 / c.self.gravityScale();   // D74: a slow fall under the sea and in space
     },
     update: function (c, el) {
-      var T = 0.5, k = Math.min(1, el / T);
+      var T = c.T || 0.5, k = Math.min(1, el / T);
       c.e.y = c.y0 * (1 - k * k);
-      if (k >= 1 && el < 1.3) { c.e.y = 0; if (c.e.pose !== "lieDown") { c.self.setPose(c.e, "lieDown"); c.self.puff(c.e.x, G - 6); } return false; }
-      if (el >= 1.3) {
+      if (k >= 1 && el < T + 0.8) { c.e.y = 0; if (c.e.pose !== "lieDown") { c.self.setPose(c.e, "lieDown"); c.self.puff(c.e.x, G - 6); } return false; }
+      if (el >= T + 0.8) {
         c.e.inFlight = false; c.e.y = 0;
         if (c.landIn && c.landIn.alive) { if (c.landIn.def.container) c.e.inside = c.landIn.id; if (c.landIn.def.water) { c.e.state.wet = true; c.self.spray("drop", c.e.x, G - 10, 8, 40, 60); } }
         c.self.setPose(c.e, "stand"); return true;
@@ -5108,6 +5140,7 @@
     this.vampireRules(dt);
     this.meetRules(dt);
     if (this.skyK < 1) this.skyK = Math.min(1, this.skyK + dt / 2.5);
+    if (this.placeK < 1) this.placeK = Math.min(1, this.placeK + dt / 1.5);
     // held things follow hands; blends advance; followers follow
     this.entities.forEach(function (e) {
       if (!e.alive) return;
@@ -5166,7 +5199,7 @@
       if (p.kind === "heart" || p.kind === "note" || p.kind === "steam" || p.kind === "bubble" || p.kind === "ring") p.vy -= 10 * dt;
       else if (p.kind === "fly") { p.cx += (p.cvx || 0) * dt; p.x = p.cx + Math.cos(p.age * 7) * p.rx; p.y = p.cy + Math.sin(p.age * 11) * p.ry; }
       else if (p.kind === "feather") p.vx = 26 * Math.sin(p.age * 5);
-      else if (p.kind === "confetti" || p.kind === "drop" || p.kind === "dirt" || p.kind === "tear" || p.kind === "pixel") p.vy += 300 * dt;
+      else if (p.kind === "confetti" || p.kind === "drop" || p.kind === "dirt" || p.kind === "tear" || p.kind === "pixel") p.vy += 300 * self.gravityScale() * dt;
       else if (p.kind === "letter") {
         p.vy += 300 * dt;
         if (p.y >= G - 4 && !p.topple) {

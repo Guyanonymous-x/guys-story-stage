@@ -110,7 +110,22 @@
     // a coffin lid closing, and a genie's wish (D69)
     creak: function () { tone(160, 0, 0.5, "sawtooth", 0.18, 120); tone(130, 0.3, 0.3, "square", 0.1, 100); },
     poof: function () { tone(500, 0, 0.1, "sine", 0.3, 900); tone(900, 0.08, 0.3, "triangle", 0.25, 1400); },
-    bell: function () { tone(1320, 0, 0.35, "triangle", 0.35); tone(1980, 0, 0.2, "sine", 0.15); tone(1320, 0.3, 0.45, "triangle", 0.3); tone(1980, 0.3, 0.25, "sine", 0.12); }
+    bell: function () { tone(1320, 0, 0.35, "triangle", 0.35); tone(1980, 0, 0.2, "sine", 0.15); tone(1320, 0.3, 0.45, "triangle", 0.3); tone(1980, 0.3, 0.25, "sine", 0.12); },
+    // Places as whole scenes (D74): a short sting as each place fades in
+    place_beach: function () { tone(220, 0, 0.6, "sine", 0.2, 160); tone(260, 0.4, 0.6, "sine", 0.15, 180); tone(1600, 0.2, 0.12, "sine", 0.1, 1900); },
+    place_jungle: function () { tone(1800, 0, 0.08, "sine", 0.2, 2400); tone(1500, 0.12, 0.08, "sine", 0.2, 2100); tone(110, 0, 0.3, "triangle", 0.25, 90); },
+    place_forest: function () { tone(1400, 0, 0.1, "sine", 0.2, 1700); tone(1700, 0.15, 0.1, "sine", 0.2, 1400); tone(1400, 0.3, 0.15, "sine", 0.18, 1800); },
+    place_space: function () { tone(330, 0, 0.9, "sine", 0.2, 660); tone(495, 0.2, 0.8, "triangle", 0.12, 990); },
+    place_undersea: function () { for (var i = 0; i < 4; i++) tone(500 + i * 120, i * 0.12, 0.1, "sine", 0.2, 900 + i * 150); },
+    place_castle: function () { tone(392, 0, 0.18, "square", 0.18); tone(523, 0.18, 0.18, "square", 0.18); tone(659, 0.36, 0.4, "square", 0.18); },
+    place_farm: function () { tone(180, 0, 0.5, "sawtooth", 0.2, 150); tone(900, 0.5, 0.1, "square", 0.12, 1200); },
+    place_city: function () { tone(440, 0, 0.12, "square", 0.15); tone(440, 0.18, 0.12, "square", 0.15); tone(110, 0, 0.5, "sawtooth", 0.1, 100); },
+    place_desert: function () { tone(294, 0, 0.3, "triangle", 0.2, 311); tone(392, 0.3, 0.5, "triangle", 0.18, 370); },
+    place_snow: function () { for (var i = 0; i < 5; i++) tone(2093 - i * 140, i * 0.09, 0.25, "sine", 0.12); },
+    place_moon: function () { tone(262, 0, 1.0, "sine", 0.18, 196); tone(392, 0.25, 0.9, "sine", 0.12, 294); },
+    place_playground: function () { tone(784, 0, 0.12, "triangle", 0.2); tone(988, 0.12, 0.12, "triangle", 0.2); tone(784, 0.24, 0.12, "triangle", 0.2); tone(1175, 0.36, 0.25, "triangle", 0.2); },
+    place_cave: function () { tone(150, 0, 0.6, "sine", 0.3, 120); tone(1200, 0.4, 0.06, "sine", 0.15); tone(1200, 0.7, 0.06, "sine", 0.08); },
+    place_mountain: function () { tone(196, 0, 0.5, "triangle", 0.2, 392); tone(294, 0.35, 0.6, "triangle", 0.15, 588); }
   };
 
   function play(name) { if (on()) stings[name](); }
@@ -217,5 +232,5 @@
     requestAnimationFrame(poll);
   }
 
-  SM.ui.sound = { start: start, phrase: phrase };
+  SM.ui.sound = { start: start, phrase: phrase, hasSting: function (name) { return typeof stings[name] === "function"; } };
 })();

@@ -6,6 +6,19 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Places as whole scenes (D74, 2026-12-31). A place phrase now sets the whole scene:
+  "at the beach", "in the jungle", "in space", "under the sea", "on the farm", "The boy
+  goes to the beach.", "At the beach, the boy jumps.", "The story is at the beach."
+  Fourteen places (beach, jungle, forest, space, under the sea, castle, farm, city,
+  desert, snow and the North Pole, the moon, playground, cave, mountain) with their other
+  words; seven new words on the wall under Where. The scene command gains place (docs/03
+  section 1); the stage fades to a paper-cutout backdrop and ground for each place
+  (src/js/stage/backdrops.js), day and night still on top, and each place has a short
+  sting. Under the sea, in space and on the moon things fall at half speed; in space and
+  on the moon jumps float high; under the sea swimmers swim with no pond. "The boy walks
+  to the castle." and "The boy walks to the house." still put the castle or the house on
+  the stage. Tests in tests/scenes.test.js; examples in docs/11 section 11.
+
 - Talk between characters (D75, 2026-12-31). New verbs ask, tell, answer, mumble,
   cheer, think and wonder (with reply, mutter, imagine and ponder, and told and
   thought). Each way of talking has its own bubble and voice: ask a "?" badge and a

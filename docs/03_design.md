@@ -17,7 +17,7 @@ the built-in grammar, from a language model, or from a replay file.
     set    { id, part: "face", state: "happy" }
     remove { id, how: "eaten" }
     say    { id, text: "Hello", volume: "shout" }
-    scene  { weather: "rain", time: "night" }
+    scene  { weather: "rain", time: "night", place: "beach" }
     wait   { id, seconds }                       (id may be left out: a plain pause)
     for    { id, seconds, blocks: [ ... ] }      (plays the blocks over and over, or holds a pose, that long)
     until  { id, blocks: [ ... ], trigger: { id, verb } or null, cap: 20 }
@@ -41,7 +41,32 @@ them. wait, for and until are D76: for holds up the story until its time is
 up; until plays in the background and ends when the trigger deed has played,
 when the creature gets a new order or a stop, or after cap seconds (at most
 20). A block may carry meanwhile: true (starts without waiting for what is
-playing) or sudden: true (cuts what is playing short), each after 0.8 s of it. Everything in version 1 is written against this. The open layer, later, is
+playing) or sudden: true (cuts what is playing short), each after 0.8 s of it.
+
+place (D74) is one of beach, jungle, forest, space, undersea,
+castle, farm, city, desert, snow, moon, playground, cave, mountain: the
+whole scene. The world keeps it (World.placeName) and the stage fades to
+its backdrop and ground (src/js/stage/backdrops.js) under the time of day,
+so night and the stars still come over it. Under the sea, in space and on
+the moon things fall at half speed; in space and on the moon a jump floats
+high; under the sea a creature that swims swims without a pond. The parser
+makes scene { place } from a place phrase and plays it before the rest of
+the sentence (a second place in one sentence plays at its end):
+  - at the start: "At the beach, the boy jumps."
+  - a story sentence: "The story is at the beach.", "Our story takes place
+    in space." (nothing else plays)
+  - to, into, onto, toward: with go and come ("The boy goes to the beach."),
+    with is, or when the place has no thing to draw; otherwise the place is
+    a thing as before ("The boy walks to the castle." spawns the castle)
+  - at, in, on, under, inside, through, across, around: the open places
+    switch with any verb but a looking or throwing one ("The cow walks on
+    the farm."); the castle, the cave and the mountain switch only with is,
+    go, come, play, stay or live ("The boy plays in the cave."), and stay
+    things otherwise ("The cat hides in the cave.")
+  - the moon only with on, onto, to and into ("looks at the moon" is the sky)
+  - a place word before a thing is not a place ("the beach ball")
+
+Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.
 
 ## 2. Layers
