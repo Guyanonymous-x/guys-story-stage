@@ -185,7 +185,13 @@ same idea gives every quadruped its colour, pattern and ears.
   stage like a let-go balloon, shrinking back to normal, to land where it
   stood. The world counts sentences by the mark command the app sends
   before each one, so a sentence of anything else in between resets the
-  count. More keep-doing-it rewards follow the same shape.
+  count. More keep-doing-it rewards follow the same shape. Idle habits:
+  after about 2.5 quiet seconds, each creature that is standing or asleep
+  and not held, carried or riding picks, at its own random moment, a
+  habit that fits it (tail-chasing, washing, a fly to flick or catch,
+  preening, peeking, dreaming, snoring). A habit is a task flagged habit,
+  never counted as busy, cancelled by the next command. The sleeping
+  cat's one open eye is a per-frame rule, not a task.
 - Weather and time change the backdrop and add particles; wind blows hats
   off; rain makes puddles; night makes the stars come out.
 

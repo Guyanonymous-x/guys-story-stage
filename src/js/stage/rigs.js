@@ -166,7 +166,10 @@
         P.legFN = [28, 0]; P.legFF = [30, 0]; break;
       case "sleep":
         P.lie = 1; P.bodyH = QUAD.bodyH / 2 + 2; P.eyesClosed = true;
-        P.legFN = [60, 90]; P.legFF = [62, 90]; P.legBN = [-60, 90]; P.legBF = [-62, 90]; break;
+        P.legFN = [60, 90]; P.legFF = [62, 90]; P.legBN = [-60, 90]; P.legBF = [-62, 90];
+        // dreaming: a back leg kicks and scratches (idle habit)
+        if (e.scratchUntil > t) P.legBN = [-60 + 28 * Math.sin(t * 28), 60 + 25 * Math.abs(Math.sin(t * 28))];
+        break;
       case "eat":
         P.headDip = 1; P.tilt = 10; P.legFN = [8, 0]; P.legFF = [6, 0]; break;
       case "dance": {
@@ -189,6 +192,9 @@
         P.legFN = [85, 0]; P.legFF = [45, 20]; break;
       default:
         if (!extraPose("quadruped", e, P, t)) { P.bounce = 0.8 * Math.sin(t * 2.5); P.tailWag = 8 * Math.sin(t * 3); }
+        // the horse's tail swishes at a fly, a hoof stamps (idle habit)
+        if (e.flickUntil > t) P.tailWag = 50 * Math.sin(t * 22);
+        if (e.stampUntil > t) P.legFN = [25, 45 * Math.abs(Math.sin(t * 16))];
     }
     return P;
   }

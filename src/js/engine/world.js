@@ -23,6 +23,9 @@
   var HURT_VERBS = { eat: 1, bite: 1, zot: 1, kick: 1, cut: 1, cook: 1, break: 1, explode: 1 };
   var SAFE_LINE = "The Story Stage likes everyone to be safe.";
   function pick(list, rnd) { return list[Math.floor(rnd() * list.length)]; }
+  // idle habits are tasks too, but they never hold the story up
+  function isHabit(task) { return !!task.habit; }
+  function notHabit(task) { return !task.habit; }
   var SLOTS = [200, 520, 360, 700, 110, 620, 450, 800, 270, 880, 560, 60, 740, 330];
   var SPEED = { walk: 120, run: 260, hop: 150, skip: 170, crawl: 60, tiptoe: 70, sneak: 70, march: 110, roll: 180,
                 slide: 160, spin: 140, climb: 60, fly: 220, swim: 130, dive: 200 };
@@ -62,6 +65,7 @@
     this.sentenceNo = 0;    // how many sentences have started playing
     this.sounds = [];       // stings for the sound module to play, oldest first
     this.eatStreak = null;  // { id, count, sentence }: the same eater, sentence after sentence
+    this.idleFor = 0;       // seconds since the stage last had a command to play
     this.notes = [];
     this.weather = null;
     this.night = false;
@@ -520,7 +524,7 @@
     commands.forEach(function (c) { self.queue.push(c); });
   };
 
-  World.prototype.busy = function () { return this.running.length > 0 || this.queue.length > 0; };
+  World.prototype.busy = function () { return this.running.some(notHabit) || this.queue.length > 0; };
 
   World.prototype.baseline = function (e) {
     return e.family === "sky" ? (e.skyY || 70) : G;
@@ -543,6 +547,7 @@
 
   World.prototype.startTask = function (cmd) {
     var self = this;
+    this.dropHabits();
     if (cmd.type === "parallel") {
       this.lastBlock = cmd;
       cmd.items.forEach(function (c) { self.startTask(c); });
@@ -961,7 +966,7 @@
       else if (cancel && L.verbs[cancel] && L.verbs[cancel].face) e.face = "neutral";
       else if (!cancel && e.pose !== "sleep" && e.pose !== "sit") self.setPose(e, "stand");
       if (cancel === "cry" || cancel === "laugh" || cancel === "smile") e.face = "neutral";
-      if (cancel && !self.running.length && MOVE_POSES[e.pose]) self.setPose(e, "stand");
+      if (cancel && !self.running.some(notHabit) && MOVE_POSES[e.pose]) self.setPose(e, "stand");
     },
     update: function (c, el) { return el > 0.3; }
   };
@@ -1525,6 +1530,7 @@
         self.setPose(t, "hug");
       }
       t.face = "happy";
+      t.lastHuggedBy = e.id;
       self.hearts((e.x + t.x) / 2, Math.min(self.baseline(e) - self.height(e) * 0.8, self.baseline(t) - self.height(t) * 0.8), 5);
     },
     update: function (c, el) {
@@ -1913,6 +1919,205 @@
   };
   var NO_APPROACH = { call: 1, point: 1, "look at": 1, look: 1, wave: 1, throw: 1, zot: 1, chase: 1, follow: 1, race: 1, scare: 0, show: 1, say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, lead: 1, copy: 1, ride: 0, enter: 1, carry: 0 };
 
+  // ---------- idle habits (Surprises, D53) ----------
+  // Dave (2026-12-30): "the dog chases its tail. when the dog is sleeping,
+  // have it dream and scratch itself." and "when sleeping have the cat open
+  // one eye and have it follow anyone who moves past it." When the stage has
+  // nothing to play, creatures left alone get up to things of their own.
+  // A habit is a task flagged habit: true: it never counts as busy, and the
+  // next command drops it at once. Only with the Surprises switch on.
+  var CATS = { cat: 1, kitten: 1 };
+  var HORSEY = { horse: 1, pony: 1, cow: 1, zebra: 1, donkey: 1, camel: 1, llama: 1, alpaca: 1, deer: 1, goat: 1, sheep: 1 };
+  var FROGS = { frog: 1, toad: 1 };
+  var DREAMS = {
+    dog: ["a bone", "a ball", "a squirrel", "a walk"], cat: ["a fish", "a mouse", "a sunny spot", "a ball of wool"],
+    horse: ["a carrot", "a green field", "a race"], frog: ["a fat fly", "a lily pad"], bird: ["the sky", "a fat worm"],
+    dragon: ["a knight", "a pile of gold", "a hot bath"], monster: ["a friend", "cookies"],
+    prince: ["a castle", "a dragon to tame"], princess: ["a castle", "a dragon to ride"],
+    person: ["cake", "flying", "a puppy", "a holiday"], animal: ["dinner", "a nap in the sun"]
+  };
+  function baseKind(e) { return (e.def && e.def.look && e.def.look.base) || e.kind; }
+  function isKind(e, set) { return !!(set[e.kind] || set[baseKind(e)]); }
+  function standing(e) { return e.pose === "stand" && !(e.y < -1); }
+  function hasTail(e) { return e.family === "quadruped" && !isKind(e, FROGS) && !(e.def && e.def.look && e.def.look.tail === "none"); }
+  function dreamOf(e, self) {
+    var hugger = e.lastHuggedBy ? self.get(e.lastHuggedBy) : null;
+    if (hugger && self.random() < 0.6) return hugger.kind;
+    var list = DREAMS[e.kind] || DREAMS[baseKind(e)] || (e.def && e.def.person ? DREAMS.person : DREAMS.animal);
+    return pick(list, self.random);
+  }
+  // step(el, dt) runs each frame and may return true to end early; end(cut)
+  // tidies up, cut being true when a command interrupted the habit
+  function habitTask(e, seconds, step, end) {
+    var el = 0;
+    function finish(cut) { e.habitBusy = false; if (end) end(cut); }
+    return {
+      habit: true, e: e,
+      update: function (dt) {
+        el += dt;
+        if (!e.alive) { finish(true); return true; }
+        if (step(el, dt) === true || el > seconds) { finish(false); return true; }
+        return false;
+      },
+      cancel: function () { finish(true); }
+    };
+  }
+  var HABITS = [
+    // the dog spots its tail, whirls after it, catches up with itself dizzy
+    { name: "tailChase",
+      fits: function (e) { return hasTail(e) && standing(e) && !isKind(e, HORSEY); },
+      start: function (e, self) {
+        var x0 = e.x, facing0 = e.facing, lastFlip = 0;
+        self.setPose(e, "tailChase");
+        return habitTask(e, 3.4, function (el, dt) {
+          if (el < 2.4) {
+            e.phase += dt * 14;
+            e.x = x0 + Math.sin(el * 9) * 6;
+            if (el - lastFlip > 0.35) { lastFlip = el; e.facing = -e.facing; }
+          } else if (e.pose === "tailChase") {
+            self.setPose(e, "stand"); e.x = x0; e.facing = facing0; e.face = "silly";
+            self.spray("spark", e.x, self.baseline(e) - self.height(e) - 6, 5, 24, 20);
+          }
+        }, function (cut) {
+          if (e.pose === "tailChase") self.setPose(e, "stand");
+          e.x = x0; e.facing = facing0;
+          if (!cut) e.face = "happy";
+        });
+      } },
+    // the cat licks a paw and wipes its face with it
+    { name: "wash",
+      fits: function (e) { return isKind(e, CATS) && standing(e); },
+      start: function (e, self) {
+        self.setPose(e, "wash");
+        return habitTask(e, 2.6, function () {}, function () { if (e.pose === "wash") self.setPose(e, "stand"); });
+      } },
+    // a fly bothers the horse: the tail swishes, a stamp sends it off
+    { name: "flick",
+      fits: function (e) { return isKind(e, HORSEY) && standing(e); },
+      start: function (e, self) {
+        var back = -e.facing, stamped = false;
+        var fly = self.fly(e.x + back * self.halfWidth(e) * 0.8, self.baseline(e) - self.height(e) * 0.6, 3.0);
+        return habitTask(e, 2.8, function (el) {
+          if (el > 1.0 && el < 1.9) e.flickUntil = self.time + 0.2;
+          if (el > 1.9 && !stamped) {
+            stamped = true; e.stampUntil = self.time + 0.5;
+            self.puff(e.x + e.facing * self.halfWidth(e) * 0.6, self.baseline(e));
+            fly.cvx = back * 140; fly.life = Math.min(fly.life, fly.age + 0.8);
+          }
+        }, function (cut) { if (cut) fly.life = 0; });
+      } },
+    // a fly drifts past the frog; the tongue shoots out, gulp
+    { name: "frogFly",
+      fits: function (e) { return isKind(e, FROGS) && standing(e); },
+      start: function (e, self) {
+        var mouthY = self.baseline(e) - self.height(e) * 0.7, caught = false;
+        var fly = self.fly(e.x + e.facing * 130, mouthY - 10, 4.0);
+        fly.cvx = -e.facing * 55; fly.rx = 8; fly.ry = 6;
+        return habitTask(e, 2.4, function (el) {
+          if (!caught && el > 1.3) {
+            caught = true; e.tongueUntil = self.time + 0.35; e.tongueTo = { x: fly.x, y: fly.y };
+            fly.life = fly.age + 0.18;
+          }
+          if (caught && el > 1.6 && e.face !== "happy") { e.face = "happy"; self.sting("gulp"); }
+        }, function (cut) { if (cut) fly.life = 0; });
+      } },
+    // the bird tidies its feathers and one drifts down
+    { name: "preen",
+      fits: function (e) { return e.family === "bird" && standing(e); },
+      start: function (e, self) {
+        var dropped = false;
+        self.setPose(e, "preen");
+        return habitTask(e, 2.2, function (el) {
+          if (!dropped && el > 1.2) {
+            dropped = true;
+            self.particles.push({ kind: "feather", x: e.x - e.facing * 6, y: self.baseline(e) - self.height(e) * 0.5, vx: 0, vy: 22, life: 2.0, age: 0 });
+          }
+        }, function () { if (e.pose === "preen") self.setPose(e, "stand"); });
+      } },
+    // the monster peeks about when the stage goes quiet: is anyone looking?
+    { name: "monsterPeek",
+      fits: function (e) { return !!(e.def && e.def.monster) && e.family === "biped" && standing(e); },
+      start: function (e, self) {
+        var facing0 = e.facing, turns = 0;
+        self.setPose(e, "look"); e.face = "shy";
+        return habitTask(e, 2.6, function (el) {
+          var want = Math.floor(el / 0.7);
+          if (want > turns && want < 3) { turns = want; e.facing = -e.facing; }
+          if (el > 2.1 && e.pose === "look") { self.setPose(e, "stand"); e.facing = facing0; self.bubble(e, "Boo?", 0.9, "small"); }
+        }, function () { if (e.pose === "look") self.setPose(e, "stand"); e.facing = facing0; });
+      } },
+    // a sleeper dreams in a thought bubble; a sleeping four-legs kicks and scratches
+    { name: "dream",
+      fits: function (e) { return e.pose === "sleep"; },
+      start: function (e, self) {
+        var kicked = false;
+        self.bubble(e, "zzz ... " + dreamOf(e, self) + " ...", 2.8, "thought");
+        return habitTask(e, 3.0, function (el) {
+          if (!kicked && el > 0.9 && e.family === "quadruped") { kicked = true; e.scratchUntil = self.time + 1.3; }
+        });
+      } },
+    // the sleeping dragon snores smoke rings
+    { name: "snore",
+      fits: function (e) { return e.pose === "sleep" && isKind(e, { dragon: 1 }); },
+      start: function (e, self) {
+        var snores = 0;
+        return habitTask(e, 4.0, function (el) {
+          var want = Math.min(3, Math.floor(el / 1.3) + 1);
+          if (want > snores) {
+            snores = want; self.sting("snore");
+            self.particles.push({ kind: "ring", x: e.x + e.facing * self.halfWidth(e) * 0.95, y: self.baseline(e) - self.height(e) * 0.35,
+                                  vx: e.facing * 12, vy: -24, life: 1.8, age: 0 });
+          }
+        });
+      } }
+  ];
+
+  World.prototype.fly = function (x, y, seconds) {
+    var fly = { kind: "fly", x: x, y: y, cx: x, cy: y, rx: 16, ry: 9, vx: 0, vy: 0, cvx: 0, life: seconds, age: 0 };
+    this.particles.push(fly);
+    return fly;
+  };
+
+  // a command starts: whatever the creatures were up to on their own stops
+  World.prototype.dropHabits = function () {
+    this.idleFor = 0;
+    if (!this.running.some(isHabit)) return;
+    this.running = this.running.filter(function (task) { if (!task.habit) return true; if (task.cancel) task.cancel(); return false; });
+  };
+
+  World.prototype.idleHabits = function (dt) {
+    var self = this;
+    var idle = this.queue.length === 0 && !this.running.some(notHabit);
+    if (!idle || !this.surprises()) { this.idleFor = 0; return; }
+    this.idleFor += dt;
+    if (this.idleFor < 2.5) return;   // a breath after the last sentence
+    this.entities.forEach(function (e) {
+      if (!e.alive || !isCreature(e.def) || e.heldBy || e.inFlight || e.riding || e.inside || e.habitBusy) return;
+      if (e.nextHabit === undefined) e.nextHabit = self.time + 2 + self.random() * 4;
+      if (self.time < e.nextHabit) return;
+      e.nextHabit = self.time + 6 + self.random() * 8;
+      var fits = HABITS.filter(function (habit) { return habit.fits(e, self); });
+      if (!fits.length) return;
+      var task = pick(fits, self.random).start(e, self);
+      if (task) { e.habitBusy = true; e.habit = task; self.running.push(task); }
+    });
+  };
+
+  // the sleeping cat opens one eye a crack and follows whoever moves past
+  World.prototype.peek = function () {
+    var self = this;
+    this.entities.forEach(function (e) {
+      if (!e.alive || e.pose !== "sleep" || e.kind !== "cat" || !self.surprises()) return;
+      var mover = null, best = 260;
+      self.entities.forEach(function (o) {
+        if (o === e || !o.alive || o.heldBy || o.family === "sky") return;
+        var dist = Math.abs(o.x - e.x);
+        if ((MOVE_POSES[o.pose] || o.inFlight) && dist < best) { best = dist; mover = o; }
+      });
+      if (mover) { e.peekDir = (mover.x - e.x) * e.facing >= 0 ? 1 : -1; e.peekUntil = self.time + 0.8; }
+    });
+  };
+
   // ---------- the clock ----------
 
   World.prototype.update = function (dt) {
@@ -1920,7 +2125,7 @@
     this.time += dt;
     if (this.flash > 0) this.flash -= dt;
     // start the next command when nothing is running
-    while (this.running.length === 0 && this.queue.length) {
+    while (this.queue.length && !this.running.some(notHabit)) {
       this.startTask(this.queue.shift());
     }
     // tasks started by a running task (a thrown ball's flight) are kept
@@ -1928,6 +2133,7 @@
     this.running = [];
     var kept = tasks.filter(function (task) { return !task.update(dt); });
     this.running = kept.concat(this.running);
+    this.idleHabits(dt);
     // held things follow hands; blends advance; followers follow
     this.entities.forEach(function (e) {
       if (!e.alive) return;
@@ -1968,9 +2174,12 @@
       if (e.kind === "cloud" && !e.animate) { e.x += dt * 6; if (e.x > W + 60) e.x = -60; }
       if (e.inWaterId && !self.get(e.inWaterId)) { e.inWaterId = null; if (e.pose === "swim") self.setPose(e, "stand"); }
     });
+    this.peek();
     this.particles.forEach(function (p) {
       p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      if (p.kind === "heart" || p.kind === "note" || p.kind === "steam" || p.kind === "bubble") p.vy -= 10 * dt;
+      if (p.kind === "heart" || p.kind === "note" || p.kind === "steam" || p.kind === "bubble" || p.kind === "ring") p.vy -= 10 * dt;
+      else if (p.kind === "fly") { p.cx += (p.cvx || 0) * dt; p.x = p.cx + Math.cos(p.age * 7) * p.rx; p.y = p.cy + Math.sin(p.age * 11) * p.ry; }
+      else if (p.kind === "feather") p.vx = 26 * Math.sin(p.age * 5);
       else if (p.kind === "confetti" || p.kind === "drop" || p.kind === "dirt" || p.kind === "tear") p.vy += 300 * dt;
     });
     this.particles = this.particles.filter(function (p) { return p.age < p.life; });

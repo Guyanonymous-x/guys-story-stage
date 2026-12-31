@@ -88,7 +88,11 @@
     // a balloon let go without being tied: a sputtering buzz that runs down
     raspberry: function () {
       for (var i = 0; i < 14; i++) tone(175 - i * 7, i * 0.12, 0.1, "sawtooth", 0.3, 125 - i * 5);
-    }
+    },
+    // a sleeping dragon: a long low snore, then the whistle on the way out
+    snore: function () { tone(80, 0, 0.55, "sawtooth", 0.18, 60); tone(900, 0.65, 0.3, "sine", 0.12, 1100); },
+    // the frog swallows the fly
+    gulp: function () { tone(420, 0, 0.14, "sine", 0.4, 140); }
   };
 
   function play(name) { if (on()) stings[name](); }

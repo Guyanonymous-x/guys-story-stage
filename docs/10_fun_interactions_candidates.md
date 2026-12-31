@@ -408,6 +408,11 @@ and have it follow anyone who moves past it." These play while a creature
 stands idle or sleeps, unasked, so a child who pauses to think sees the stage
 is alive. Each is a small rule on the idle or sleep pose, not a verb.
 
+Built 2026-12-30 (CHANGELOG, tests/habits.test.js), all ten, with these
+narrowings for now: the one-eye peek draws only on the cat (the kitten
+is drawn by another routine); the monster peeks while standing, not from
+a hiding place; the dream bubble is words, not a small picture.
+
 - The dog chases its tail (funny): idle for a while, the dog spots its tail,
   spins after it three or four turns, flops down dizzy, gets up as if nothing
   happened. Also the cat, the fox and anything with a tail, less often.

@@ -302,6 +302,39 @@ bottom of each day. Nothing here is undone without a newer entry.
   eating sound, can it be a quick 'nom nom nom'"). Three short mouthy
   tones replace the crunch whenever a character eats; the balloon's
   raspberry is its own sound.
+- D53. Which surprises to build first (2026-12-30, Dave's picks from
+  docs/10: "Idle habits (group 14)", "Keep-doing-it (group 15)", "Kids try
+  first (group 2)", "and for very strange combinations, see what you can
+  come up with for what happens."). Built in that order, every one behind
+  the Surprises switch. Very strange combinations (a sentence that pairs
+  a doer, deed and thing that make no everyday sense) get a result of
+  their own rather than the plain animation or a refusal; the session
+  designs them and Dave judges them on the stage.
+- D54. Towers of things holding things (2026-12-30: "If users continually
+  have different things pick up other things (or people) the stack keeps
+  growing.  I think I already mentioned reducing the scale of what's on
+  the screen if the height takes any figures outside of the stage window
+  area.  if they have something held by something or someone, and
+  another creature/object/character picks that something and it's 9
+  things up, allow it, and then have them start swaying and all trying to
+  maintain balance till they all fall in a huge pile of dust, and then
+  get up and brush themselves and each other off and say ouch, are you
+  ok, lets not do that again, etc."). Two rules in the keep-doing-it
+  group, behind the Surprises switch: the whole stage picture shrinks
+  whenever a stack would carry any figure above the stage window; a
+  stack nine high is allowed, then sways as everyone fights for balance,
+  topples in a big dust cloud, and they all get up, brush themselves and
+  each other off and talk about it.
+- D55. Voices suit the speaker (2026-12-30: "for the animals saying human
+  words, have the actual words spoken aloud be replaced with the sounds
+  the animal makes (e.g, ruff ruff, woof woof, meow meow, and whatever
+  other sounds you come up with that go with each creature." and "for
+  each voice you give characters, consider how that type of character
+  might actually sound.... are some scary, some scared, some loud, some
+  quiet, some cute, some whiny."). The speech bubble keeps the child's
+  words; the voice reads an animal's line as its own sound, repeated to
+  about the length of the words. Each kind of character gets a voice
+  shaped to how it would sound (pitch, rate, volume and manner).
 
 ## Standing rules carried in from Dave's global rules
 

@@ -260,7 +260,13 @@
     disc(ctx, hc.x + r * 0.75, hc.y + r * 0.3, r * 0.5, lt);
     disc(ctx, hc.x + r * 1.1, hc.y + r * 0.2, r * 0.17, "#2b2b2b", true);
     var closed = Q.P.eyesClosed;
-    if (closed) { ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hc.x + r * 0.2, hc.y - r * 0.2); ctx.lineTo(hc.x + r * 0.5, hc.y - r * 0.2); ctx.stroke(); }
+    if (closed && e.peekUntil > time) {
+      // one eye open a crack, the pupil on whoever is passing (the sleeping cat)
+      disc(ctx, hc.x + r * 0.38, hc.y - r * 0.22, r * 0.16, "#ffffff", true);
+      disc(ctx, hc.x + r * 0.38 + r * 0.07 * (e.peekDir || 1), hc.y - r * 0.19, r * 0.1, "#2b2b2b", true);
+      ctx.fillStyle = fur; ctx.beginPath(); ctx.arc(hc.x + r * 0.38, hc.y - r * 0.22, r * 0.17, Math.PI, 2 * Math.PI); ctx.fill();
+    }
+    else if (closed) { ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hc.x + r * 0.2, hc.y - r * 0.2); ctx.lineTo(hc.x + r * 0.5, hc.y - r * 0.2); ctx.stroke(); }
     else {
       disc(ctx, hc.x + r * 0.38, hc.y - r * 0.22, r * 0.16, "#2b2b2b", true);
       disc(ctx, hc.x + r * 0.43, hc.y - r * 0.27, r * 0.06, "#ffffff", true);
@@ -507,6 +513,17 @@
         ctx.bezierCurveTo(p.x - s * 1.6, p.y - s * 0.4, p.x - s * 0.6, p.y - s * 1.3, p.x, p.y - s * 0.4);
         ctx.bezierCurveTo(p.x + s * 0.6, p.y - s * 1.3, p.x + s * 1.6, p.y - s * 0.4, p.x, p.y + s);
         ctx.fill();
+      } else if (p.kind === "fly") {
+        ctx.globalAlpha = Math.min(1, k * 4);
+        disc(ctx, p.x, p.y, 2.2, "#333333", true);
+        ctx.strokeStyle = "rgba(120,120,120,0.9)"; ctx.lineWidth = 1; ctx.beginPath();
+        ctx.moveTo(p.x - 1, p.y - 1); ctx.lineTo(p.x - 4, p.y - 4); ctx.moveTo(p.x + 1, p.y - 1); ctx.lineTo(p.x + 4, p.y - 4); ctx.stroke();
+      } else if (p.kind === "ring") {
+        ctx.strokeStyle = "rgba(110,110,110,0.9)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y, 4 + (1 - k) * 12, 0, Math.PI * 2); ctx.stroke();
+      } else if (p.kind === "feather") {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(0.5 * Math.sin(p.age * 5));
+        ellipse(ctx, 0, 0, 7, 2.5, "#f5f5f5"); ctx.strokeStyle = "#bdbdbd"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(7, 0); ctx.stroke();
+        ctx.restore();
       } else {
         disc(ctx, p.x, p.y, 6 + (1 - k) * 10, "#e0e0e0", true);
       }
@@ -584,6 +601,18 @@
       }
     }
     ctx.globalAlpha = 1;
+    // the frog's tongue, out and back in a third of a second (idle habit)
+    if (e.tongueUntil > time && e.tongueTo) {
+      var wtt = this.worldTransform || [1, 0, 0, 1, 0, 0];
+      ctx.setTransform(wtt[0], wtt[1], wtt[2], wtt[3], wtt[4], wtt[5]);
+      ctx.translate(e.x, baseY);
+      var tk = Math.sin(Math.PI * Math.min(1, Math.max(0, 1 - (e.tongueUntil - time) / 0.35)));
+      var mx = e.facing * world.halfWidth(e) * 0.85, my = -world.height(e) * 0.7;
+      var tx = mx + (e.tongueTo.x - e.x - mx) * tk, ty = my + (e.tongueTo.y - baseY - my) * tk;
+      ctx.strokeStyle = "#ef6fa0"; ctx.lineWidth = Math.max(2, 3 * e.scale); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke();
+      disc(ctx, tx, ty, Math.max(2, 3 * e.scale), "#ef6fa0", true);
+    }
     // sleeping z's
     if (e.pose === "sleep") {
       var wt = this.worldTransform || [1, 0, 0, 1, 0, 0];

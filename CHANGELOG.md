@@ -6,6 +6,36 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Surprises, part two: idle habits (docs/10 group 14, D53).
+  When the stage has nothing to play for a couple of seconds, creatures
+  left alone get up to things of their own, each a few seconds long and
+  dropped the moment the next sentence arrives: the dog (and the cat, fox
+  and anything else with a tail) chases its tail round and round, then
+  stands dizzy with stars; a sleeper dreams in a thought bubble ("zzz ...
+  a bone ...", by kind, or of whoever last hugged it) and a sleeping
+  four-legs kicks and scratches with a back leg; the sleeping cat opens one
+  eye a crack and its pupil follows anyone who moves past, closing again
+  when they stop; the cat washes its face with a paw; a fly bothers the
+  horse (cow, zebra, donkey) until its tail swishes and a hoof stamps it
+  away; a fly drifts past the frog and its tongue shoots out, gulp; the
+  bird preens and a feather drifts down; the monster peeks about and asks
+  "Boo?"; the sleeping dragon snores smoke rings. Habits never count as
+  story work (replay, export and the busy check ignore them) and only
+  play with the Surprises switch on. New poses tailChase, wash, preen;
+  new particles fly, ring, feather; new sounds snore and gulp. Eleven
+  tests in tests/habits.test.js. (Dave: "think of other funny things to
+  add.  the dog chases its tail.    when the dog is sleeping, have it
+  dream and scratch itself.", "when sleeping have the cat open one eye
+  and have it follow anyone who moves past it.")
+
+- 2026-12-30: Decisions D54 and D55 logged for the next jobs: towers of
+  things holding things (the stage picture shrinks when a stack would
+  carry a figure out of the window; nine high, the pile sways, topples
+  in a dust cloud and everyone gets up, brushes off and talks about it),
+  and voices (animals speak their own sounds aloud in place of the
+  human words; each kind of character sounds like itself). Not built
+  yet.
+
 - 2026-12-30: Surprises, part one: eating again and again. A character that
   eats something in sentence after sentence gets wider each time ("The dog
   eats the cake." typed twice in a row, then again and again); the tenth
@@ -24,6 +54,11 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
   (with a suitable sound) landing again wher eit started as though it
   were a balloon letting all the air out becuase someone let it go without
   tying it.", "for the eating sound, can it be a quick 'nom nom nom'".)
+
+- 2026-12-30: Decision D53: Dave picked the surprises to build first from
+  docs/10: idle habits (group 14), keep-doing-it rewards (group 15), the
+  twists on what kids try first (group 2), and results for very strange
+  combinations ("see what you can come up with for what happens").
 
 - 2026-12-30: docs/10_fun_interactions_candidates.md: a list of about a
   hundred candidate special results (funny, poignant, amazing) for Dave to

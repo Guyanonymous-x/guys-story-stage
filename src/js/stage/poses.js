@@ -383,6 +383,19 @@
     qlegs(P, [30 - a, 0], [55 - a, 0], [-30 - a, 0], [-55 - a, 0]);
     P.tailWag = 30;
   };
+  // whirling after its own tail: running legs, body curled round, tail whipping
+  Q.tailChase = function (P, e, t) {
+    var ph = cyc(e, t), s = sin(ph), c = cos(ph);
+    qlegs(P, [38 * s, 30 * max(0, -c)], [-38 * s, 30 * max(0, c)], [38 * s, 30 * max(0, -c)], [-38 * s, 30 * max(0, c)]);
+    P.tilt = 10 + 8 * sin(t * 9); P.bounce = 3 * abs(c); P.headDip = 0.55; P.tailWag = 40 * sin(t * 16);
+  };
+  // sitting up, one front paw wiping over the face
+  Q.wash = function (P, e, t) {
+    var w = sin(t * 9);
+    P.tilt = -30; P.bodyH = 41;
+    qlegs(P, [112 + 12 * w, 118], [30, 0], [-70, 100], [-72, 100]);
+    P.headDip = 0.5 + 0.12 * w; P.tailWag = 10 * sin(t * 3);
+  };
   Q.slide = function (P, e, t) {
     P.tilt = -14; P.bodyH = 26; P.bounce = 0.6 * sin(t * 14);
     qlegs(P, [62, 0], [52, 0], [34, 70], [26, 70]); P.headDip = -0.2; P.tailWag = 20;
@@ -671,6 +684,7 @@
     bend: function (g) { g.lean = 34; g.head = 30; },
     wave: function (g, e, t) { g.armF = 0.6 + 0.4 * sin(t * 10); g.lean = -6; },
     stop: function (g) { g.armF = 0.55; g.lean = -12; g.head = -10; },
+    preen: function (g, e, t) { g.head = 38 + 6 * sin(t * 12); g.lean = 8; g.armF = 0.35 + 0.15 * sin(t * 12); g.wag = 10 * sin(t * 6); g.ripple = 0.6; },
 
     skip: function (g) { var s = sin(g.cycle); g.stride = 1; g.rise = 13 * abs(s); g.armF = s; g.armB = -s; g.lean = -4 + 8 * s; g.wag = 25 * s; g.ripple = 1; },
     crawl: function (g) { g.stride = 0.8; g.sy = 0.72; g.sx = 1.14; g.head = 12; g.tuck = 0.3; g.ripple = 0.9; },
