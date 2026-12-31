@@ -25,14 +25,20 @@
   }
 
   // Say text in the narrator's voice, or in the voice of a character kind.
+  // What a character says is spoken by its kind (D55): an animal's words
+  // become its own sound, and every kind's manner sets the loudness and
+  // shapes the words. The narrator reads text as it is.
   function say(text, kind) {
     if (!synth() || !globalThis.SpeechSynthesisUtterance || !text) return null;
     var voices = SM.ui.voices;
-    var who = kind ? voices.character(kind, defOf(kind), refreshVoices(), SM.settings)
+    var def = kind ? defOf(kind) : null;
+    var who = kind ? voices.character(kind, def, refreshVoices(), SM.settings)
                    : voices.narrator(refreshVoices(), SM.settings);
-    var utter = new globalThis.SpeechSynthesisUtterance(text);
+    var line = kind ? voices.spokenLine(kind, def, text, SM.settings) : text;
+    var utter = new globalThis.SpeechSynthesisUtterance(line);
     utter.rate = who.rate;
     utter.pitch = who.pitch;
+    if (who.volume !== undefined) utter.volume = who.volume;
     utter.lang = who.voice && who.voice.lang ? who.voice.lang : "en-US";
     if (who.voice) utter.voice = who.voice;
     synth().speak(utter);

@@ -8,7 +8,7 @@
   var DEFAULTS = {
     strict: false, band: "all", readAloud: false, voiceInput: false, sound: true,
     bigText: false, highContrast: false, cartoonGulp: false, surprises: true, wallHidden: false, packsOff: [], wordsOff: [],
-    voiceName: "", voicePitch: "normal", voiceSpeed: "normal"
+    voiceName: "", voicePitch: "normal", voiceSpeed: "normal", animalSounds: true
   };
   var listeners = [];
   var app = null;
@@ -159,8 +159,9 @@
   }
 
   // The Voice section: which installed voice reads the story (this is also
-  // how the gender changes), its pitch and its speed, nothing more (D45).
-  // The characters' voices follow from these; see voices.js.
+  // how the gender changes), its pitch and its speed (D45), and whether
+  // animals speak in their own sounds (D55). The characters' voices
+  // follow from these; see voices.js.
   function voiceSection() {
     var box = document.createElement("fieldset");
     var legend = document.createElement("legend");
@@ -195,6 +196,7 @@
     row(box, "Who reads", picker);
     choice(box, "voicePitch", "Pitch", [["low", "Low"], ["normal", "Normal"], ["high", "High"]]);
     choice(box, "voiceSpeed", "Speed", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]]);
+    check(box, "animalSounds", "Animals speak in their own sounds (woof woof, meow) in place of the words");
     return box;
   }
 

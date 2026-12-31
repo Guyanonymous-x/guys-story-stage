@@ -7,6 +7,10 @@
 // speed offset from the narrator. The offsets are never zero, and no two
 // kinds get the same pair, so every kind differs from the narrator and
 // from every other kind even on a device with one voice.
+//
+// Since D55 each kind also has a manner (scary, scared, loud, quiet, cute,
+// whiny or plain) that sets how loud it speaks and shapes its words, and
+// an animal's words are spoken as the animal's own sound.
 (function () {
   var SM = globalThis.SM = globalThis.SM || {};
   SM.ui = SM.ui || {};
@@ -172,12 +176,139 @@
       if (matching.length) others = matching;
     }
     var voice = others.length ? others[entry.slot % others.length] : null;
+    var manner = mannerOf(kind, def);
     return {
       voice: voice,
       pitch: Math.round((base.pitch + entry.pitch) * 100) / 100,
       rate: Math.round((base.rate + entry.rate) * 100) / 100,
+      volume: MANNERS[manner].volume,
+      manner: manner,
       entry: entry
     };
+  }
+
+  // ---------- how a kind sounds (D55) ----------
+
+  // What an animal says aloud in place of human words: its own sound, in
+  // lower case so the voice reads it as a word. The speech bubble keeps
+  // the child's words; only the spoken line changes. An animal not named
+  // here uses the sound its noun carries ("WOOF" becomes "woof"). A kind
+  // that is also a monster (the dragon) keeps its words: dragons talk.
+  var ANIMAL_SOUNDS = {
+    dog: "woof woof", puppy: "yip yip", cat: "meow", kitten: "mew mew", cow: "moo", pig: "oink oink",
+    horse: "neigh", zebra: "neigh", unicorn: "neigh", sheep: "baa", goat: "maa", rabbit: "sniff sniff",
+    bunny: "sniff sniff", mouse: "squeak squeak", rat: "squeak", hamster: "squeak", gerbil: "squeak",
+    "guinea pig": "wheek wheek", ferret: "dook dook", bear: "grr", lion: "roar", tiger: "roar",
+    dinosaur: "roar", elephant: "toot", giraffe: "hmmm", deer: "snort", rhino: "snort", fox: "yip yip",
+    wolf: "aroo", squirrel: "chitter chitter", raccoon: "chirr", moose: "mrroo", camel: "grumph",
+    kangaroo: "boing boing", hippo: "honk", monkey: "ooh ooh ah ah", frog: "ribbit", turtle: "snap",
+    tortoise: "hmm", bird: "tweet tweet", budgie: "chirp chirp", duck: "quack quack", chicken: "cluck cluck",
+    rooster: "cock-a-doodle-doo", owl: "hoot hoot", penguin: "honk", flamingo: "honk", eagle: "screech",
+    parrot: "squawk", crow: "caw caw", fish: "blub blub", goldfish: "blub blub", shark: "chomp",
+    whale: "whooo", dolphin: "eek eek", seal: "arf arf", octopus: "bloop", crab: "snip snip",
+    snake: "hiss", worm: "squirm", snail: "slurp", bee: "buzz buzz", butterfly: "flutter flutter",
+    ladybug: "tick tick"
+  };
+
+  // How a kind carries itself. Each manner sets the voice's loudness
+  // (speechSynthesis volume, 0 to 1) and shapes the spoken words a little.
+  var MANNERS = {
+    scary: { volume: 1.0 },   // growls its sound first, if it has one
+    scared: { volume: 0.6 },  // stutters the first word
+    loud: { volume: 1.0 },    // ends every line with a shout
+    quiet: { volume: 0.45 },  // speaks softly, the words as they are
+    cute: { volume: 0.8 },    // small and sweet, the words as they are
+    whiny: { volume: 0.85 },  // stretches the last word
+    plain: { volume: 0.85 }
+  };
+  var MANNER = {};
+  function manners(name, kinds) {
+    kinds.split(" ").forEach(function (kind) { MANNER[kind.replace(/_/g, " ")] = name; });
+  }
+  manners("scary", "monster dragon dinosaur troll giant wolf shark lion tiger bear witch ogre werewolf vampire zombie cyclops yeti crocodile rhino");
+  manners("scared", "mouse rat hamster gerbil chicken sheep deer worm fish goldfish squirrel rabbit");
+  manners("loud", "rooster pirate clown elephant king firefighter parrot crow eagle monkey dog hippo moose seal jester genie");
+  manners("quiet", "fairy snail turtle tortoise owl ghost grandma grandpa doctor nurse wizard mermaid merman butterfly cat fox snake mummy skeleton sloth");
+  manners("cute", "baby puppy kitten bunny guinea_pig duck penguin bee budgie unicorn dolphin princess ladybug");
+  manners("whiny", "pig goat imp camel");
+
+  // The manner of a kind: from the list, else monsters are scary, big
+  // things loud, little things cute and the rest plain.
+  function mannerOf(kind, def) {
+    if (MANNER[kind]) return MANNER[kind];
+    def = def || {};
+    if (def.monster) return "scary";
+    var size = def.size || 1;
+    if (size >= 1.5) return "loud";
+    if (size <= 0.5) return "cute";
+    return "plain";
+  }
+
+  function countWords(text) {
+    return String(text || "").split(/\s+/).filter(Boolean).length;
+  }
+
+  function endMark(text) {
+    var hit = /([.!?]+)\s*$/.exec(String(text || ""));
+    return hit ? hit[1].charAt(hit[1].length - 1) : ".";
+  }
+
+  function capital(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  // An animal's line as its own sound, repeated about once per word of
+  // what it says (at least twice, and no longer than about forty letters,
+  // so a rooster crows twice where a cat meows eight times), ending the
+  // way the words did. Null for anything that is not a plain animal.
+  function animalSpeech(kind, def, text) {
+    if (!def || !def.animal || def.monster) return null;
+    var unit = ANIMAL_SOUNDS[kind] || (def.sound ? String(def.sound).toLowerCase() : null);
+    if (!unit || !/[a-z]/i.test(unit)) return null; // "..." is a silent creature: it keeps its words
+    var unitWords = countWords(unit);
+    var count = Math.ceil(countWords(text) / unitWords);
+    count = Math.max(2, Math.min(count, Math.max(2, Math.floor(40 / (unit.length + 1)))));
+    var parts = [];
+    for (var i = 0; i < count; i++) parts.push(unit);
+    return capital(parts.join(" ")) + endMark(text);
+  }
+
+  // The words shaped by a manner: a growl before a scary line, a stutter
+  // on a scared one, a shout at the end of a loud one, a stretched last
+  // word on a whiny one. Quiet, cute and plain speak the words as they are.
+  function shape(manner, def, text) {
+    text = String(text || "").trim();
+    if (!text) return text;
+    if (manner === "scary" && def && def.sound) {
+      var growl = capital(String(def.sound).toLowerCase());
+      if (text.toLowerCase().indexOf(growl.toLowerCase()) !== 0) text = growl + "! " + text;
+    } else if (manner === "scared") {
+      text = text.replace(/^([A-Za-z])([A-Za-z']*)/, function (whole, first, rest) {
+        if (whole === "I") return "I-I";
+        if (rest.length < 2 || /[aeiouAEIOU]/.test(first)) return whole;
+        return first + "-" + first.toLowerCase() + rest;
+      });
+    } else if (manner === "loud") {
+      text = text.replace(/[.!?]*$/, "") + "!";
+    } else if (manner === "whiny") {
+      text = text.replace(/([A-Za-z']+)([^A-Za-z']*)$/, function (whole, word, tail) {
+        if (word.length < 2) return whole;
+        return word.replace(/[aeiouAEIOU]/, function (vowel) { return vowel + vowel.toLowerCase() + vowel.toLowerCase(); }) + tail;
+      });
+    }
+    return text;
+  }
+
+  // What is actually said aloud for a character's words: the animal's
+  // sound (unless the animalSounds setting is off), else the words
+  // shaped by the kind's manner.
+  function spokenLine(kind, def, text, settings) {
+    settings = settings || {};
+    if (settings.animalSounds !== false) {
+      var sound = animalSpeech(kind, def, text);
+      if (sound) return sound;
+    }
+    return shape(mannerOf(kind, def), def, text);
   }
 
   SM.ui.voices = {
@@ -188,6 +319,13 @@
     entryFor: entryFor,
     narrator: narrator,
     character: character,
+    ANIMAL_SOUNDS: ANIMAL_SOUNDS,
+    MANNERS: MANNERS,
+    MANNER: MANNER,
+    mannerOf: mannerOf,
+    animalSpeech: animalSpeech,
+    shape: shape,
+    spokenLine: spokenLine,
     usable: usable,
     guessGender: guessGender,
     // for tests: the pairs handed out so far, by kind

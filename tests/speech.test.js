@@ -229,3 +229,109 @@ test("a full stop inside a quote does not end the sentence", function () {
   assert.deepStrictEqual(split("The boy walks."), ["The boy walks."]);
   assert.deepStrictEqual(split("   "), []);
 });
+
+// ---------- voices suit the speaker (D55) ----------
+
+function allPacksOn() { SM.lexicon.packs.set(SM.lexicon.packs.available()); }
+
+test("an animal's words are spoken as its own sound, about as long as the words", function () {
+  allPacksOn();
+  assert.strictEqual(V.animalSpeech("dog", nouns.dog, "I love you so much"), "Woof woof woof woof woof woof.");
+  assert.strictEqual(V.animalSpeech("cat", nouns.cat, "Hello"), "Meow meow.");
+  assert.strictEqual(V.animalSpeech("cow", nouns.cow, "Come here, I am hungry now."), "Moo moo moo moo moo moo.");
+  // the sound ends the way the words did
+  assert.strictEqual(V.animalSpeech("mouse", nouns.mouse, "Did you see that?"), "Squeak squeak squeak squeak?");
+  assert.strictEqual(V.animalSpeech("duck", nouns.duck, "Run!"), "Quack quack quack quack!");
+  // a long sound is not repeated for every word: about forty letters at most
+  var crow = V.animalSpeech("rooster", nouns.rooster, "Good morning everyone, wake up now please");
+  assert.strictEqual(crow, "Cock-a-doodle-doo cock-a-doodle-doo.");
+  var meows = V.animalSpeech("cat", nouns.cat, "one two three four five six seven eight nine ten eleven twelve");
+  assert.ok(meows.length <= 45 && meows.split(" ").length >= 6, meows);
+});
+
+test("every animal has a sound to speak with, from the list or its noun; people and monsters keep their words", function () {
+  allPacksOn();
+  Object.keys(nouns).forEach(function (kind) {
+    var def = nouns[kind];
+    if (def.animal && !def.monster) {
+      var line = V.animalSpeech(kind, def, "hello there");
+      if (!/[a-z]/i.test(def.sound || "")) {
+        // a silent creature (the starfish's sound is "...") keeps its words
+        assert.strictEqual(line, null, kind + " is silent and should keep its words");
+      } else {
+        assert.ok(line && /^[A-Z][a-z]/.test(line) && /\.$/.test(line), kind + " has no sound: " + line);
+      }
+    } else if (def.person || def.monster) {
+      assert.strictEqual(V.animalSpeech(kind, def, "hello there"), null, kind + " should keep its words");
+    }
+  });
+  // a kind the list does not name falls back to its noun's sound, lower-cased
+  assert.strictEqual(V.animalSpeech("thing", { animal: true, sound: "WHEEK" }, "Hi"), "Wheek wheek.");
+  // the dragon is an animal and a monster: dragons talk
+  assert.strictEqual(V.animalSpeech("dragon", nouns.dragon, "I will eat you."), null);
+});
+
+test("the animalSounds setting off keeps the words; on (the default) swaps them", function () {
+  assert.strictEqual(V.spokenLine("dog", nouns.dog, "I love you", {}), "Woof woof woof woof.");
+  assert.strictEqual(V.spokenLine("dog", nouns.dog, "I love you", { animalSounds: true }), "Woof woof woof woof.");
+  assert.strictEqual(V.spokenLine("dog", nouns.dog, "I love you", { animalSounds: false }), "I love you!");
+  assert.strictEqual(V.spokenLine("boy", nouns.boy, "I love you", {}), "I love you");
+});
+
+test("every creature kind has a manner and a volume the browser accepts", function () {
+  allPacksOn();
+  var counts = {};
+  creatureKinds().forEach(function (kind) {
+    var who = V.character(kind, nouns[kind], ONE_VOICE, NORMAL);
+    assert.ok(V.MANNERS[who.manner], kind + " has a strange manner: " + who.manner);
+    assert.ok(who.volume > 0 && who.volume <= 1, kind + " volume " + who.volume);
+    assert.strictEqual(who.volume, V.MANNERS[who.manner].volume);
+    counts[who.manner] = (counts[who.manner] || 0) + 1;
+  });
+  ["scary", "scared", "loud", "quiet", "cute", "whiny"].forEach(function (manner) {
+    assert.ok(counts[manner] >= 3, "only " + (counts[manner] || 0) + " kinds are " + manner);
+  });
+  // every kind the manner list names is a real word on the stage
+  Object.keys(V.MANNER).forEach(function (kind) { assert.ok(nouns[kind], kind + " is in the manner list but not a noun"); });
+  Object.keys(V.ANIMAL_SOUNDS).forEach(function (kind) { assert.ok(nouns[kind], kind + " is in the sound list but not a noun"); });
+});
+
+test("the manners: monsters scary and loud, little animals scared and soft, fairies quiet, babies cute, pigs whiny", function () {
+  allPacksOn();
+  assert.strictEqual(V.mannerOf("monster", nouns.monster), "scary");
+  assert.strictEqual(V.mannerOf("dragon", nouns.dragon), "scary");
+  assert.strictEqual(V.mannerOf("mouse", nouns.mouse), "scared");
+  assert.strictEqual(V.mannerOf("pirate", nouns.pirate), "loud");
+  assert.strictEqual(V.mannerOf("fairy", nouns.fairy), "quiet");
+  assert.strictEqual(V.mannerOf("baby", nouns.baby), "cute");
+  assert.strictEqual(V.mannerOf("pig", nouns.pig), "whiny");
+  assert.strictEqual(V.mannerOf("boy", nouns.boy), "plain");
+  // a kind the list does not name: monsters scary, big things loud, little things cute
+  assert.strictEqual(V.mannerOf("thing", { monster: true }), "scary");
+  assert.strictEqual(V.mannerOf("thing", { size: 2 }), "loud");
+  assert.strictEqual(V.mannerOf("thing", { size: 0.4 }), "cute");
+  assert.strictEqual(V.mannerOf("thing", {}), "plain");
+  var scary = V.MANNERS.scary.volume, scared = V.MANNERS.scared.volume, quiet = V.MANNERS.quiet.volume;
+  assert.ok(scary > scared && scared > quiet, "scary is louder than scared, scared louder than quiet");
+  assert.strictEqual(V.MANNERS.loud.volume, 1);
+});
+
+test("the manners shape the words: a growl, a stutter, a shout, a stretched last word", function () {
+  allPacksOn();
+  assert.strictEqual(V.shape("scary", nouns.dragon, "I will eat you."), "Roar! I will eat you.");
+  assert.strictEqual(V.shape("scary", nouns.dragon, "Roar! Run!"), "Roar! Run!");
+  assert.strictEqual(V.shape("scary", nouns.witch, "Come here, dearie."), "Come here, dearie.");
+  assert.strictEqual(V.shape("scared", nouns.mouse, "Did you see that?"), "D-did you see that?");
+  assert.strictEqual(V.shape("scared", nouns.mouse, "I am scared"), "I-I am scared");
+  assert.strictEqual(V.shape("scared", nouns.mouse, "Oh no"), "Oh no");
+  assert.strictEqual(V.shape("loud", nouns.pirate, "Give me the gold."), "Give me the gold!");
+  assert.strictEqual(V.shape("loud", nouns.pirate, "Ahoy"), "Ahoy!");
+  assert.strictEqual(V.shape("whiny", nouns.pig, "I want the apple"), "I want the aaapple");
+  assert.strictEqual(V.shape("whiny", nouns.pig, "No!"), "Nooo!");
+  assert.strictEqual(V.shape("quiet", nouns.fairy, "Make a wish"), "Make a wish");
+  assert.strictEqual(V.shape("cute", nouns.baby, "Mama"), "Mama");
+  assert.strictEqual(V.shape("plain", nouns.boy, "Hello"), "Hello");
+  // what a character says aloud goes through its manner when it keeps its words
+  assert.strictEqual(V.spokenLine("dragon", nouns.dragon, "I will eat you.", {}), "Roar! I will eat you.");
+  assert.strictEqual(V.spokenLine("mouse", nouns.mouse, "Did you see that?", { animalSounds: false }), "D-did you see that?");
+});

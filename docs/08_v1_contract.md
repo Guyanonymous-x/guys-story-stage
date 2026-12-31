@@ -287,7 +287,8 @@ from app.js by one call SM.ui.start(app) where app is SM.app:
                  (shown only where speechSynthesis exists): voiceName (the narrator's voice,
                  picked from the voices installed on the device; "" means the device's usual
                  voice, and a saved name the device lacks falls back to ""), voicePitch and
-                 voiceSpeed (low / normal / high, slow / normal / fast). The picker fills
+                 voiceSpeed (low / normal / high, slow / normal / fast) and animalSounds
+                 (D55, on by default: animals speak in their own sounds). The picker fills
                  again on voiceschanged and is disabled with a note when no voice is
                  installed. Saved in localStorage under guyanonymous_story_machine_settings.
     voices.js    SM.ui.voices: who sounds how. The narrator takes the Voice settings
@@ -304,9 +305,24 @@ from app.js by one call SM.ui.start(app) where app is SM.app:
                  preferring a voice whose name reads as a woman's or a man's to match the
                  kind's gender, by slot. With one installed voice the kinds still differ by
                  pitch and rate; with none the voice is null and the browser's default reads.
+                 Since D55 character() also returns manner and volume: MANNER names the
+                 kinds that are scary, scared, loud, quiet, cute or whiny (mannerOf falls
+                 back to scary for monsters, loud for size 1.5 up, cute for size 0.5 down,
+                 else plain) and MANNERS gives each manner's volume (quiet 0.45, scared 0.6,
+                 cute 0.8, plain and whiny 0.85, scary and loud 1). spokenLine(kind, def,
+                 text, settings) is what is said aloud for a character's words: for a plain
+                 animal (animal and not monster, with a sound that has letters) the sound
+                 from ANIMAL_SOUNDS or the noun's own sound lower-cased, repeated about
+                 once per word, at least twice and about forty letters at most, ending as
+                 the words did (animalSpeech), unless settings.animalSounds is false;
+                 otherwise the words shaped by the manner (shape): scary growls its sound
+                 first, scared stutters the first word, loud ends with "!", whiny triples
+                 the first vowel of the last word, quiet, cute and plain leave the words.
     speech.js    read-aloud with window.speechSynthesis: each committed line is read by the
                  narrator up to the quote, and what a character says is read in that
-                 character's voice when its speech bubble appears (splitSpoken). Word
+                 character's voice when its speech bubble appears (splitSpoken); say(text,
+                 kind) passes the text through voices.spokenLine for a character and sets
+                 the utterance's volume from its manner (D55). Word
                  reading (D45): a click on a word in a finished line reads that word; a
                  press of one second on a word in the sentence being typed reads it (a
                  plain click still places the caret); both work with mouse and touch and

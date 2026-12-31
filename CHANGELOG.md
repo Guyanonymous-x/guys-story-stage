@@ -6,6 +6,35 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Voices suit the speaker (D55). When an animal says something,
+  the speech bubble keeps the child's words but the voice says the animal's
+  own sound, repeated about once per word ("I love you so much" from the dog
+  is heard as "Woof woof woof woof woof woof."; a cat meows, a cow moos, a
+  rooster crows twice at most, a mouse squeaks a question as a question).
+  Every animal has a sound, from a list of about seventy in voices.js or the
+  sound its noun carries; dragons, monsters and people keep their words, and
+  a silent creature like the starfish keeps its words too. A new switch in
+  the Voice settings, "Animals speak in their own sounds", on by default,
+  turns this off. Every kind of character also has a manner: scary (monster,
+  dragon, troll, giant, wolf, shark, witch, ogre, vampire, ...), scared
+  (mouse, rabbit, chicken, sheep, deer, fish, ...), loud (pirate, clown,
+  rooster, elephant, king, dog, ...), quiet (fairy, snail, owl, ghost,
+  grandma, wizard, cat, snake, ...), cute (baby, puppy, kitten, bunny, duck,
+  bee, unicorn, princess, ...) or whiny (pig, goat, imp, camel); unlisted
+  monsters are scary, big things loud, little things cute, the rest plain.
+  The manner sets how loud the voice is (quiet creatures at under half
+  volume, scared ones at six tenths, scary and loud ones at full) and shapes
+  the spoken words: a scary creature growls its sound first ("Roar! I will
+  eat you."), a scared one stutters its first word ("D-did you see that?"),
+  a loud one ends with a shout, a whiny one stretches its last word ("I want
+  the aaapple"). Pitch and speed per kind are unchanged. Tests in
+  tests/speech.test.js. (Dave: "for the animals saying human words, have the
+  actual words spoken aloud be replaced with the sounds the animal makes
+  (e.g, ruff ruff, woof woof, meow meow, and whatever other sounds you come
+  up with that go with each creature." and "for each voice you give
+  characters, consider how that type of character might actually sound....
+  are some scary, some scared, some loud, some quiet, some cute, some
+  whiny.")
 - 2026-12-30: Surprises, very strange combinations (behind the Surprises
   switch): a thing that is told to act wakes up, gets a face and says so
   ("Whee!" for a jumping rock, "Here I go!" for a walking tree, "Zzz..."

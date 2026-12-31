@@ -43,6 +43,12 @@ a second producer of the same commands.
    gaits. See section 4.
 7. Sound: a short signature per character family, a sting per action
    family, optional text to speech reading each finished sentence.
+   Voices suit the speaker (D55): what a character says is read in its
+   kind's voice; an animal's words are heard as its own sound repeated
+   (the bubble keeps the words; a Voice setting turns this off), and each
+   kind has a manner (scary, scared, loud, quiet, cute, whiny or plain)
+   that sets the voice's volume and shapes the spoken words (a growl
+   first, a stutter, a shout, a stretched last word). See voices.js.
 8. Story: the list of sentences and the commands they produced, saved as
    one JSON file; replay runs the commands again. Export to video, GIF
    and a picture book come from replay. Print (header button) puts the
