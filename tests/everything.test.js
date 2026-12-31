@@ -6,6 +6,9 @@ var SM = globalThis.SM;
 function makeWorld() {
   var w = new SM.World();
   var n = 0;
+  // these are the plain rules: the Surprises switch is off here
+  // (tests/strange.test.js covers it on)
+  w.settings = function () { return { surprises: false }; };
   w.say = function (text) {
     var res = SM.parser.parse(text, {
       entities: w.alive(), provisional: {},

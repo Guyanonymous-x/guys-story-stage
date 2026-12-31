@@ -504,6 +504,49 @@ Candidates:
   falling out of the bubble and piling up on the ground; the tenth and the
   pile topples onto the speaker. (new)
 
+## 16. Very strange combinations: general rules for the pairings nobody planned
+
+Dave: "and for very strange combinations, see what you can come up with for
+what happens." A child will type things no list can cover (the cake sings,
+the ant picks up the house, the boy drinks the rock), so these are rules
+about kinds of mismatch rather than named pairs. Each one is a small, kind
+surprise and the plain action still happens underneath.
+
+- A thing that is told to act wakes up (funny): a rock, a cake, a house or a
+  tree told to jump, walk, dance, sing or sleep does it and, the first time,
+  gets a face, sparkles and a line that fits the verb ("Whee!", "Here I
+  go!", "Boogie!", "La la!", "Zzz...", "Ta-da!").
+- A thing that is talked to answers (funny, a little poignant): the rock
+  wakes, turns to the speaker and says one of "...hello?", "Did you just
+  talk to me?", "I am a rock. I do not talk much.", "Oh! Hi!", "Nobody ever
+  talks to me.", "Hello yourself!".
+- A meal far too big comes back up (funny): the boy eats the house, the dog
+  eats the sun, the rock eats the tree: the meal is swallowed, the eater
+  swells and wobbles, BURPs it back out beside itself, and says "Excuse me."
+  While the sun is swallowed the stage is night.
+- Drinking something hard (funny): the boy drinks the rock: "Clunk.", the
+  rock is put down, the boy looks silly.
+- A tiny lifter (amazing): the ant picks up the house: "Hnnngh!", a shake,
+  then up it goes with sparkles and "So strong!", the ant proud.
+- Sitting on something tiny and alive (funny): the boy sits on the ant: the
+  ant scoots aside with a "Squeak!", the boy lands on the ground, "Oof."
+- Eating yourself (funny): "Ow!", a sad face, then a silly one.
+- A creature that cannot fly tries to (amazing): the cow flies: up like a
+  balloon with "Wheee!", a drift across the sky, a gentle landing, "Phew."
+- Swimming on dry land (funny): the boy swims: a flail, "Splash?", then
+  "Where is the water?"
+- An animal or the baby at the wheel (funny): the cat drives the car: "BEEP
+  BEEP!" and the car zigzags all the way.
+- Planting a creature (funny): the boy plants the dog: the dog is planted,
+  then pops back out of the ground with a "Pfft." A seed stays planted.
+
+Built 2026-12-30 (all of the above, behind the Surprises switch; tests in
+tests/strange.test.js). Example sentences: The rock jumps. The tree walks.
+The cake sings. The boy talks to the rock. The boy eats the house. The dog
+eats the sun. The boy drinks the rock. The ant picks up the house. The boy
+sits on the ant. The boy eats the boy. The cow flies. The boy swims. The
+cat drives the car. The baby drives the car. The boy plants the dog.
+
 ## Mechanisms
 
 Ten shared mechanisms. Build one and several candidates come with it.

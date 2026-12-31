@@ -93,6 +93,8 @@
     snore: function () { tone(80, 0, 0.55, "sawtooth", 0.18, 60); tone(900, 0.65, 0.3, "sine", 0.12, 1100); },
     // the frog swallows the fly
     gulp: function () { tone(420, 0, 0.14, "sine", 0.4, 140); },
+    // a meal far too big comes back up
+    burp: function () { tone(110, 0, 0.28, "sawtooth", 0.45, 70); tone(160, 0.05, 0.2, "square", 0.2, 90); },
     // the tenth shout: a blast that blows every hat off
     blast: function () { tone(90, 0, 0.5, "sawtooth", 0.6, 30); tone(700, 0, 0.3, "square", 0.25, 100); tone(300, 0.1, 0.4, "sawtooth", 0.3, 60); }
   };

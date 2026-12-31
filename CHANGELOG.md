@@ -6,6 +6,28 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Surprises, very strange combinations (behind the Surprises
+  switch): a thing that is told to act wakes up, gets a face and says so
+  ("Whee!" for a jumping rock, "Here I go!" for a walking tree, "Zzz..."
+  for a sleeping house); a thing that is talked to wakes up and answers
+  ("Did you just talk to me?", "I am a rock. I do not talk much."); a
+  meal far too big (a house, a tree, a car, anything wider than the
+  eater) is swallowed, the eater swells and wobbles, then BURPs it back
+  out beside itself with a new burp sound and an "Excuse me."; eating the
+  sun makes the stage night until it comes back; drinking something hard
+  (a rock, a chair) goes "Clunk." and the thing is put down; a tiny
+  lifter (the ant and the house) strains with "Hnnngh!" and then lifts
+  it, proud; sitting on a tiny creature makes it scoot aside with a
+  "Squeak!" and the sitter lands on the ground with an "Oof."; a creature
+  that eats itself says "Ow!"; a creature that cannot fly floats up like
+  a balloon with a "Wheee!", drifts, and comes gently down with a
+  "Phew."; swimming on dry land is a flail, "Splash?" and "Where is the
+  water?"; an animal or the baby at the wheel beeps "BEEP BEEP!" and the
+  car zigzags; a planted creature pops back out of the ground with a
+  "Pfft." Tests in tests/strange.test.js; the baseline tests in
+  tests/everything.test.js now run with Surprises off, since they
+  document the plain rules. (Dave's pick: "and for very strange
+  combinations, see what you can come up with for what happens.")
 - 2026-12-30: Surprises, things kids try first (group 2 of the candidate
   list, all 16, behind the Surprises switch): the dog that jumps on the
   bed bounces three times and gets a pillow on its head; the cat that

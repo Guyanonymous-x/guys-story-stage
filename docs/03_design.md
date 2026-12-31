@@ -219,7 +219,19 @@ same idea gives every quadruped its colour, pattern and ears.
   follow rule pushes a follow-on task (World.bedBounceTask, catTreeTask,
   fetchTask, hiccupTask, frogPrinceTask, turnTablesTask, ladderTipTask,
   hotTask, frogFromPond) built with World.timedTask(entity, fn). The
-  ordinary effect stays exactly as it was with Surprises off.
+  ordinary effect stays exactly as it was with Surprises off. Very
+  strange combinations (candidate list group 16) are general rules, not
+  pairings: a prop, food, vehicle, building or piece of scenery that is
+  told to act wakes up once (World.wakeThing: state.awake, a face, a
+  line from WAKE_LINES or WAKE_GAITS); one that is talked to answers
+  (World.thingReply); a meal wider than the eater, or any building,
+  scenery, sky or vehicle, is a big meal (World.bigMeal) and comes back
+  with World.burpTask; a hard drink clunks; a lifter less than two fifths
+  the width of its load strains first; a creature less than three fifths
+  the sitter's width scoots; a non-flyer told to fly gets
+  World.balloonFloatTask instead of the hop; swimming with no water under
+  the swimmer ends in World.drySwimTask; an animal or baby driving beeps
+  and sways the car; a planted creature gets World.popOutTask.
 - Weather and time change the backdrop and add particles; wind blows hats
   off; rain makes puddles; night makes the stars come out.
 
