@@ -669,10 +669,36 @@
     this.running = this.running.filter(function (task) { return !(task.e === e && task.keepOnRemove !== true); });
   };
 
-  World.prototype.bubble = function (e, text, seconds, size) {
+  // style (D73) is how the words are said: ask, tell, answer, shout, cheer,
+  // whisper, mumble, sing, cry, laugh, growl, think, wonder or chat; it picks
+  // the bubble's shape and the voice. picture is a thing drawn small inside
+  // a thought cloud (World.prototype.sketch); it is never on the stage.
+  World.prototype.bubble = function (e, text, seconds, size, style, picture) {
     this.bubbles = this.bubbles.filter(function (b) { return b.id !== e.id; });
-    this.bubbles.push({ id: e.id, text: text, until: this.time + (seconds || 1.6), born: this.time, size: size || "normal" });
-    if (this.onBubble) this.onBubble(e, text);
+    this.bubbles.push({ id: e.id, text: text, until: this.time + (seconds || 1.6), born: this.time, size: size || "normal",
+                        style: style || null, picture: picture || null });
+    if (this.onBubble) this.onBubble(e, text, style || null);
+  };
+
+  // D73: a thing as it would look on the stage, made only to be drawn in a
+  // thought cloud: never added to the entities, never touched by the world.
+  World.prototype.sketch = function (kind, parts, scale) {
+    var def = L.nouns[kind];
+    if (!def || def.family === "part") return null;
+    var e = { id: "thought_" + kind.replace(/\s+/g, "_"), kind: kind, def: def, family: def.family, x: 0, y: 0, facing: 1,
+              scale: scale || 1, specs: {}, colours: {}, pose: "stand", phase: 0, held: null, heldBy: null, alive: true,
+              face: "happy", alpha: 1, appearT: -10, lastTouched: 0, blinkUntil: 0, eatK: 0, onTop: null, inside: null,
+              riding: null, state: {}, pattern: null, isMe: false, animate: false, hidden: false, hover: false, name: null,
+              sketch: true };
+    if (def.person && !def.monster) e.tone = { skin: SKIN_TONES[0], hair: HAIR_FOR[SKIN_TONES[0]][0] };
+    if (parts) {
+      Object.keys(parts).forEach(function (p) {
+        var s = parts[p] || {};
+        e.specs[p] = { colour: s.colour, shade: s.shade, present: s.present || !!s.colour, style: s.style };
+      });
+    }
+    this.recolour(e);
+    return e;
   };
 
   World.prototype.spray = function (kind, x, y, n, spread, up) {
@@ -1500,7 +1526,13 @@
   };
   EFFECTS.wake = { begin: function (c) { c.self.setPose(c.e, "stand"); c.e.face = "happy"; if (c.target && c.target !== c.e) { c.self.setPose(c.target, "stand"); c.target.face = "surprised"; c.self.bubble(c.e, "Wake up!", 1.2); } }, update: function (c, el) { return el > 0.5; } };
   EFFECTS.dream = {
-    begin: function (c) { c.self.setPose(c.e, "sleep"); c.self.bubble(c.e, c.target && c.target !== c.e ? "zzz ... " + c.target.kind + " ..." : "zzz ...", 2.2, "thought"); },
+    begin: function (c) {
+      c.self.setPose(c.e, "sleep");
+      // D73: "The girl dreams of a pony.": the pony is in the cloud, not on the stage
+      var picture = c.cmd.about ? c.self.sketch(c.cmd.about, c.cmd.aboutParts, c.cmd.aboutScale) : null;
+      if (picture) { c.self.bubble(c.e, "zzz", 2.2, "thought", "think", picture); return; }
+      c.self.bubble(c.e, c.target && c.target !== c.e ? "zzz ... " + c.target.kind + " ..." : "zzz ...", 2.2, "thought");
+    },
     update: function (c, el) { return el > 2.0; }
   };
 
@@ -2028,8 +2060,23 @@
   // ---------- faces ----------
 
   EFFECTS.smile = facePose("stand", "happy", 0.8, true);
-  EFFECTS.laugh = { begin: function (c) { c.self.setPose(c.e, "laugh"); c.e.face = "happy"; c.self.bubble(c.e, "Ha ha ha!", 1.4); }, update: function (c, el) { if (el > 1.4) { c.self.setPose(c.e, "stand"); return true; } return false; } };
-  EFFECTS.cry = { begin: function (c) { c.self.setPose(c.e, "cry"); c.e.face = "sad"; c.self.spray("tear", c.e.x, G - c.self.height(c.e) * 0.8, 4, 10, -20); }, update: function (c, el) { if (el > 1.6) { c.self.setPose(c.e, "stand"); return true; } return false; } };
+  // D73: words laughed get a "Ha ha!" in front; words cried wobble in the bubble
+  EFFECTS.laugh = {
+    begin: function (c) {
+      var words = c.cmd.text ? "Ha ha! " + c.cmd.text : "Ha ha ha!";
+      c.self.setPose(c.e, "laugh"); c.e.face = "happy"; c.len = Math.max(1.4, 0.9 + words.length * 0.06);
+      c.self.bubble(c.e, words, c.len, "normal", "laugh");
+    },
+    update: function (c, el) { if (el > c.len) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.cry = {
+    begin: function (c) {
+      c.self.setPose(c.e, "cry"); c.e.face = "sad"; c.self.spray("tear", c.e.x, G - c.self.height(c.e) * 0.8, 4, 10, -20);
+      c.len = 1.6;
+      if (c.cmd.text) { c.len = Math.max(1.6, 0.9 + c.cmd.text.length * 0.07); c.self.bubble(c.e, c.cmd.text, c.len, "normal", "cry"); }
+    },
+    update: function (c, el) { if (el > c.len) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
   EFFECTS.frown = facePose("stand", "grumpy", 0.8, true);
   EFFECTS.yawn = facePose("yawn", "sleepy", 1.2, true);
   EFFECTS.wink = { begin: function (c) { c.e.face = "silly"; c.e.winkUntil = c.self.time + 0.8; if (c.target && c.target !== c.e) c.e.facing = c.target.x >= c.e.x ? 1 : -1; }, update: function (c, el) { return el > 0.8; } };
@@ -2065,7 +2112,7 @@
           if (says >= 2 && says < 10) self.dropLetters(e, text);
           if (says >= 10) { self.endStreak(e, key); self.running.push(self.pileTopple(e)); }
         }
-        self.bubble(e, text, Math.max(1.4, 0.9 + text.length * 0.06), bubbleSize);
+        self.bubble(e, text, Math.max(1.4, 0.9 + text.length * 0.06), bubbleSize, c.cmd.style || (notesToo ? "sing" : null));
         if (notesToo) self.musicNotes(e.x, G - self.height(e) - 10, 4);
         c.len = Math.max(1.2, 0.9 + text.length * 0.06);
         if (t && !notesToo) self.thingReply(e, t, c.len);
@@ -2078,6 +2125,139 @@
   EFFECTS.whisper = talkEffect("psst", "small");
   EFFECTS.sing = talkEffect("La la la!", "normal", true);
   EFFECTS.talk = talkEffect(function (c) { return c.target ? "Hello, " + c.target.kind + "!" : "Blah blah blah."; }, "normal");
+
+  // ---------- talk between characters (D73) ----------
+
+  EFFECTS.mumble = talkEffect("mumble mumble", "small");
+  EFFECTS.tell = talkEffect(function (c) { return c.target ? "Listen, " + c.target.kind + "!" : "Listen!"; }, "normal");
+  (function () {
+    var cheer = talkEffect("Hooray!", "big");
+    EFFECTS.cheer = {
+      begin: function (c) { cheer.begin(c); c.e.face = "happy"; c.self.confetti(c.e.x, headTop(c.self, c.e)); },
+      update: cheer.update
+    };
+  })();
+
+  // A creature that cannot talk answers with its own noise: "Woof?"
+  function noiseAnswer(e) {
+    var sound = String(e.def.sound || "");
+    if (!sound || !/[a-z]/i.test(sound)) return "Hmm?";
+    return sound.charAt(0).toUpperCase() + sound.slice(1).toLowerCase() + "?";
+  }
+  function plainAnimal(def) { return !!(def && def.animal && !def.person && !def.monster); }
+
+  // "The boy asks the dog where the bone is.": the question, then the one
+  // asked answers in its own voice. An animal answers with its noise; a yes
+  // or no question gets "Yes!" and a nod; asked where or who something is,
+  // a thing that is on the stage gets "Over there!" and a point at it;
+  // anything else gets "I don't know." and a shrug.
+  (function () {
+    var ask = talkEffect(function (c) { return c.target && c.target !== c.e ? "Can I ask you something?" : "Hmm?"; }, "normal");
+    EFFECTS.ask = {
+      begin: function (c) {
+        ask.begin(c);
+        var t = c.target && c.target !== c.e ? c.target : null;
+        c.answers = !!(t && isCreature(t.def) && c.cmd.question);
+        c.answered = false;
+      },
+      update: function (c, el) {
+        if (!c.answers) return ask.update(c, el);
+        if (el > c.len && !c.answered) {
+          c.answered = true;
+          c.self.setPose(c.e, "stand");
+          c.self.answer(c.target, c.e, c.cmd);
+        }
+        if (el > c.len + 1.8) { if (c.target.alive) c.self.setPose(c.target, "stand"); return true; }
+        return false;
+      }
+    };
+  })();
+  World.prototype.answer = function (who, asker, cmd) {
+    if (!who.alive) return;
+    var self = this, line, pose = "talk", thing = null;
+    if (!who.heldBy) who.facing = asker.x >= who.x ? 1 : -1;
+    if (plainAnimal(who.def)) line = noiseAnswer(who);
+    else if (cmd.question === "yesno") { line = "Yes!"; pose = "nod"; }
+    else if ((cmd.question === "where" || cmd.question === "who" || cmd.question === "which") && cmd.about) {
+      thing = this.nearest(who, function (o) { return o.kind === cmd.about && o !== asker; });
+      if (thing) { line = "Over there!"; pose = "point"; }
+    }
+    if (!line) { line = "I don't know."; pose = "shrug"; }
+    if (thing) {
+      if (Math.abs(thing.x - who.x) > 2 && !who.heldBy) who.facing = thing.x >= who.x ? 1 : -1;
+      thing.bounceUntil = this.time + 0.6;
+      if (!thing.inFlight && !thing.heldBy && !thing.def.water && thing.family !== "sky") self.running.push(self.arcTask(thing, thing.x, thing.y || 0, 0.4, 14, null));
+    }
+    this.setPose(who, pose);
+    this.bubble(who, line, 1.8, "normal", "answer");
+  };
+
+  // "The dog answers yes.": a yes nods, a no shakes the head
+  (function () {
+    var answer = talkEffect("Okay!", "normal");
+    EFFECTS.answer = {
+      begin: function (c) {
+        answer.begin(c);
+        var words = String(c.cmd.text || "Okay!").toLowerCase();
+        c.nod = /^(yes|yeah|yep|yup|sure|ok|okay|uh huh)\b/.test(words) || !c.cmd.text;
+        c.shake = /^(no|nope|nah|never)\b/.test(words);
+        if (c.nod || c.shake) c.self.setPose(c.e, c.shake ? "shake" : "nod");
+      },
+      update: answer.update
+    };
+  })();
+
+  // "The boy thinks about ice cream.": a thought cloud with the ice cream
+  // drawn small inside it; nothing new appears on the stage. "wonders"
+  // adds a question mark; words thought are written in the cloud.
+  function thinkEffect(style) {
+    return {
+      begin: function (c) {
+        var e = c.e, self = c.self, cmd = c.cmd;
+        var picture = cmd.about ? self.sketch(cmd.about, cmd.aboutParts, cmd.aboutScale) : null;
+        var text = cmd.text || (picture ? (style === "wonder" ? "?" : "") : (style === "wonder" ? "Hmm?" : "Hmm..."));
+        self.setPose(e, "think");
+        c.len = Math.max(2.2, 0.9 + text.length * 0.07);
+        self.bubble(e, text, c.len, "thought", style, picture);
+      },
+      update: function (c, el) { if (el > c.len) { c.self.setPose(c.e, "stand"); return true; } return false; }
+    };
+  }
+  EFFECTS.think = thinkEffect("think");
+  EFFECTS.wonder = thinkEffect("wonder");
+
+  // "They talk.", "The boy and the girl chat.": they face each other and
+  // small "..." bubbles go back and forth, one turn each, for a few seconds
+  (function () {
+    var talk = EFFECTS.talk;
+    var TURN = 0.8, TURNS = 4;
+    EFFECTS.talk = {
+      begin: function (c) {
+        var chat = c.cmd.chat || [];
+        if (chat.length < 2 || chat.indexOf(c.e.id) < 0 || c.cmd.text) { c.plain = true; talk.begin(c); return; }
+        var self = c.self, e = c.e;
+        var others = chat.map(function (id) { return self.get(id); }).filter(function (o) { return o && o.alive && o !== e; });
+        var near = others.sort(function (a, b) { return Math.abs(a.x - e.x) - Math.abs(b.x - e.x); })[0];
+        if (near && Math.abs(near.x - e.x) > 2 && !e.heldBy) e.facing = near.x >= e.x ? 1 : -1;
+        c.place = chat.indexOf(e.id); c.count = chat.length; c.turn = -1;
+        c.len = TURN * Math.max(TURNS, chat.length * 2);
+      },
+      update: function (c, el) {
+        if (c.plain) return talk.update(c, el);
+        var slot = Math.floor(el / TURN);
+        if (slot !== c.turn && slot % c.count === c.place && el < c.len) {
+          c.turn = slot;
+          c.self.setPose(c.e, "talk");
+          c.self.bubble(c.e, "...", TURN * 0.9, "small", "chat");
+        } else if (slot !== c.turn && slot % c.count !== c.place) {
+          c.turn = slot;
+          c.self.setPose(c.e, "stand");
+        }
+        if (el > c.len) { c.self.setPose(c.e, "stand"); return true; }
+        return false;
+      }
+    };
+  })();
   EFFECTS.call = {
     begin: function (c) {
       var t = c.target && c.target !== c.e ? c.target : null;
@@ -2094,7 +2274,9 @@
         // D65: a parrot with a pirate captain on the stage has learnt his words
         if (c.e.kind === "parrot" && c.self.entities.some(function (o) { return o.alive && o.kind === "pirate captain"; })) sound = "PIECES OF EIGHT!";
         c.self.setPose(c.e, "talk");
-        c.self.bubble(c.e, sound, 1.4, "big");
+        // D73: "The dog growls.", "The bear growls, "Go away."": a growl, in a jagged bubble
+        if (c.cmd.style === "growl") { c.e.face = "grumpy"; c.self.bubble(c.e, c.cmd.text || "Grrr!", Math.max(1.4, 0.9 + String(c.cmd.text || "").length * 0.06), "normal", "growl"); }
+        else c.self.bubble(c.e, sound, 1.4, "big");
         if (c.target && c.target !== c.e) { c.e.facing = c.target.x >= c.e.x ? 1 : -1; c.target.face = "surprised"; }
       },
       update: function (c, el) { if (el > 1.0) { c.self.setPose(c.e, "stand"); return true; } return false; }
@@ -4341,6 +4523,7 @@
     return task;
   };
   var NO_APPROACH = { call: 1, point: 1, "look at": 1, look: 1, wave: 1, throw: 1, zot: 1, chase: 1, follow: 1, race: 1, scare: 0, show: 1, say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, lead: 1, copy: 1, ride: 0, enter: 1, carry: 0,
+                      ask: 1, tell: 1, answer: 1, mumble: 1, cheer: 1, think: 1, wonder: 1,
                       teleport: 1, respawn: 1, levelup: 1, glitchout: 1, lag: 1, place: 1,
                       cheerfor: 1, include: 1, leaveout: 1, leftout: 1, passnote: 1, word: 1, vote: 1, lineup: 1, raisehand: 1,
                       ringbell: 1, keepsecret: 1, keeppromise: 1, breakpromise: 1, goldstar: 1, homework: 1, playfair: 1, cheat: 1 };

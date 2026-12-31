@@ -483,22 +483,128 @@
     }
   };
 
-  Renderer.prototype.bubble = function (ctx, x, y, text, age, size) {
+  // A speech bubble. style (D73) gives each way of talking its own shape:
+  // ask a question mark badge, tell an exclamation badge, shout and cheer a
+  // spiky burst (cheer in yellow), whisper and mumble a dotted edge, cry a
+  // pale blue bubble that wobbles, laugh one that bounces, sing a lilac one,
+  // growl a jagged edge with dark red words, think and wonder a cloud, chat
+  // a small "..." bubble. picture (a sketch from the world) is drawn small
+  // inside the cloud.
+  var BUBBLE_FILL = { cheer: "#fff6c2", cry: "#e6f2ff", sing: "#f3e9ff", growl: "#fff1ec" };
+  var BUBBLE_FONT = "px 'Century Gothic', 'Trebuchet MS', Verdana, 'Segoe UI', Arial, sans-serif";
+  function burst(ctx, cx, cy, rx, ry, points, depth, colour) {
+    ctx.fillStyle = colour; ctx.beginPath();
+    for (var i = 0; i < points * 2; i++) {
+      var a = i / (points * 2) * Math.PI * 2, r = i % 2 ? 1 : 1 + depth;
+      ctx.lineTo(cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  function jagged(ctx, left, top, w, h, colour) {
+    var step = 8, i;
+    ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(left, top);
+    for (i = step; i <= w; i += step) { ctx.lineTo(left + i - step / 2, top - 4); ctx.lineTo(left + i, top); }
+    for (i = step; i <= h; i += step) { ctx.lineTo(left + w + 4, top + i - step / 2); ctx.lineTo(left + w, top + i); }
+    for (i = w - step; i >= 0; i -= step) { ctx.lineTo(left + i + step / 2, top + h + 4); ctx.lineTo(left + i, top + h); }
+    for (i = h - step; i >= 0; i -= step) { ctx.lineTo(left - 4, top + i + step / 2); ctx.lineTo(left, top + i); }
+    ctx.closePath(); ctx.fill();
+  }
+  function cloud(ctx, left, top, w, h, colour) {
+    var bumps = Math.max(3, Math.round(w / 22)), r = h * 0.32, i;
+    rrect(ctx, left, top, w, h, h / 2, colour, true);
+    for (i = 0; i < bumps; i++) {
+      var bx = left + (i + 0.5) / bumps * w;
+      disc(ctx, bx, top + 3, r, colour, true);
+      disc(ctx, bx, top + h - 3, r * 0.8, colour, true);
+    }
+  }
+  function badge(ctx, cx, cy, mark, colour) {
+    disc(ctx, cx, cy, 8, colour, true);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 12" + BUBBLE_FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(mark, cx, cy + 1);
+  }
+
+  Renderer.prototype.bubble = function (ctx, x, y, text, age, size, style, picture, world, time) {
     var px = typeof size === "number" ? size : size === "big" ? 22 : size === "small" ? 12 : 16;
-    ctx.font = (size === "small" ? "italic " : "bold ") + px + "px 'Century Gothic', 'Trebuchet MS', Verdana, 'Segoe UI', Arial, sans-serif";
-    var w = ctx.measureText(text).width + 20, h = px + 14;
-    if (size === "thought") { h += 6; }
+    var quiet = style === "whisper" || style === "mumble";
+    ctx.font = (size === "small" || quiet ? "italic " : "bold ") + px + BUBBLE_FONT;
+    var thought = size === "thought" || style === "think" || style === "wonder";
+    var tw = text ? ctx.measureText(text).width : 0;
+    var w = tw + 20, h = px + 14;
+    var pic = picture && world ? picture : null;
+    var picH = 0;
+    if (pic) { picH = 46; w = Math.max(w, 64); h = picH + (text ? px + 10 : 12); }
+    if (thought && !pic) h += 6;
     var pop = Math.min(1, age / 0.2);
     ctx.save();
     ctx.translate(x, y);
+    if (style === "cry") ctx.translate(Math.sin(age * 14) * 1.6, 0);
+    if (style === "laugh") ctx.translate(0, -Math.abs(Math.sin(age * 12)) * 3);
     ctx.scale(pop, pop);
     x = Math.max(-x + w / 2 + 4, 0);
-    rrect(ctx, -w / 2 + x, -h, w, h, size === "thought" ? h / 2 : 10, "#ffffff", true);
-    if (size === "thought") { disc(ctx, 0, 6, 4, "#ffffff", true); disc(ctx, -4, 14, 2.5, "#ffffff", true); }
-    else poly(ctx, [{ x: -6 + x, y: -1 }, { x: 6 + x, y: -1 }, { x: 0, y: 8 }], "#ffffff", true);
-    ctx.fillStyle = "#333"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(text, x, -h / 2);
+    var left = -w / 2 + x, top = -h, fill = BUBBLE_FILL[style] || "#ffffff";
+    if (thought) {
+      cloud(ctx, left, top, w, h, "#ffffff");
+      disc(ctx, 0, 6, 4, "#ffffff", true); disc(ctx, -4, 14, 2.5, "#ffffff", true);
+    } else if (style === "shout" || style === "cheer") {
+      burst(ctx, x, top + h / 2, w / 2 + 6, h / 2 + 5, Math.max(8, Math.round(w / 12)), 0.22, fill);
+      poly(ctx, [{ x: -6 + x, y: -1 }, { x: 6 + x, y: -1 }, { x: 0, y: 8 }], fill, true);
+    } else if (style === "growl") {
+      jagged(ctx, left, top, w, h, fill);
+      poly(ctx, [{ x: -6 + x, y: -1 }, { x: 6 + x, y: -1 }, { x: 0, y: 8 }], fill, true);
+    } else {
+      rrect(ctx, left, top, w, h, 10, fill, true);
+      poly(ctx, [{ x: -6 + x, y: -1 }, { x: 6 + x, y: -1 }, { x: 0, y: 8 }], fill, true);
+    }
+    if (quiet) {
+      ctx.save();
+      ctx.strokeStyle = "#9e9e9e"; ctx.lineWidth = 1.5;
+      if (ctx.setLineDash) ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.rect(left + 2, top + 2, w - 4, h - 4); ctx.stroke();
+      if (ctx.setLineDash) ctx.setLineDash([]);
+      ctx.restore();
+    }
+    if (style === "ask" || (style === "wonder" && !pic)) badge(ctx, left + w - 2, top + 2, "?", "#5c6bc0");
+    if (style === "tell") badge(ctx, left + w - 2, top + 2, "!", "#ef8a3c");
+    if (style === "cry") disc(ctx, left + 6, top + h + 4, 2.5, "#64b5f6", true);
+    if (pic) {
+      // the thing thought of, drawn small and whole inside the cloud
+      ctx.save();
+      var ph = world.height(pic) || 40, phw = world.halfWidth(pic) || 20;
+      var k = Math.min(1, (picH - 8) / ph, (w - 20) / (phw * 2));
+      ctx.translate(x, top + 6 + picH - 4);
+      ctx.scale(k, k);
+      this.figure(ctx, world, pic, time || 0);
+      ctx.restore();
+      if (style === "wonder") badge(ctx, left + w - 2, top + 2, "?", "#5c6bc0");
+    }
+    if (text) {
+      ctx.font = (size === "small" || quiet ? "italic " : "bold ") + px + BUBBLE_FONT;
+      ctx.fillStyle = style === "growl" ? "#8e2a1f" : quiet ? "#666" : "#333"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, x, pic ? -(px + 10) / 2 : -h / 2);
+    }
     ctx.restore();
+  };
+
+  // A thing drawn on its own at the origin, standing on y = 0, the way the
+  // stage draws it but with no shadow, glow or marks (D73 thought clouds).
+  Renderer.prototype.figure = function (ctx, world, e, time) {
+    var DC = SM.drawCharacter || {};
+    if (e.family === "biped") { this.biped(ctx, e, SM.rigs.bipedJoints(e, time), time); return; }
+    if (e.family === "quadruped") {
+      var Q = SM.rigs.quadJoints(e, time);
+      if (DC.quadruped && e.kind !== "dog" && e.kind !== "cat") DC.quadruped(ctx, e, Q, time);
+      else this.quadruped(ctx, e, Q, time);
+      return;
+    }
+    if (RIGGED[e.family] && DC[e.family]) {
+      var jointsFn = SM.rigs[e.family + "Joints"];
+      DC[e.family](ctx, e, jointsFn ? jointsFn(e, time) : null, time);
+      return;
+    }
+    var k = e.family === "sky" ? 1 : e.scale;
+    if (e.family === "sky") ctx.translate(0, -world.height(e) / 2);
+    this.prop(ctx, e, time, k);
   };
 
   // Marks on the ground: ruts worn by running back and forth, and piles of
@@ -650,7 +756,7 @@
       if (!e) return;
       var y = self.baseY(world, e) - (e.family === "sky" ? world.height(e) * 0.5 : world.height(e)) - 14 + (e.y || 0);
       if (e.hangY) y = self.baseY(world, e) + e.hangY - 10;
-      self.bubble(ctx, e.x, y, b.text, time - b.born, b.size);
+      self.bubble(ctx, e.x, y, b.text, time - b.born, b.size, b.style, b.picture, world, time);
     });
     ctx.restore();
     this.weather(ctx, world);

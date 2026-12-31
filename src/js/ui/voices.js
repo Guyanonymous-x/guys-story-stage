@@ -299,6 +299,61 @@
     return text;
   }
 
+  // D73: how a line is said changes the voice a little: pitch and speed
+  // offsets and a loudness factor, on top of the kind's own voice. A
+  // question rises, a whisper and a mumble are soft and slow, a shout and a
+  // cheer are loud, a song is high and slow, a growl is low.
+  var STYLES = {
+    ask: { pitch: 0.15, rate: 0, volume: 1 },
+    tell: { pitch: 0, rate: 0.05, volume: 1.1 },
+    answer: { pitch: 0.05, rate: 0, volume: 1 },
+    shout: { pitch: 0.1, rate: 0.05, volume: 1.3 },
+    cheer: { pitch: 0.2, rate: 0.1, volume: 1.3 },
+    whisper: { pitch: 0, rate: -0.1, volume: 0.4 },
+    mumble: { pitch: -0.1, rate: -0.15, volume: 0.45 },
+    sing: { pitch: 0.25, rate: -0.2, volume: 1 },
+    cry: { pitch: 0.15, rate: -0.2, volume: 0.9 },
+    laugh: { pitch: 0.15, rate: 0.1, volume: 1 },
+    growl: { pitch: -0.35, rate: -0.1, volume: 1.1 },
+    think: { pitch: 0, rate: -0.1, volume: 0.6 },
+    wonder: { pitch: 0.1, rate: -0.1, volume: 0.6 },
+    chat: { pitch: 0, rate: 0.1, volume: 0.7 }
+  };
+  function clampTo(value, low, high) { return Math.round(Math.min(high, Math.max(low, value)) * 100) / 100; }
+
+  // A voice ({ pitch, rate, volume, ... }) changed for the way the line is said.
+  function styled(who, style) {
+    var s = STYLES[style];
+    if (!s || !who) return who;
+    var out = {};
+    Object.keys(who).forEach(function (key) { out[key] = who[key]; });
+    out.pitch = clampTo((who.pitch || 1) + s.pitch, 0.1, 2);
+    out.rate = clampTo((who.rate || 1) + s.rate, 0.5, 2);
+    out.volume = clampTo((who.volume === undefined ? 1 : who.volume) * s.volume, 0, 1);
+    out.style = style;
+    return out;
+  }
+
+  // The words as they are said for a way of talking: a question ends with a
+  // question mark (the voice rises on it), a shout or a cheer with "!", a
+  // laugh starts with "Ha ha!", a cry stretches its last word, a growl
+  // starts with "Grrr".
+  function styleLine(style, text) {
+    text = String(text || "").trim();
+    if (!text) return text;
+    if (style === "ask" || style === "wonder") return text.replace(/[.!?]*$/, "") + "?";
+    if (style === "shout" || style === "cheer") return text.replace(/[.!?]*$/, "") + "!";
+    if (style === "laugh") return /^ha\b/i.test(text) ? text : "Ha ha! " + text;
+    if (style === "growl") return /^gr+/i.test(text) ? text : "Grrr. " + text;
+    if (style === "cry") {
+      return text.replace(/([A-Za-z']+)([^A-Za-z']*)$/, function (whole, word, tail) {
+        if (word.length < 2) return whole;
+        return word.replace(/[aeiouAEIOU]/, function (vowel) { return vowel + vowel.toLowerCase() + vowel.toLowerCase(); }) + tail;
+      });
+    }
+    return text;
+  }
+
   // What is actually said aloud for a character's words: the animal's
   // sound (unless the animalSounds setting is off), else the words
   // shaped by the kind's manner.
@@ -326,6 +381,9 @@
     animalSpeech: animalSpeech,
     shape: shape,
     spokenLine: spokenLine,
+    STYLES: STYLES,
+    styled: styled,
+    styleLine: styleLine,
     usable: usable,
     guessGender: guessGender,
     // for tests: the pairs handed out so far, by kind

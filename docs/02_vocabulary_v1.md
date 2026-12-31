@@ -9,7 +9,7 @@ world (Dolch and Fry lists cover most of the small words below); the upper
 grades get adverbs, conjunctions, feelings and story words like suddenly,
 because and finally.
 
-Counts: 236 nouns, 96 verbs, 70 adjectives and shade words, 42 adverbs,
+Counts: 236 nouns, 103 verbs, 70 adjectives and shade words, 42 adverbs,
 28 prepositions, about 60 small words (articles, pronouns, numbers,
 conjunctions). Roughly 530 core words, plus a synonym layer of several
 hundred more that map onto them.
@@ -94,12 +94,12 @@ head, face, hand, foot, nose, eyes, hair, beard, ears, tail, wing, skin
 
 ------------------------------------------------------------------------
 
-## 2. VERBS (96)
+## 2. VERBS (103)
 
 Each verb has one stage behaviour. Present tense is the base form; the
 parser accepts -s, -ed, -ing and the common irregulars (ran, ate, went,
 sat, fell, flew, swam, hid, slept, woke, gave, took, caught, threw, broke,
-grew, built, said, sang, drank, saw, came, did, had, was, were).
+grew, built, said, told, thought, sang, drank, saw, came, did, had, was, were).
 
 ### Moving (22) - the actor travels; a destination comes from a preposition
 walk, run, hop, jump, skip, crawl, tiptoe, sneak, march, dance, roll,
@@ -171,11 +171,33 @@ smile, laugh, cry, frown, yawn, wink, blush, shiver, sweat, nod, shake
   - all are face and head poses; blush is a soft natural pink on the
     cheeks only, never a flat patch
 
-### Talking and sound (10)
-say, shout, whisper, sing, talk, call, roar, bark, meow, moo
+### Talking and sound (17)
+say, shout, whisper, sing, talk, call, roar, bark, meow, moo,
+ask, tell, answer, mumble, cheer, think, wonder (D73)
   - say "X": a speech bubble with the quoted words, read aloud if voice
     is on; shout makes big letters, whisper tiny ones
   - sing: music notes; animals make their own noise bubble
+  - each way of talking has its own bubble and voice (D73): ask a "?"
+    badge and a rising voice, tell a "!" badge, shout and cheer a spiky
+    burst (cheer in yellow, with confetti), whisper and mumble a dotted
+    edge and a soft voice, cry a pale blue bubble that wobbles, laugh one
+    that bounces ("Ha ha!" in front), sing a lilac one, growl a jagged
+    edge and a low voice
+  - ask someone where / who / if / why ...: the question, turned round
+    ("Where is the ball?"), then the one asked answers in its own voice:
+    an animal with its noise ("Woof?"), a yes or no question "Yes!" and a
+    nod, where a thing on the stage is "Over there!" and a point, anything
+    else "I don't know." and a shrug
+  - ask or tell someone to do something: the words ("Will you dance?",
+    "Sit!"), then the one asked does it; told not to, they stop
+  - answer yes nods, answer no shakes the head
+  - think about / dream of / wonder: a thought cloud with the thing drawn
+    small inside it; nothing new comes onto the stage; wondering where
+    writes the question in the cloud
+  - talk or chat with two or more: they face each other and small "..."
+    bubbles go back and forth, one turn each
+  - synonyms: speak = say, reply = answer, mutter = mumble, imagine =
+    think, ponder = wonder; yell stays a shout
 
 ### Being with others (10)
 hug, wave, point, tickle, scare, help, play, fight (pillow only),

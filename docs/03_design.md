@@ -19,6 +19,20 @@ the built-in grammar, from a language model, or from a replay file.
     say    { id, text: "Hello", volume: "shout" }
     scene  { weather: "rain", time: "night" }
 
+Talking acts (D73) carry a few more fields:
+
+    act    { id, verb: "ask", target, text: "Where is the ball?", style: "ask", question: "where", about: "ball" }
+    act    { id, verb: "think", style: "think", about: "ball", aboutParts: { body: { colour: "red" } }, aboutScale }
+    act    { id, verb: "talk", chat: [ "boy_1", "girl_2" ] }
+
+style is how the words are said (ask, tell, answer, shout, cheer, whisper,
+mumble, sing, cry, laugh, growl, think, wonder, chat): it picks the
+bubble's shape and changes the voice. question is the kind of question
+asked (where, who, what, why, how, when, which, yesno); about is the thing
+it names, or the thing thought of, which is drawn in the thought cloud and
+never spawned. chat lists everyone who talks together, turn about. "asks
+the girl to dance" gives the ask act and then the girl's own dance act.
+
 time is one of day, sunset, night, sunrise (D64); the sky fades between
 them. Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.
