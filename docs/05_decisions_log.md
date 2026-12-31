@@ -385,6 +385,17 @@ bottom of each day. Nothing here is undone without a newer entry.
   1.2.0, goes out as a patch release the same day, with the release files in
   Releases/v1.2.1.
 
+- D63. Water to swim in (2026-12-31: "for all the swimming/paddling etc
+  charasters do, there should be water - a pond, a pool - something that can
+  be added they swim in."; asked what happens with no water: "have it be
+  something added. perhaps the swimmers with no water say, I wish there was a
+  pond to swim in."; "and then users type, the boy swims in the pond, and it
+  appears. or There is a pond to swim in. etc"). "pool" (swimming pool) joins
+  the core water words. A swimmer with no water on the stage looks each way
+  and says "I wish there was a pond to swim in.", always on; naming the water
+  in the next sentence adds it and the swim happens in it. The dry-land flail
+  surprise now needs a dry place named ("swims in the sandbox").
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

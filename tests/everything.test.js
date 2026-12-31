@@ -52,6 +52,9 @@ test("everything: every noun does every verb alone and finishes", function () {
         var gait = SM.lexicon.verbs[verb].gait;
         // the gentle rule: things without wings get a short hop instead of a flight
         if (gait === "fly" && !w.canFly(actor)) gait = "hop";
+        // a creature with no water on the stage wishes for a pond instead of swimming (D63)
+        var creature = actor.def.person || actor.def.animal || actor.def.monster;
+        if ((gait === "swim" || gait === "dive") && creature) gait = "stand";
         assert.ok(poses[gait], text + " never showed the " + gait + " gait");
       }
       if (verb === "jump") assert.ok(poses.jump, text + " never jumped");

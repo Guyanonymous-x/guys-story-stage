@@ -313,6 +313,7 @@
     "log": "stump",
     "river": "stream,creek",
     "sea": "ocean",
+    "pool": "swimming pool,wading pool,paddling pool",
     "farm": "ranch",
     "sandbox": "sandpit",
     "hole": "pit",

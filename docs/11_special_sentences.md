@@ -93,6 +93,11 @@ thing. Each shape below is understood.
   is hungry. The boy is invisible. The boy is strong. The boy is fast. --
   States that change how a character looks and moves.
 
+- The boy swims. -- With no water on the stage he looks each way and says "I
+  wish there was a pond to swim in." Then "The boy swims in the pond." or
+  "There is a pond." puts the pond there and he swims in it. Pond, lake,
+  river, sea, pool and puddle are all water.
+
 ## 4. Things kids try first, with a twist (Surprises)
 
 - The dog jumps on the bed. -- The bed is springy: three bounces, smaller
@@ -227,8 +232,8 @@ plain animation or a refusal.
 - The boy eats the boy. -- "Ow!", a sad face, then a silly one.
 - The cow flies. -- Up like a balloon with "Wheee!", a drift across the sky,
   a gentle landing: "Phew."
-- The boy swims. -- On dry land: a flail, "Splash?", then "Where is the
-  water?" In a real pond it is a plain swim.
+- The boy swims in the sandbox. -- A flail, "Splash?", then "Where is the
+  water?" In a real pond or pool it is a plain swim.
 - The cat drives the car. The baby drives the car. -- "BEEP BEEP!" and the
   car zigzags all the way. The boy drives normally.
 - The boy plants the dog. -- The dog is planted and pops back out of the

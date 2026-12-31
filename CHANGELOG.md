@@ -6,6 +6,13 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Water to swim in (D63). "pool" (swimming pool, wading pool) is a new core water word
+  with its own drawing. A swimmer with no pond, lake, river, sea, pool or puddle on the
+  stage looks each way and says "I wish there was a pond to swim in."; the child then
+  names the water ("The boy swims in the pond.", "There is a pond.") and swims in it.
+  The dry-land flail surprise now happens only when a dry place is named ("swims in
+  the sandbox"). tests/water.test.js.
+
 ## 1.2.1 - 2026-12-31
 
 A patch: swear words are never read aloud. A child who types one hears

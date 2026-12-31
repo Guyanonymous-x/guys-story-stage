@@ -4,7 +4,7 @@
 // too big comes back up with a BURP (the sun makes it night while swallowed);
 // drinking something hard goes Clunk; a tiny lifter strains and then lifts;
 // sitting on a tiny creature makes it scoot; eating yourself hurts; a creature
-// that cannot fly floats like a balloon; swimming on dry land ends in a flail;
+// that cannot fly floats like a balloon; swimming in something dry ends in a flail;
 // an animal or baby at the wheel beeps and zigzags; a planted creature pops
 // out of the ground. None of it with Surprises off.
 var assert = require("assert");
@@ -179,12 +179,12 @@ test("strange: a cow that flies floats up like a balloon and comes down with a P
   assert.strictEqual(cow.pose, "stand");
 });
 
-test("strange: a boy who swims on dry land asks where the water is", function () {
+test("strange: a boy who swims in the sandbox asks where the water is", function () {
   var w = world();
-  w.say("The boy is here.");
+  w.say("The boy is here. The sandbox is here.");
   var boy = w.find("boy");
   var splash = false;
-  w.say("The boy swims.");
+  w.say("The boy swims in the sandbox.");
   for (var i = 0; i < 8 * 60 && w.busy(); i++) {
     w.update(1 / 60);
     if (w.bubbleText(boy) === "Splash?") splash = true;
@@ -267,5 +267,6 @@ test("strange: none of it with Surprises off", function () {
   w.say("The cow flies.");
   for (var i = 0; i < 10 * 60 && w.busy(); i++) { w.update(1 / 60); if (cow.y < top) top = cow.y; }
   assert.ok(top > -90, "the cow only hops: " + top);
-  assert.ok(!w.saw("The boy swims.", 8, function () { return w.bubbleText(boy) === "Splash?"; }), "no Splash?");
+  w.say("The sandbox is here.");
+  assert.ok(!w.saw("The boy swims in the sandbox.", 8, function () { return w.bubbleText(boy) === "Splash?"; }), "no Splash?");
 });

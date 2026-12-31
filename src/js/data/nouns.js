@@ -325,6 +325,7 @@
   scene("grass", "K", 1.0, { body: "green" }, { states: ["cut"] });
   scene("log", "1", 1.2, { body: "brown" }, { climbable: true, sittable: true });
   scene("pond", "1", 2.0, { body: "skyblue" }, { water: true, states: ["frozen"] });
+  scene("pool", "1", 2.2, { body: "skyblue" }, { water: true, states: ["frozen"] });
   scene("lake", "2", 2.8, { body: "blue" }, { water: true, states: ["frozen"] });
   scene("river", "2", 2.8, { body: "blue" }, { water: true, states: ["frozen"] });
   scene("sea", "1", 3.2, { body: "teal" }, { water: true });

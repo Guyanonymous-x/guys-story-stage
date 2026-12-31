@@ -942,6 +942,8 @@
     if (!target && (swims || dives)) {
       var water = this.nearest(mover, function (o) { return o.def.water; });
       if (water) { target = water; prep = "into"; }
+      // no water anywhere: the swimmer says so, and the child adds a pond (D63)
+      else if (isCreature(mover.def) && mover === e && !mover.heldBy) return this.wishForWaterTask(mover);
     }
     if (!target && cmd.to && cmd.to.here) goalX = W / 2;
     if (!target && goalX === null) {
@@ -1048,9 +1050,8 @@
           var inWater = (swims || dives) && target && target.def.water;
           if (inWater) { self.setPose(mover, "swim"); mover.inWaterId = target.id; mover.y = 0; return true; }
           if (target && target.def.water && !self.canSwim(mover) && prep !== "over") { mover.state.wet = true; self.spray("drop", mover.x, G - 10, 6, 30, 50); }
-          if (gait === "swim" && !target) {
-            mover.state.wet = true;
-            // swimming on dry land: a flail, a puzzled look (strange combinations, D53)
+          if (gait === "swim" && target && !target.def.water && target !== mover) {
+            // swimming in something dry ("swims in the sandbox"): a flail, a puzzled look (strange combinations, D53)
             if (self.surprises() && isCreature(mover.def) && !self.inWater(mover)) { self.running.push(self.drySwimTask(mover)); return true; }
           }
           if (flies) { mover.y = 0; mover.hover = false; }
@@ -2619,6 +2620,23 @@
       if (el < 1.3) { e.sway = Math.sin(el * 20) * 4; return false; }
       e.sway = 0; self.setPose(e, "stand"); e.face = "silly";
       self.bubble(e, "Where is the water?", 1.6, "small");
+      return true;
+    });
+  };
+
+  // Swimming with no water on the stage at all (D63, Dave: "the swimmers with
+  // no water say, I wish there was a pond to swim in."): a look each way,
+  // then the wish. Always on. Naming the water in the next sentence adds it.
+  World.prototype.wishForWaterTask = function (e) {
+    var self = this, facing = e.facing, wished = false;
+    this.setPose(e, "stand");
+    return this.timedTask(e, function (el) {
+      if (!e.alive) return true;
+      if (el < 0.5) e.facing = -facing;
+      else if (el < 1.0) e.facing = facing;
+      else if (!wished) { wished = true; e.face = "sad"; self.bubble(e, "I wish there was a pond to swim in.", 2.6); }
+      if (el < 3.0) return false;
+      e.face = "neutral";
       return true;
     });
   };

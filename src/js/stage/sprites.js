@@ -1782,6 +1782,20 @@
     p.oval(-64, -32, 2.5, 6, BROWN);
   });
 
+  // a swimming pool: a tiled rim, blue water with lane ripples, a ladder at one end
+  scenery("pool", { hw: 78, h: 22, face: [0, -11, 7] }, "#5ec8f2", function (p, s) {
+    p.rect(-78, -22, 156, 22, 4, "#e8e4d8");
+    p.rect(-70, -17, 140, 13, 3, s.body, true);
+    ripples(p, 68, -11, s.t, 5);
+    p.bar(-66, -17, -66, -6, 1.5, WHITE);
+    p.bar(60, -17, 60, -6, 1.5, WHITE);
+    p.bar(66, -4, 66, -30, 2, GREY);
+    p.bar(72, -4, 72, -30, 2, GREY);
+    p.bar(66, -26, 72, -26, 2, GREY);
+    p.bar(66, -19, 72, -19, 2, GREY);
+    p.bar(66, -12, 72, -12, 2, GREY);
+  });
+
   scenery("lake", { hw: 115, h: 26, face: [0, -13, 8] }, "#42a5f5", function (p, s) {
     p.oval(0, -13, 115, 14, "#8bc34a");
     p.oval(-6, -13, 104, 10.5, s.body, true);

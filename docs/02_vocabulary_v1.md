@@ -69,7 +69,7 @@ tent, blanket, pillow, nest
 ### Places and scenery (36) - stand on the stage, can be entered or climbed
 house, school, store, barn, castle, tower, cave, bridge, gate, fence, wall,
 road, path, hill, mountain, volcano, tree, bush, flower, garden, grass,
-log, pond, lake, river, sea, beach, island, farm, park, playground, swing,
+log, pond, pool, lake, river, sea, beach, island, farm, park, playground, swing,
 slide, sandbox, puddle, hole
 
 ### Sky and weather (12) - change the backdrop or fall from the top

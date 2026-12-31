@@ -41,7 +41,7 @@ test("v1 world: gaits give their own pose and speed, fly lifts off, swim without
   var w3 = world();
   w3.say("The boy swims.");
   assert.ok(w3.until(10));
-  assert.ok(w3.find("boy").state.wet, "no water: the boy only gets wet");
+  assert.ok(!w3.find("boy").state.wet, "no water: the boy does not get wet");
 });
 
 test("v1 world: scene commands set weather and night, wind blows a hat off", function () {
