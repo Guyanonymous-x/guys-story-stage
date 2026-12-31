@@ -261,6 +261,13 @@ bottom of each day. Nothing here is undone without a newer entry.
   had answered "Not yet" to pushing the packs commit on its own earlier
   the same day; this order replaces that.
 
+- D49. Character voices follow the "Read the story aloud" switch
+  (2026-12-31: "Yes, log it"). Speech practice and dialogue are read in
+  the character's own voice only while "Read the story aloud" is on.
+  Clicking a word, or pressing it for one second, reads that word
+  regardless of the switch. Built that way by the voice session in
+  release 1.1.0; Dave confirmed it when asked after the release.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

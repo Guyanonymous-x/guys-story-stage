@@ -6,6 +6,9 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-31: Decision D49 logged in docs/05: character voices follow the
+  "Read the story aloud" switch; word click and long press read regardless.
+
 ## 1.1.0 - 2026-12-31
 
 Words read aloud on a click, a Voice section in the settings, speech
