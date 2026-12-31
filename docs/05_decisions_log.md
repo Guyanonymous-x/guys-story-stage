@@ -380,6 +380,11 @@ bottom of each day. Nothing here is undone without a newer entry.
   that says "bleep" for a swear word, whole words with their endings; the words
   on screen stay as the child typed them. The list lives in src/js/ui/speech.js.
 
+- D62. Release 1.2.1 (2026-12-31: "push and release"; asked which version
+  number, Dave chose v1.2.1). The swear-word bleep (D61), the one change since
+  1.2.0, goes out as a patch release the same day, with the release files in
+  Releases/v1.2.1.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

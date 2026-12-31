@@ -12,3 +12,6 @@ release notes for that version. See ../RELEASE_RULES.md.
 - v1.2/ version 1.2.0, 2026-12-31. Chaining with "and", the Surprises,
   animal voices, Print, Words in play, special sentences PDF. Also at
   https://github.com/Guyanonymous-x/guys-story-stage/releases/tag/v1.2.0
+- v1.2.1/ version 1.2.1, 2026-12-31. A patch: swear words are read aloud
+  as bleep (D61). Also at
+  https://github.com/Guyanonymous-x/guys-story-stage/releases/tag/v1.2.1

@@ -3,7 +3,7 @@
 (function () {
   var SM = globalThis.SM;
   var L = SM.lexicon;
-  var VERSION = "1.2.0";
+  var VERSION = "1.2.1";
   var STORAGE_KEY = "guyanonymous_story_machine_story";
 
   var canvas = document.getElementById("stage");

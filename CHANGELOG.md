@@ -6,6 +6,12 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+## 1.2.1 - 2026-12-31
+
+A patch: swear words are never read aloud. A child who types one hears
+"bleep" in its place; the typed text on screen stays as it is.
+Live page: https://guyanonymous-x.github.io/guys-story-stage/
+
 - Swear words are never read aloud (D61). A child who types one hears "bleep" in its
   place, from the narrator, from a character's bubble or from a word click; the typed text
   on screen is left as it is. Whole words with their usual endings are caught (shit,
