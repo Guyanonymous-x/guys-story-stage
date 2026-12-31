@@ -449,7 +449,18 @@ a hiding place; the dream bubble is words, not a small picture.
 Built first: eating in sentence after sentence fattens the eater, and the
 tenth meal launches it like a let-go balloon (D51). The same shape fits other
 things a child will type again and again; each has a slow build and a pay-off
-at the tenth, so the reward is for persistence. Candidates:
+at the tenth, so the reward is for persistence.
+
+Built 2026-12-30 (CHANGELOG, tests/keep_doing.test.js), all ten, with these
+narrowings for now: the ant carries the crumb to the nearer edge and the
+character pops back to size there, not on the ant's back; the trip is a
+roll and then a fall, no dizzy stars; the floating huggers rise about 70 px;
+the satellite dish stays on the ball afterwards; the fallen letters pile in
+rows of four; the shout pay-off is in the shout verb only (a loud say does
+not count); running wears a darkening rut, not a trench. Dave's tower rules
+(D54) were built with this group.
+
+Candidates:
 
 - Jumping again and again (funny): each jump a little higher; the tenth goes
   off the top of the stage, a pause, and the jumper drops back with a

@@ -335,6 +335,20 @@ bottom of each day. Nothing here is undone without a newer entry.
   words; the voice reads an animal's line as its own sound, repeated to
   about the length of the words. Each kind of character gets a voice
   shaped to how it would sound (pitch, rate, volume and manner).
+- D56. Printing (2026-12-30: "we also need a way for kids to print their
+  story and the scene on the stage."). A Print button makes a page of the
+  stage picture as it is at that moment and the whole story text under
+  it, and opens the browser's print dialog.
+- D57. A words checklist with saved choices (2026-12-30: "And a way for
+  users in settings to view an organized checklist of every word currently
+  active (base, and the packs) and turn word functionality off and on and
+  save their choices (in a file with choosable filename) that can be
+  reloaded.  This way if they want the students to start with just 10
+  words, they can, or focus the direction of the words they practice
+  with."). Settings gets a Words section listing every word by list (base
+  list, then each pack) with a tick box per word; a word ticked off is not
+  understood by the parser; Save writes the choices to a file whose name
+  the user types, Load reads one back.
 
 ## Standing rules carried in from Dave's global rules
 

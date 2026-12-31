@@ -66,6 +66,10 @@
     this.sounds = [];       // stings for the sound module to play, oldest first
     this.eatStreak = null;  // { id, count, sentence }: the same eater, sentence after sentence
     this.idleFor = 0;       // seconds since the stage last had a command to play
+    this.streaks = {};      // "id key" -> { count, sentence }: the same thing done sentence after sentence (D53 group 15)
+    this.shakeUntil = 0;    // the ground shakes until this time (a giant's stomp)
+    this.ruts = [];         // { x0, x1, depth }: paths worn by running back and forth
+    this.piles = {};        // id -> { x, letters }: letters that fell out of a repeated word
     this.notes = [];
     this.weather = null;
     this.night = false;
@@ -362,6 +366,249 @@
           self.setPose(e, "stand"); e.face = "silly";
           self.puff(e.x, G - self.height(e) / 2);
           self.sting("thud");
+          return true;
+        }
+        return false;
+      }
+    };
+  };
+
+  // Keep-doing-it rewards (D53 group 15): the same actor doing the same thing
+  // sentence after sentence. Returns how many sentences in a row, counting a
+  // sentence once however many times it repeats inside. 1 when Surprises is off.
+  World.prototype.again = function (e, key) {
+    if (!this.surprises()) return 1;
+    if (!this.streaks) this.streaks = {};
+    var id = e.id + " " + key, streak = this.streaks[id];
+    if (streak && streak.sentence === this.sentenceNo) return streak.count;
+    if (streak && streak.sentence === this.sentenceNo - 1) { streak.count++; streak.sentence = this.sentenceNo; }
+    else this.streaks[id] = streak = { count: 1, sentence: this.sentenceNo };
+    return streak.count;
+  };
+  World.prototype.endStreak = function (e, key) { if (this.streaks) delete this.streaks[e.id + " " + key]; };
+
+  // the tenth shrink: crumb-sized, an ant walks in, carries it to the edge of
+  // the stage, and it pops back to its own size there, waving its thanks
+  World.prototype.antTask = function (e) {
+    var self = this;
+    var ant = this.spawn({ type: "spawn", id: "ant_" + (this.order++), kind: "ant", parts: {}, scale: 1 });
+    if (!ant) return { update: function () { return true; } };
+    var edge = e.x < W / 2 ? 30 : W - 30, phase = 0, t0 = this.time;
+    ant.x = edge; ant.y = 0; ant.facing = e.x >= edge ? 1 : -1;
+    this.setPose(ant, "walk");
+    return {
+      e: ant, keepOnRemove: true,
+      update: function (dt) {
+        if (!ant.alive) return true;
+        if (phase === 2) { if (self.time - t0 > 1.4) { self.puff(ant.x, G - 8); self.remove(ant.id); return true; } return false; }
+        var goal = phase === 0 ? e.x : edge;
+        var dx = goal - ant.x;
+        if (Math.abs(dx) < 3) {
+          if (phase === 0) { if (e.alive) self.attach(ant, e); phase = 1; }
+          else {
+            phase = 2; t0 = self.time;
+            self.setPose(ant, "stand");
+            if (e.alive) {
+              self.release(e); self.growTo(e, 1, true); self.puff(e.x, G - 20);
+              self.setPose(e, "wave"); e.catchUntil = self.time + 1.2; e.face = "happy";
+              self.bubble(e, "Thank you!", 2.2);
+            }
+            ant.facing = e.x >= ant.x ? 1 : -1;
+          }
+          return false;
+        }
+        ant.facing = dx > 0 ? 1 : -1;
+        ant.x += Math.sign(dx) * Math.min(Math.abs(dx), 110 * dt);
+        ant.phase += dt * 5;
+        return false;
+      }
+    };
+  };
+
+  // the tenth shout: a blast that lifts every hat, bowls the others over and
+  // bends the trees; the shouter is left hoarse (the next line is a whisper)
+  World.prototype.blastTask = function (e) {
+    var self = this, t0 = this.time, blown = [];
+    this.sting("blast");
+    this.entities.forEach(function (o) {
+      if (!o.alive || o === e || o.heldBy || o.family === "sky") return;
+      var away = o.x >= e.x ? 1 : -1;
+      if (o.family === "scenery") { blown.push(o); return; }
+      var hat = self.takeOff(o, "hat");
+      if (hat) { hat.x = o.x; hat.y = -self.height(o); self.running.push(self.arcTask(hat, clampX(o.x + away * 120), 0, 0.8, 60, null)); }
+      if (!o.onTop && !o.inFlight) o.y = Math.min(o.y || 0, -24);
+      if (isCreature(o.def)) o.face = "surprised";
+    });
+    return {
+      e: e, keepOnRemove: true,
+      update: function () {
+        var k = Math.min(1, (self.time - t0) / 1.2);
+        blown.forEach(function (o) { o.sway = k < 1 ? Math.sin((self.time - t0) * 9) * 10 * (1 - k) : 0; });
+        return k >= 1;
+      }
+    };
+  };
+
+  // a repeated word: its letters fall out of the bubble and pile up on the ground
+  World.prototype.dropLetters = function (e, text) {
+    var chars = text.replace(/\s+/g, "").split(""), self = this;
+    var top = G - this.height(e) - 20 + (e.y || 0);
+    chars.forEach(function (ch, idx) {
+      self.particles.push({ kind: "letter", ch: ch, owner: e.id, x: e.x + (idx - chars.length / 2) * 9, y: top,
+                            vx: (self.random() - 0.5) * 30, vy: 0, age: 0, life: 4, hue: self.random() });
+    });
+  };
+
+  // the tenth time: the pile of letters flies at the speaker and bowls it over
+  World.prototype.pileTopple = function (e) {
+    var self = this, t0 = this.time, pile = this.piles[e.id];
+    if (!pile) return { update: function () { return true; } };
+    pile.letters.forEach(function (ch, idx) {
+      self.particles.push({ kind: "letter", ch: ch, topple: true, x: pile.x + (idx % 4 - 1.5) * 13, y: G - 6 - Math.floor(idx / 4) * 12,
+                            vx: (e.x - pile.x) * 1.6 + (self.random() - 0.5) * 40, vy: -170 - self.random() * 60, age: 0, life: 0.75 });
+    });
+    delete this.piles[e.id];
+    return {
+      e: e, keepOnRemove: true,
+      update: function () {
+        var el = self.time - t0;
+        if (el > 0.5 && !this.hit) {
+          this.hit = true;
+          self.setPose(e, "fall"); e.fallUntil = self.time + 1.2; e.face = "surprised";
+          self.bubble(e, "Oof!", 1.4); self.sting("thud");
+        }
+        return el > 1.4;
+      }
+    };
+  };
+
+  // the tenth spin in a row drills into the ground to the waist; a pause, then it climbs out
+  World.prototype.drillTask = function (e) {
+    var self = this, t0 = this.time, lastDirt = 0;
+    if (e.heldBy) this.release(e);
+    this.setPose(e, "spin"); e.face = "silly"; e.inFlight = true;
+    return {
+      e: e, keepOnRemove: true,
+      update: function (dt) {
+        var el = self.time - t0;
+        if (el < 1.8) {
+          e.spin = (e.spin || 0) + dt * 900 * e.facing;
+          e.sunk = Math.min(0.5, Math.max(0, (el - 0.6) / 1.2) * 0.5);
+          if (el > 0.6 && el - lastDirt > 0.15) { lastDirt = el; self.spray("dirt", e.x, G - 6, 3, 30, 90); }
+        } else if (el < 2.6) {
+          if (e.pose !== "stand") { self.setPose(e, "stand"); e.spin = 0; self.bubble(e, "Hmm.", 1.0); }
+        } else if (el < 3.3) {
+          if (e.pose !== "climb") self.setPose(e, "climb");
+          e.sunk = 0.5 * (1 - (el - 2.6) / 0.7);
+        } else {
+          e.sunk = 0; e.inFlight = false; self.setPose(e, "stand"); e.face = "happy"; self.puff(e.x, G - 10);
+          return true;
+        }
+        return false;
+      }
+    };
+  };
+
+  // the tenth throw or kick of the same thing: it sails off the top of the
+  // stage and comes back a while later wearing a small satellite dish
+  World.prototype.satelliteTask = function (thing, thrower) {
+    var self = this, t0 = this.time, x0 = thing.x, y0 = thing.y || 0, top = -(G + 160);
+    thing.inFlight = true; thing.offTop = false;
+    return {
+      e: thing, keepOnRemove: true,
+      update: function () {
+        var el = self.time - t0;
+        if (el < 0.8) { var k = el / 0.8; thing.y = lerp(y0, top, k * k); thing.x = x0 + thrower.facing * 60 * k; if (el > 0.3) thing.offTop = true; }
+        else if (el < 1.8) { thing.y = top; }
+        else if (el < 2.8) { var kd = (el - 1.8) / 1.0; thing.y = lerp(top, 0, kd * kd); thing.x = lerp(x0 + thrower.facing * 60, x0, kd); if (thing.y > -(G * 0.55)) thing.offTop = false; thing.dish = true; }
+        else {
+          thing.y = 0; thing.inFlight = false; thing.offTop = false;
+          self.puff(thing.x, G - 8); self.sting("thud");
+          if (thrower.alive) { thrower.face = "surprised"; self.bubble(thrower, "Huh?", 1.2); }
+          return true;
+        }
+        return false;
+      }
+    };
+  };
+
+  // the tenth hug of the same friend: the two of them float up on hearts and drift down again
+  World.prototype.floatTask = function (a, b) {
+    var self = this, t0 = this.time, pair = [a, b];
+    pair.forEach(function (m) { m.inFlight = true; });
+    return {
+      e: a, keepOnRemove: true,
+      update: function () {
+        var el = self.time - t0, y;
+        if (el < 1.2) y = -70 * (el / 1.2);
+        else if (el < 2.0) y = -70 + Math.sin(el * 4) * 3;
+        else if (el < 3.0) y = -70 * (1 - (el - 2.0) / 1.0);
+        else {
+          pair.forEach(function (m) { m.y = 0; m.inFlight = false; if (m.alive) { self.setPose(m, "stand"); m.face = "happy"; } });
+          self.puff((a.x + b.x) / 2, G - 10);
+          return true;
+        }
+        pair.forEach(function (m) { m.y = y; });
+        if (Math.floor(el * 4) !== Math.floor((el - 1 / 60) * 4)) self.hearts((a.x + b.x) / 2, G + y - self.height(a) * 0.5, 2);
+        return false;
+      }
+    };
+  };
+
+  // A rut wears into the ground where something runs back and forth.
+  World.prototype.rutBetween = function (xa, xb) {
+    var x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
+    var rut = this.ruts.filter(function (r0) { return Math.abs(r0.x0 - x0) < 40 && Math.abs(r0.x1 - x1) < 40; })[0];
+    if (rut) rut.depth = Math.min(8, rut.depth + 1);
+    else this.ruts.push({ x0: x0, x1: x1, depth: 1 });
+  };
+
+  // Everything stacked above the bottom holder of e's chain, bottom first.
+  World.prototype.stackOf = function (e) {
+    var bottom = e, guard = 0, holder;
+    while (bottom.heldBy && (holder = this.get(bottom.heldBy)) && guard++ < 40) bottom = holder;
+    var list = [bottom], cur = bottom, next;
+    while (cur.held && (next = this.get(cur.held)) && list.length < 40) { cur = next; list.push(cur); }
+    return list;
+  };
+
+  // Towers (D54): nine things up, they sway, lose their balance and come down
+  // in a heap of dust, then get up, brush each other off and talk it over.
+  World.prototype.toppleTask = function (stack) {
+    var self = this, t0 = this.time, bottom = stack[0], phase = 0;
+    var LINES = ["Ouch!", "Are you okay?", "I'm okay.", "Let's not do that again."];
+    stack.forEach(function (m) { if (isCreature(m.def)) m.face = "scared"; });
+    this.bubble(stack[stack.length - 1], "Whoa!", 1.6);
+    return {
+      e: bottom, keepOnRemove: true,
+      update: function () {
+        var el = self.time - t0;
+        if (phase === 0) {
+          var k = Math.min(1, el / 2.5);
+          stack.forEach(function (m, idx) { m.sway = Math.sin(el * (3 + idx * 0.4)) * 14 * k * (idx / stack.length); });
+          if (el >= 2.5) {
+            phase = 1;
+            stack.forEach(function (m, idx) {
+              m.sway = 0; m.held = null;
+              if (idx > 0) { m.heldBy = null; m.overhead = false; m.heldY = undefined; m.onTop = null; m.y = -(idx * 26); }
+              m.x = clampX(bottom.x + (self.random() - 0.5) * 220 + (idx % 2 ? 1 : -1) * idx * 9);
+              m.inFlight = false; m.hover = false;
+              self.setPose(m, "fall"); m.fallUntil = self.time + 1.6;
+              if (isCreature(m.def)) m.face = "surprised";
+            });
+            for (var i = 0; i < 12; i++) self.puff(bottom.x + (self.random() - 0.5) * 260 + (i - 6) * 18, G - 10 - self.random() * 40);
+            self.sting("thud");
+          }
+        } else if (phase === 1 && el > 4.2) {
+          phase = 2;
+          var said = 0;
+          stack.forEach(function (m, idx) {
+            if (!m.alive || !isCreature(m.def)) return;
+            self.setPose(m, "bend"); self.puff(m.x, G - 14); m.face = "happy";
+            if (said < LINES.length && idx % 2 === 0) self.bubble(m, LINES[said++], 2.0);
+          });
+        } else if (phase === 2 && el > 5.4) {
+          stack.forEach(function (m) { if (m.alive && m.pose === "bend") self.setPose(m, "stand"); });
           return true;
         }
         return false;
@@ -672,6 +919,11 @@
     var speed = (SPEED[gait] || 120) * (cmd.speed || 1) * (mover.quick || 1) * (mover.slow ? 0.6 : 1) * Math.sqrt(mover.scale);
     var target = cmd.to && cmd.to.target ? this.get(cmd.to.target) : null;
     var prep = cmd.to && cmd.to.prep;
+    if (gait === "spin" && !target) {
+      var spins = this.again(mover, "spin");
+      if (spins >= 10) { this.endStreak(mover, "spin"); return this.drillTask(mover); }
+      speed *= 1 + 0.2 * (spins - 1);
+    }
     var goalX = null;
     var dir = cmd.to && cmd.to.dir;
     if (!target && cmd.to && cmd.to.home) {
@@ -696,7 +948,14 @@
       else if (dir === "there") goalX = mover.x > W / 2 ? 160 : W - 160;
       else if (dir === "outside") { goalX = mover.x + mover.facing * 90; mover.inside = null; }
       else if (dir === "up" || dir === "down") goalX = mover.x;
-      else goalX = mover.x + mover.facing * 170;
+      else {
+        var runs = gait === "run" ? this.again(mover, "run") : 1;
+        if (runs >= 10) { this.endStreak(mover, "run"); cmd.trip = true; cmd.tumble = true; }
+        var ahead = mover.x + mover.facing * 170;
+        if (runs >= 2 && (ahead < 30 || ahead > W - 30)) mover.facing = -mover.facing;
+        goalX = mover.x + mover.facing * 170;
+        if (runs >= 2) this.rutBetween(mover.x, clampX(goalX));
+      }
       goalX = clampX(goalX);
     }
     if (SIT_POSES[mover.pose]) this.setPose(mover, "stand");
@@ -783,7 +1042,10 @@
           if (flies) { mover.y = 0; mover.hover = false; }
           self.setPose(mover, cmd.bow ? "bow" : "stand");
           if (cmd.bow) { mover.bowUntil = self.time + 0.8; }
-          if (cmd.trip && !tripped) { tripped = true; self.setPose(mover, "fall"); mover.fallUntil = self.time + 0.9; self.bubble(mover, "Oops!", 1.2); }
+          if (cmd.trip && !tripped) {
+            tripped = true; self.setPose(mover, "fall"); mover.fallUntil = self.time + 0.9; self.bubble(mover, "Oops!", 1.2);
+            if (cmd.tumble) { self.setPose(mover, "roll"); mover.spin = 0; mover.rollUntil = self.time + 0.7; mover.fallUntil = self.time + 1.7; mover.face = "silly"; self.bubble(mover, "Whoa!", 1.4); }
+          }
           if (!flies) mover.y = startY < 0 && !mover.onTop ? 0 : mover.y;
           mover.facing = target ? (target.x >= mover.x ? 1 : -1) : mover.facing;
           if (target && Math.abs(target.x - mover.x) < 2) mover.facing = fixedSide || mover.facing;
@@ -826,6 +1088,26 @@
     };
   }
 
+  // the tenth jump in a row goes off the top of the stage, then floats down by parachute
+  function rocketJump(c, el) {
+    var e = c.e, self = c.self, top = -(G + 140);
+    if (!c.launched) { c.launched = true; self.sting("boing"); self.bubble(e, "Wheee!", 1.2, "big"); e.face = "surprised"; }
+    if (el < 0.6) { var ku = el / 0.6; e.y = top * ku * ku; if (el > 0.25) e.offTop = true; }
+    else if (el < 1.4) { e.y = top; e.offTop = true; }
+    else if (el < 3.8) {
+      var kd = (el - 1.4) / 2.4;
+      e.y = top * (1 - kd);
+      e.offTop = e.y < -(G * 0.55);
+      e.chute = true; e.sway = Math.sin(el * 3) * 6;
+      if (e.pose !== "float") self.setPose(e, "float");
+    } else {
+      e.y = 0; e.chute = false; e.sway = 0; e.offTop = false; e.inFlight = false;
+      self.puff(e.x, G - 8); self.sting("thud"); self.setPose(e, "stand"); e.face = "happy";
+      self.running.push(self.arcTask(e, e.x, 0, 0.3, 24, function () { self.running.push(self.arcTask(e, e.x, 0, 0.25, 10, null)); }));
+      return true;
+    }
+    return false;
+  }
   EFFECTS.jump = {
     begin: function (c) {
       c.self.setPose(c.e, "jump");
@@ -837,11 +1119,17 @@
       } else if (t && (c.cmd.prep === "on" || c.cmd.prep === "onto" || c.cmd.prep === "into" || c.cmd.prep === "in")) {
         c.landX = t.x; c.height = c.self.seatHeight(t) + 40; c.landOn = t;
         if (c.cmd.prep === "into" || c.cmd.prep === "in") { c.landIn = t; c.landOn = null; }
-      } else { c.landX = c.e.x; c.height = 70 * c.e.scale; }
+      } else {
+        c.landX = c.e.x; c.height = 70 * c.e.scale;
+        var jumps = c.self.again(c.e, "jump");
+        if (jumps >= 10) { c.self.endStreak(c.e, "jump"); c.rocket = true; }
+        else c.height *= 1 + 0.15 * (jumps - 1);
+      }
       c.x0 = c.e.x; c.e.inFlight = true;
       if (c.e.onTop) c.e.onTop = null;
     },
     update: function (c, el) {
+      if (c.rocket) return rocketJump(c, el);
       var T = 0.75, k = Math.min(1, el / T);
       c.e.x = lerp(c.x0, c.landX, k);
       c.e.y = -4 * c.height * k * (1 - k);
@@ -1044,7 +1332,24 @@
     },
     update: function (c, el) { return el > 0.6; }
   };
-  EFFECTS.sleep = { begin: function (c) { c.self.setPose(c.e, "sleep"); c.e.face = "neutral"; }, update: function (c, el) { return el > 1.0; } };
+  EFFECTS.sleep = {
+    begin: function (c) {
+      c.self.setPose(c.e, "sleep"); c.e.face = "neutral";
+      var naps = c.self.again(c.e, "sleep");
+      if (naps >= 2 && naps < 10) { var zs = ""; for (var i = 0; i < naps; i++) zs += "z"; c.self.bubble(c.e, zs, 1.6, "thought"); }
+      if (naps >= 10) { c.self.endStreak(c.e, "sleep"); c.dreamFloat = true; c.e.inFlight = true; c.self.bubble(c.e, "Zzzzzzzzzz", 3.4, "thought"); }
+    },
+    update: function (c, el) {
+      if (!c.dreamFloat) return el > 1.0;
+      // the tenth sleep: the sleeper floats up inside its dream, until a pop wakes it and it drops
+      var e = c.e, self = c.self;
+      if (el < 1.5) e.y = -60 * (el / 1.5);
+      else if (el < 3.5) e.y = -60 + Math.sin(el * 2) * 4;
+      else if (!c.popped) { c.popped = true; self.sting("pop"); e.inFlight = false; self.bubbles = self.bubbles.filter(function (b) { return b.id !== e.id; }); }
+      else if (e.y >= 0) { self.setPose(e, "stand"); e.face = "surprised"; self.puff(e.x, G - 8); self.sting("thud"); self.bubble(e, "Huh?!", 1.4); return true; }
+      return false;
+    }
+  };
   EFFECTS.wake = { begin: function (c) { c.self.setPose(c.e, "stand"); c.e.face = "happy"; if (c.target && c.target !== c.e) { c.self.setPose(c.target, "stand"); c.target.face = "surprised"; c.self.bubble(c.e, "Wake up!", 1.2); } }, update: function (c, el) { return el > 0.5; } };
   EFFECTS.dream = {
     begin: function (c) { c.self.setPose(c.e, "sleep"); c.self.bubble(c.e, c.target && c.target !== c.e ? "zzz ... " + c.target.kind + " ..." : "zzz ...", 2.2, "thought"); },
@@ -1061,7 +1366,14 @@
     },
     update: function (c, el) {
       if (c.done) return true;
-      if (el > 0.45) { if (c.target.alive) c.self.attach(c.e, c.target); c.self.setPose(c.e, "stand"); return true; }
+      if (el > 0.45) {
+        if (c.target.alive) {
+          c.self.attach(c.e, c.target);
+          var stack = c.self.stackOf(c.e);
+          if (stack.length - 1 >= 9 && c.self.surprises()) c.self.running.push(c.self.toppleTask(stack));
+        }
+        c.self.setPose(c.e, "stand"); return true;
+      }
       return false;
     }
   };
@@ -1177,15 +1489,18 @@
           c.flung = true;
           var thing = c.thing, to = c.to, self = c.self;
           if (thing.heldBy === c.e.id) { c.e.held = null; thing.heldBy = null; thing.overhead = false; }
-          var landX = to ? clampX(to.x - (to.x >= c.e.x ? 1 : -1) * (self.halfWidth(to) + self.halfWidth(thing) + 4)) : clampX(c.e.x + c.e.facing * 220);
+          var flings = self.again(c.e, "fling " + thing.id);
+          var landX = to ? clampX(to.x - (to.x >= c.e.x ? 1 : -1) * (self.halfWidth(to) + self.halfWidth(thing) + 4)) : clampX(c.e.x + c.e.facing * 220 * (1 + 0.15 * (flings - 1)));
           var y0 = thing.heldY !== undefined ? thing.heldY - G : -20;
           thing.heldY = undefined; thing.y = y0; thing.onTop = null;
-          var caught = to && isCreature(to.def) && !HURT_VERBS[c.cmd.verb];
+          if (flings >= 10) { self.endStreak(c.e, "fling " + thing.id); self.running.push(self.satelliteTask(thing, c.e)); }
+          else
+          { var caught = to && isCreature(to.def) && !HURT_VERBS[c.cmd.verb];
           self.running.push(self.arcTask(thing, landX, 0, 0.7, height, function () {
             if (caught && to.alive && thing.alive && self.random() < 0.7) { self.attach(to, thing); to.face = "happy"; self.setPose(to, "wave"); to.catchUntil = self.time + 0.6; }
             else { self.puff(thing.x, G - 8); if (thing.kind === "ball") self.running.push(self.arcTask(thing, clampX(thing.x + c.e.facing * 40), 0, 0.4, 20, null)); }
             if (to && isCreature(to.def) && HURT_VERBS[c.cmd.verb]) { self.bubble(to, pick(HURT_LINES, self.random), 1.8); to.blinkUntil = self.time + 1.0; to.face = "surprised"; }
-          }));
+          })); }
         }
         if (el > 0.8) { c.self.setPose(c.e, "stand"); return true; }
         return false;
@@ -1483,7 +1798,20 @@
         var text = c.cmd.text;
         if (!text) text = typeof defaultText === "function" ? defaultText(c) : defaultText;
         self.setPose(e, notesToo ? "sing" : "talk");
-        self.bubble(e, text, Math.max(1.4, 0.9 + text.length * 0.06), c.cmd.volume || size);
+        var bubbleSize = c.cmd.volume || size;
+        if (e.hoarse) { bubbleSize = "small"; e.hoarse = false; }
+        else if (bubbleSize === "big") {
+          // shouting again and again: bigger letters each time; the tenth is a blast
+          var shouts = self.again(e, "shout");
+          bubbleSize = Math.min(44, 22 + 3 * (shouts - 1));
+          if (shouts >= 10) { self.endStreak(e, "shout"); self.running.push(self.blastTask(e)); e.hoarse = true; }
+        } else if (text.replace(/\s+/g, "").length) {
+          // the same word again and again: its letters fall out and pile up; the tenth time the pile falls on the speaker
+          var key = "say " + text.toLowerCase(), says = self.again(e, key);
+          if (says >= 2 && says < 10) self.dropLetters(e, text);
+          if (says >= 10) { self.endStreak(e, key); self.running.push(self.pileTopple(e)); }
+        }
+        self.bubble(e, text, Math.max(1.4, 0.9 + text.length * 0.06), bubbleSize);
         if (notesToo) self.musicNotes(e.x, G - self.height(e) - 10, 4);
         c.len = Math.max(1.2, 0.9 + text.length * 0.06);
       },
@@ -1530,12 +1858,18 @@
         self.setPose(t, "hug");
       }
       t.face = "happy";
+      var hugs = self.again(e, "hug " + t.id);
+      if (hugs >= 3) { e.face = hugs >= 5 ? "silly" : "surprised"; t.face = e.face; }
+      if (hugs >= 10) { self.endStreak(e, "hug " + t.id); c.floatAway = true; }
       t.lastHuggedBy = e.id;
       self.hearts((e.x + t.x) / 2, Math.min(self.baseline(e) - self.height(e) * 0.8, self.baseline(t) - self.height(t) * 0.8), 5);
     },
     update: function (c, el) {
       if (c.done) return true;
-      if (el > 1.4) { c.self.setPose(c.e, "stand"); c.e.face = "happy"; if (c.target.alive && c.target.pose === "hug") c.self.setPose(c.target, "stand"); return true; }
+      if (el > 1.4) {
+        if (c.floatAway && c.target.alive) { c.self.running.push(c.self.floatTask(c.e, c.target)); return true; }
+        c.self.setPose(c.e, "stand"); c.e.face = "happy"; if (c.target.alive && c.target.pose === "hug") c.self.setPose(c.target, "stand"); return true;
+      }
       return false;
     }
   };
@@ -1774,8 +2108,41 @@
 
   // ---------- changing ----------
 
-  EFFECTS.grow = { begin: function (c) { c.self.growTo(c.e, Math.min(4, (c.cmd.scale ? c.cmd.scale : c.e.scale * 1.5)), true); c.self.setPose(c.e, "grow"); }, update: function (c, el) { if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; } };
-  EFFECTS.shrink = { begin: function (c) { c.self.growTo(c.e, Math.max(0.2, (c.cmd.scale ? c.cmd.scale : c.e.scale * 0.6)), true); c.self.setPose(c.e, "shrinkPose"); }, update: function (c, el) { if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; } };
+  // the tenth grow: a giant's stomp shakes the ground and bounces everyone, then it shrinks back, a little shy
+  function giantStomp(c, el) {
+    var e = c.e, self = c.self;
+    if (el > 0.9 && !c.stomped) {
+      c.stomped = true; self.shakeUntil = self.time + 1.2; self.sting("thud");
+      self.setPose(e, "stand"); self.puff(e.x - 30, G - 8); self.puff(e.x + 30, G - 8);
+      self.entities.forEach(function (o) {
+        if (!o.alive || o === e || o.heldBy || o.onTop || o.inFlight || o.family === "sky" || o.family === "scenery") return;
+        o.y = -28 - self.random() * 20;
+        if (isCreature(o.def)) o.face = "surprised";
+      });
+    }
+    if (el > 1.6 && !c.shrunk) { c.shrunk = true; self.growTo(e, 1, true); self.puff(e.x, G - self.height(e) / 2); self.bubble(e, "Oops.", 1.2); e.face = "shy"; }
+    return el > 2.6;
+  }
+  EFFECTS.grow = {
+    begin: function (c) {
+      var grows = c.self.again(c.e, "grow");
+      c.self.growTo(c.e, Math.min(4, (c.cmd.scale ? c.cmd.scale : c.e.scale * 1.5)), true); c.self.setPose(c.e, "grow");
+      if (grows >= 10) { c.self.endStreak(c.e, "grow"); c.stomp = true; }
+    },
+    update: function (c, el) { if (c.stomp) return giantStomp(c, el); if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  EFFECTS.shrink = {
+    begin: function (c) {
+      var shrinks = c.self.again(c.e, "shrink");
+      if (shrinks >= 10) { c.self.endStreak(c.e, "shrink"); c.crumb = true; c.self.growTo(c.e, 0.08, true); }
+      else c.self.growTo(c.e, Math.max(0.2, (c.cmd.scale ? c.cmd.scale : c.e.scale * 0.6)), true);
+      c.self.setPose(c.e, "shrinkPose");
+    },
+    update: function (c, el) {
+      if (c.crumb) { if (el > 0.9) { c.self.setPose(c.e, "stand"); c.self.running.push(c.self.antTask(c.e)); return true; } return false; }
+      if (el > 0.9) { c.self.setPose(c.e, "stand"); return true; } return false;
+    }
+  };
   EFFECTS.appear = { begin: function (c) { c.e.hidden = false; c.e.offstage = false; c.e.appearT = c.self.time; c.self.puff(c.e.x, G - c.self.height(c.e) / 2); if (c.e.x < 0 || c.e.x > W) c.self.place(c.e); }, update: function (c, el) { return el > 0.5; } };
   EFFECTS.disappear = { begin: function (c) { c.e.fadeFrom = c.self.time; }, update: function (c, el) { if (el > 0.6) { c.e.hidden = true; c.e.fadeFrom = undefined; c.self.puff(c.e.x, G - c.self.height(c.e) / 2); if (c.e.held) { c.self.release(c.self.get(c.e.held)); c.e.held = null; } return true; } return false; } };
   EFFECTS["turn into"] = {
@@ -2151,12 +2518,22 @@
       if (e.bowUntil && self.time > e.bowUntil) { e.bowUntil = 0; if (e.pose === "bow") self.setPose(e, "stand"); }
       if (e.catchUntil && self.time > e.catchUntil) { e.catchUntil = 0; if (e.pose === "wave") self.setPose(e, "stand"); }
       if (e.stopUntil && self.time > e.stopUntil) { e.stopUntil = 0; if (e.pose === "stop") self.setPose(e, "stand"); }
+      if (e.rollUntil) {
+        if (self.time > e.rollUntil) { e.rollUntil = 0; e.spin = 0; if (e.pose === "roll") self.setPose(e, "fall"); }
+        else e.spin = (e.spin || 0) + dt * 700 * e.facing;
+      }
       if (e.heldBy) {
         var holder = self.get(e.heldBy);
         if (!holder) { e.heldBy = null; return; }
         var hp;
-        if (e.overhead) hp = { x: holder.x, y: self.baseline(holder) - self.height(holder) - 4 + (holder.y || 0) };
-        else hp = SM.rigs ? SM.rigs.handPoint(holder, self.time) : { x: holder.x, y: G - 40 };
+        // a holder that is itself held, or in the air, lifts its load with it (towers, D54)
+        var lift = (holder.heldBy && holder.heldY !== undefined ? holder.heldY + (holder.overhead ? 0 : 6 * holder.scale) - G : 0) + (holder.y || 0);
+        if (e.overhead) hp = { x: holder.x, y: self.baseline(holder) - self.height(holder) - 4 + lift };
+        else {
+          hp = SM.rigs ? SM.rigs.handPoint(holder, self.time) : { x: holder.x, y: G - 40 };
+          hp.y += lift;
+        }
+        hp.x += (holder.sway || 0) * holder.facing;
         e.x = hp.x;
         e.heldY = hp.y;
         e.facing = holder.facing;
@@ -2181,6 +2558,14 @@
       else if (p.kind === "fly") { p.cx += (p.cvx || 0) * dt; p.x = p.cx + Math.cos(p.age * 7) * p.rx; p.y = p.cy + Math.sin(p.age * 11) * p.ry; }
       else if (p.kind === "feather") p.vx = 26 * Math.sin(p.age * 5);
       else if (p.kind === "confetti" || p.kind === "drop" || p.kind === "dirt" || p.kind === "tear") p.vy += 300 * dt;
+      else if (p.kind === "letter") {
+        p.vy += 300 * dt;
+        if (p.y >= G - 4 && !p.topple) {
+          var pile = self.piles[p.owner] || (self.piles[p.owner] = { x: p.x, letters: [] });
+          pile.letters.push(p.ch); if (pile.letters.length > 40) pile.letters.shift();
+          p.age = p.life;
+        }
+      }
     });
     this.particles = this.particles.filter(function (p) { return p.age < p.life; });
     this.bubbles = this.bubbles.filter(function (b) { return b.until > self.time; });

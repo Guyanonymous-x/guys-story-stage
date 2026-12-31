@@ -6,6 +6,48 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Surprises, part three: keep-doing-it rewards (docs/10 group
+  15, D53) and towers (D54). The same shape as eating: a character that
+  does the same thing in sentence after sentence builds toward a pay-off
+  at the tenth, then the streak ends (world.again(e, key) counts once per
+  sentence and restarts when a sentence breaks the run). Jumping: higher
+  each time; the tenth goes off the top, "Wheee!", and the jumper floats
+  down under a striped parachute to land with a puff, a thud and two
+  little bounces. Growing: the tenth stomp shakes the whole stage, every
+  grounded thing bounces with a surprised face, and the giant shrinks back
+  with an "Oops." Shrinking: the tenth makes a crumb; an ant walks in from
+  the nearer edge, carries it to the edge, and it pops back to size there,
+  waving and saying "Thank you!" Shouting: bigger letters each time; the
+  tenth is a blast that blows hats off everyone and leaves the shouter
+  hoarse, so the next bubble is a whisper. Spinning: faster each time; the
+  tenth drills the spinner into the ground to the waist, and it climbs out
+  with a puff. Running: a rut darkens where the runner goes back and
+  forth; the tenth trips it into a roll, "Whoa!", and a fall. Hugging the
+  same one: faces go from surprised to silly; the tenth floats both up on
+  hearts and down together. Throwing the same ball: farther each time; the
+  tenth sails off the top and comes back with a satellite dish on it,
+  "Huh?" Sleeping: longer "zzz" thought bubbles; the tenth floats the
+  sleeper up in its dream bubble until it pops, "Huh?!", bump. Saying the
+  same word: from the second time its letters drop out of the bubble and
+  pile up on the ground in rows of four; the tenth and the pile topples
+  onto the speaker. Towers: a thing held by a holder that is itself held
+  rises with its holder (held chains lift together); when a pick-up makes
+  a stack nine or more high, the whole stack sways, everyone fights for
+  balance, it topples in a big dust cloud with a thud, and they all get up,
+  brush off and say "Ouch!", "Are you okay?", "Let's not do that again."
+  Tall stacks already shrank the picture to keep every figure in the
+  window; things sent off the top on purpose (parachute, satellite) are
+  left out of that. New sting blast; speech bubbles take a numeric size;
+  the renderer draws ruts, letter piles, the parachute, the dish and the
+  drilled-in spinner. Fifteen tests in tests/keep_doing.test.js. (Dave:
+  "If users continually have different things pick up other things (or
+  people) the stack keeps growing. ... if they have something held by
+  something or someone, and another creature/object/character picks that
+  something and it's 9 things up, allow it, and then have them start
+  swaying and all trying to maintain balance till they all fall in a huge
+  pile of dust, and then get up and brush themselves and each other off
+  and say ouch, are you ok, lets not do that again, etc.")
+
 - 2026-12-30: Surprises, part two: idle habits (docs/10 group 14, D53).
   When the stage has nothing to play for a couple of seconds, creatures
   left alone get up to things of their own, each a few seconds long and

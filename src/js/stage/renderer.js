@@ -430,7 +430,7 @@
   };
 
   Renderer.prototype.bubble = function (ctx, x, y, text, age, size) {
-    var px = size === "big" ? 22 : size === "small" ? 12 : 16;
+    var px = typeof size === "number" ? size : size === "big" ? 22 : size === "small" ? 12 : 16;
     ctx.font = (size === "small" ? "italic " : "bold ") + px + "px 'Century Gothic', 'Trebuchet MS', Verdana, 'Segoe UI', Arial, sans-serif";
     var w = ctx.measureText(text).width + 20, h = px + 14;
     if (size === "thought") { h += 6; }
@@ -444,6 +444,57 @@
     else poly(ctx, [{ x: -6 + x, y: -1 }, { x: 6 + x, y: -1 }, { x: 0, y: 8 }], "#ffffff", true);
     ctx.fillStyle = "#333"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(text, x, -h / 2);
+    ctx.restore();
+  };
+
+  // Marks on the ground: ruts worn by running back and forth, and piles of
+  // letters that fell out of a word said again and again (D53 group 15).
+  Renderer.prototype.ground = function (ctx, world) {
+    (world.ruts || []).forEach(function (rut) {
+      ctx.globalAlpha = Math.min(0.5, 0.07 * rut.depth);
+      ctx.fillStyle = "#8d6e4c";
+      ctx.fillRect(rut.x0, G - 3, rut.x1 - rut.x0, 7);
+    });
+    ctx.globalAlpha = 1;
+    var piles = world.piles || {};
+    Object.keys(piles).forEach(function (id) {
+      var pile = piles[id];
+      ctx.save();
+      ctx.fillStyle = "#333"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      ctx.font = "bold 14px 'Century Gothic', 'Trebuchet MS', Verdana, 'Segoe UI', Arial, sans-serif";
+      pile.letters.forEach(function (ch, idx) {
+        var row = Math.floor(idx / 4), col = idx % 4;
+        ctx.save();
+        ctx.translate(pile.x + (col - 1.5) * 13 + (row % 2) * 5, G - 2 - row * 12);
+        ctx.rotate(((idx * 37) % 20 - 10) * Math.PI / 180);
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+      });
+      ctx.restore();
+    });
+  };
+
+  // a striped parachute canopy above a figure of height h (the tenth jump)
+  Renderer.prototype.parachute = function (ctx, h) {
+    var r = Math.max(34, h * 0.55), top = -h * 0.75;
+    ctx.strokeStyle = "#555"; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (var i = -2; i <= 2; i++) { ctx.moveTo(i * r * 0.45, top); ctx.lineTo(0, 0); }
+    ctx.stroke();
+    for (var s = 0; s < 6; s++) {
+      ctx.fillStyle = s % 2 ? "#ffffff" : "#e5484d";
+      ctx.beginPath(); ctx.moveTo(0, top);
+      ctx.arc(0, top, r, Math.PI + s * Math.PI / 6, Math.PI + (s + 1) * Math.PI / 6); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = "#555"; ctx.beginPath(); ctx.arc(0, top, r, Math.PI, 0); ctx.stroke();
+  };
+
+  // a little satellite dish on top of something that went into orbit and came back
+  Renderer.prototype.dish = function (ctx, k) {
+    k = Math.max(0.6, k);
+    ctx.strokeStyle = "#777"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -10 * k); ctx.stroke();
+    ctx.save(); ctx.translate(0, -12 * k); ctx.rotate(-0.5);
+    ellipse(ctx, 0, 0, 9 * k, 4 * k, "#d8d8d8"); ctx.strokeStyle = "#777"; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 0, 9 * k, 4 * k, 0, 0, Math.PI * 2); ctx.stroke();
+    disc(ctx, 0, -5 * k, 1.8 * k, "#e5484d", true);
     ctx.restore();
   };
 
@@ -462,7 +513,7 @@
     // ground line until it fits, and eases back when it no longer needs to.
     var top = G;
     alive.forEach(function (e) {
-      if (e.family === "sky") return;
+      if (e.family === "sky" || e.offTop || e.chute) return;   // off the top on purpose: no zooming after it
       var yTop = self.baseY(world, e) + (e.y || 0) - world.height(e);
       if (yTop < top) top = yTop;
     });
@@ -476,7 +527,9 @@
     if (Math.abs(target - this.zoom) < 0.002) this.zoom = target;
     ctx.save();
     ctx.translate(W / 2, G); ctx.scale(this.zoom, this.zoom); ctx.translate(-W / 2, -G);
+    if (world.shakeUntil > time) ctx.translate(0, Math.sin(time * 60) * 5 * Math.min(1, world.shakeUntil - time));
     this.worldTransform = [this.zoom, 0, 0, this.zoom, W / 2 - this.zoom * W / 2, G - this.zoom * G];
+    this.ground(ctx, world);
     var order = { sky: 0, scenery: 1, prop: 2, vehicle: 2, quadruped: 3, biped: 3, bird: 3, swimmer: 3, crawler: 3, octopus: 3, spider: 3 };
     function rank(e) {
       if (e.heldBy) return e.overhead ? 5 : 4;
@@ -520,6 +573,10 @@
         ctx.moveTo(p.x - 1, p.y - 1); ctx.lineTo(p.x - 4, p.y - 4); ctx.moveTo(p.x + 1, p.y - 1); ctx.lineTo(p.x + 4, p.y - 4); ctx.stroke();
       } else if (p.kind === "ring") {
         ctx.strokeStyle = "rgba(110,110,110,0.9)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y, 4 + (1 - k) * 12, 0, Math.PI * 2); ctx.stroke();
+      } else if (p.kind === "letter") {
+        ctx.save(); ctx.fillStyle = "#333"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = "bold 14px 'Century Gothic', 'Trebuchet MS', Verdana, 'Segoe UI', Arial, sans-serif";
+        ctx.translate(p.x, p.y); ctx.rotate(p.age * 3 * ((p.hue || 0) - 0.5)); ctx.fillText(p.ch, 0, 0); ctx.restore();
       } else if (p.kind === "feather") {
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(0.5 * Math.sin(p.age * 5));
         ellipse(ctx, 0, 0, 7, 2.5, "#f5f5f5"); ctx.strokeStyle = "#bdbdbd"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(7, 0); ctx.stroke();
@@ -551,6 +608,11 @@
       ellipse(ctx, e.x, baseY + 3, hw * 1.05, 5, "rgba(0,0,0,0.13)");
     }
     ctx.translate(e.x, baseY);
+    if (e.sunk) {
+      // drilled into the ground: only what is above the ground line shows
+      ctx.beginPath(); ctx.rect(-W, -H * 2, W * 2, H * 2); ctx.clip();
+      ctx.translate(0, e.sunk * world.height(e));
+    }
     var pop = Math.min(1, (time - e.appearT) / 0.4);
     var ps = pop < 1 ? Math.max(0.01, easeOutBack(pop)) : 1;
     ctx.scale(ps * e.facing * (e.wide || 1), ps);
@@ -601,6 +663,13 @@
       }
     }
     ctx.globalAlpha = 1;
+    if (e.chute || e.dish) {
+      var wt2 = this.worldTransform || [1, 0, 0, 1, 0, 0];
+      ctx.setTransform(wt2[0], wt2[1], wt2[2], wt2[3], wt2[4], wt2[5]);
+      ctx.translate(e.x + (e.sway || 0) * e.facing, baseY + (e.y || 0) - world.height(e));
+      if (e.chute) this.parachute(ctx, world.height(e));
+      if (e.dish) this.dish(ctx, e.scale);
+    }
     // the frog's tongue, out and back in a third of a second (idle habit)
     if (e.tongueUntil > time && e.tongueTo) {
       var wtt = this.worldTransform || [1, 0, 0, 1, 0, 0];

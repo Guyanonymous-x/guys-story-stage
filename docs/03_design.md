@@ -185,7 +185,15 @@ same idea gives every quadruped its colour, pattern and ears.
   stage like a let-go balloon, shrinking back to normal, to land where it
   stood. The world counts sentences by the mark command the app sends
   before each one, so a sentence of anything else in between resets the
-  count. More keep-doing-it rewards follow the same shape. Idle habits:
+  count. Every keep-doing-it reward follows the same shape through
+  World.again(entity, key): the same actor doing the same keyed thing
+  (jump, grow, shrink, shout, spin, run, hug the same one, throw the same
+  thing, sleep, say the same word) in sentence after sentence, counted
+  once per sentence, builds from the second and pays off at the tenth,
+  after which the streak ends. Towers: a held thing rises with its holder
+  when the holder is held too; a pick-up that makes a stack nine or more
+  high lets it happen, then the stack sways, topples in dust and everyone
+  gets up, brushes off and talks about it. Idle habits:
   after about 2.5 quiet seconds, each creature that is standing or asleep
   and not held, carried or riding picks, at its own random moment, a
   habit that fits it (tail-chasing, washing, a fly to flick or catch,
