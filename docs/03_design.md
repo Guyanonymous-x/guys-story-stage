@@ -75,7 +75,8 @@ played (not for a negated one or for is and has). The app keeps the last
 cat that the dog chased" can pick the one who did it or had it done to
 them. A new story or an edited line starts the list again. world.alive()
 gives each entity face, holds (the kind it holds), heldBy and heldByKind
-as well as colourWords, has and order.
+as well as colourWords, has and order, and ownedBy (D82): whoever last
+held the thing or was given it.
 
 rule (D79) is a standing rule or a condition. The world keeps it and plays
 its blocks, first in the queue, each time its trigger comes about after the
@@ -233,6 +234,14 @@ a second producer of the same commands.
   asks which one and anything else spawns a fitting one. The listener of
   ask and tell is read without a clause, so "asks the boy who is there" is
   a question.
+- Comparing and owning (D82): "is bigger than X" and "is as big as X" give
+  a set with the scale worked out from X's scale times its noun's natural
+  height; "runs faster than X" adds X's own move at speed 1 in the same
+  parallel block ("as fast as": at the doer's speed). "the girl's ball"
+  becomes the ball with an owner phrase; "her ball" carries the owner
+  pronoun; both pick through candidatesFor, narrowed to the owner's own
+  (ownedBy or heldBy) when there is one. "whose" + a part or thing + is +
+  adjectives filters like "with a red hat".
 
 ### Sentences
 - Subject verb (object) (preposition phrase)* (adverb)* .

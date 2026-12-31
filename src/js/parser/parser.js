@@ -415,6 +415,7 @@
     }
     if (has(t, "det")) {
       np.det = L.determiners[t.word];
+      np.detWord = t.word;
       // "every dog": a determiner that is also an amount means all of them (D72)
       if (has(t, "amount") && L.amounts[t.word] === "all") { np.amount = "all"; np.plural = true; }
       this.p++;
@@ -483,9 +484,13 @@
       np.kind = L.nouns[t.word] ? t.word : t.alt;
       if (t.plural) { np.plural = true; if (np.count === 1) np.count = 3; }
       this.p++;
+      // "her ball", "his kite": the one that person holds or was given (D82)
+      if (mode === "outer" && OWNER_WORDS[np.detWord] && !(L.nouns[np.kind] || {}).wearPart) { np.ownerWord = np.detWord; np.byClause = true; }
       if (t.possessive) {
         var owned = this.parseNP("part");
         if (owned && owned.head) this.attachPart(np, owned);
+        // "the girl's ball": the ball, hers (D82)
+        else if (owned && owned.carried && mode === "outer") this.becomeOwned(np, owned);
       }
     } else if (t && has(t, "group") && mode === "outer") {
       // "the animals", "all the children", "every toy": a group word (D72)
@@ -578,7 +583,8 @@
     if (this.noRelative) return false;
     var save = this.p, t = this.at(), commaed = false, ok = false;
     if (isComma(t) && isRelWord(this.at(this.p + 1))) { commaed = true; this.p++; t = this.at(); }
-    if (isRelWord(t)) { this.p++; ok = this.relativeBody(np); }
+    if (t && !t.quote && String(t.raw || "").toLowerCase() === "whose") { this.p++; ok = this.whoseBody(np); }
+    else if (isRelWord(t)) { this.p++; ok = this.relativeBody(np); }
     else if (t && has(t, "verb") && t.form === "ing" && !has(t, "noun")) ok = this.participle(np, false);
     if (!ok) { this.p = save; return false; }
     np.byClause = true;
@@ -1079,7 +1085,7 @@
     var size = adjs.filter(function (a) { return a.type === "size"; })[0];
     var feel = adjs.filter(function (a) { return a.type === "feeling"; })[0];
     var coloured = Object.keys(np.parts).filter(function (part) { return np.parts[part].colour; });
-    return list.filter(function (e) {
+    var out = list.filter(function (e) {
       if (size && !(size.value > 1 ? e.scale > SCALE_UP_MIN : e.scale < SCALE_DOWN_MAX)) return false;
       if (feel && e.face !== feel.value) return false;
       if (coloured.length && !coloured.every(function (part) { return !!e.colourWords && e.colourWords[part] === np.parts[part].colour; })) return false;
@@ -1094,6 +1100,13 @@
       if (np.heldBy && !(e.heldBy && (!np.heldBy.kind || e.heldByKind === np.heldBy.kind) && (!np.heldBy.id || e.heldBy === np.heldBy.id))) return false;
       return true;
     });
+    // "the girl's ball", "her ball": hers if she has one, else any (D82)
+    if (np.owner || np.ownerWord) {
+      var owners = this.ownerIds(np);
+      var mine = out.filter(function (e) { return owners.indexOf(e.heldBy) >= 0 || owners.indexOf(e.ownedBy) >= 0; });
+      if (mine.length) out = mine;
+    }
+    return out;
   };
 
   // a clause that fits nobody: a fitting one comes ("The dog that is red jumps." brings
@@ -1110,6 +1123,70 @@
     }
     return this.resolveSelection(np);
   };
+
+  // ---------- owning and comparing (D82) ----------
+
+  var OWNER_WORDS = { his: "he", her: "she", their: "they", its: "it" };
+
+  // "the girl's ball": the phrase becomes the ball, with the girl as its owner
+  Parser.prototype.becomeOwned = function (np, owned) {
+    var owner = {};
+    Object.keys(np).forEach(function (key) { owner[key] = np[key]; });
+    np.owner = owner;
+    np.kind = owned.kind;
+    np.adjs = owned.adjs || [];
+    np.parts = {};
+    np.plural = false; np.count = 1;
+    np.det = "def";
+    np.byClause = true;
+  };
+
+  // the ids of the owner a possessive names: the girl in "the girl's ball", she in "her ball"
+  Parser.prototype.ownerIds = function (np) {
+    if (np.owner) {
+      var found = this.candidatesFor(np.owner);
+      return found.length ? [found[0].id] : [];
+    }
+    var word = OWNER_WORDS[np.ownerWord];
+    var list = word ? this.findPronoun(word) : null;
+    if (!list || typeof list === "string") return [];
+    return list.map(function (e) { return e.id; });
+  };
+
+  // "the girl whose hat is red", "the boy whose kite is blue"
+  Parser.prototype.whoseBody = function (np) {
+    var owned = this.parseNP("part");
+    if (!owned || !isBeTok(this.at())) return false;
+    this.p++;
+    var vp = { adjs: [] };
+    this.collectAdjectives(vp);
+    if (!vp.adjs.length || !clauseEnds(this.at())) return false;
+    owned.adjs = (owned.adjs || []).concat(vp.adjs);
+    if (owned.head) { this.attachPart(np, owned); return true; }
+    if (owned.carried && !creatureKind(owned.kind)) { np.carries = np.carries || []; np.carries.push(owned); return true; }
+    return false;
+  };
+
+  // "is bigger than the cat", "is as big as the cat": a size from the other one's size
+  Parser.prototype.applyThan = function (id, vp, items) {
+    var size = vp.adjs.filter(function (a) { return a.type === "size"; })[0];
+    if (!size) return;
+    if (!vp.thanIds) vp.thanIds = this.resolveNP(vp.than) || [];
+    var other = this.entityById(vp.thanIds[0]);
+    if (!other || other.id === id) return;
+    var me = this.entityById(id) || {};
+    var mine = L.nouns[me.kind] || {}, theirs = L.nouns[other.kind] || {};
+    var theirSize = (other.scale || other.size || 1) * (theirs.heightMul || theirs.size || 1);
+    var factor = vp.compare === "same" ? 1 : size.value > 1 ? THAN_STEP : 1 / THAN_STEP;
+    var scale = theirSize * factor / (mine.heightMul || mine.size || 1);
+    // already so ("The dog is bigger than the cat." with a big dog): it stays as it is
+    var now = me.scale || me.size || 1;
+    if (vp.compare === "than" && (size.value > 1 ? now >= scale : now <= scale)) scale = now;
+    scale = Math.max(0.25, Math.min(3, Math.round(scale * 100) / 100));
+    var set = items.filter(function (it) { return it.type === "set" && it.id === id; }).pop();
+    if (set) set.scale = scale;
+  };
+  var THAN_STEP = 1.3;
 
   // remember who did what, for "the dog that barked" in a later sentence
   Parser.prototype.noteDeeds = function (ids, targetId, verb) {
@@ -1319,7 +1396,17 @@
     }
     if (vp.def.kind === "be") {
       // "is happy", "gets very big", "is a dog" (a new thing or a change)
+      // "is as big as the cat", "is bigger than the cat" (D82)
+      var asAs = this.at() && this.at().word === "as" && this.at(this.p + 2) && this.at(this.p + 2).word === "as";
+      if (asAs) this.p++;
       this.collectAdjectives(vp);
+      if (asAs && this.at() && this.at().word === "as") {
+        this.p++;
+        vp.than = this.plainNP(); vp.compare = "same";
+      } else if (has(this.at(), "than")) {
+        this.p++;
+        vp.than = this.plainNP(); vp.compare = "than";
+      }
       // "is wearing a blue shirt and green shorts", "is in a red dress"
       if (vp.verb !== "has" && this.at() && L.partPrepositions[this.at().word] && this.at().word !== "with") {
         var saveW = this.p;
@@ -1520,6 +1607,22 @@
 
   Parser.prototype.finishVP = function (vp) {
     var t;
+    // "runs faster than the dog": a race (D82)
+    if (!vp.than && vp.def && vp.def.kind !== "be" && has(this.at(), "than")) {
+      var saveT = this.p;
+      this.p++;
+      var rival = this.plainNP();
+      if (rival) { vp.than = rival; vp.compare = "speed"; } else this.p = saveT;
+    }
+    // "runs as fast as the dog": side by side, at one speed
+    if (!vp.than && vp.def && vp.def.kind !== "be" && this.at() && this.at().word === "as" &&
+        has(this.at(this.p + 1), "adverb") && this.at(this.p + 2) && this.at(this.p + 2).word === "as") {
+      var saveS = this.p;
+      var how = this.at(this.p + 1).word;
+      this.p += 3;
+      var even = this.plainNP();
+      if (even) { vp.than = even; vp.compare = "samespeed"; if (vp.advs.indexOf(how) < 0) vp.advs.push(how); } else this.p = saveS;
+    }
     while ((t = this.at()) && (has(t, "prep") || (has(t, "adverb") && L.adverbs[t.word] && L.adverbs[t.word].dir))) {
       var save = this.p;
       this.p++;
@@ -1961,6 +2064,7 @@
         var feltAt = felt && dest && (dest.prep === "at" || dest.prep === "with") &&
                      creatureKind((self.entityById(dest.target) || {}).kind) ? dest.target : null;
         self.emitSet(id, vp, items);
+        if (vp.than) self.applyThan(id, vp, items);
         if (felt && (vp.change || feltAt)) items.push({ type: "act", id: id, verb: "feel", face: felt.value, target: feltAt });
         if (vp.verb === "has" && objIds.length) {
           objIds.forEach(function (oid) {
@@ -1973,6 +2077,17 @@
         if (dest && !feltAt) items.push({ type: "move", id: id, gait: "walk", to: { target: dest.target, prep: dest.prep }, speed: 1, instant: def.instant !== false });
       }
     });
+    // "the cat runs faster than the dog": the dog runs too, at its own speed (D82)
+    if (vp.than && (vp.compare === "speed" || vp.compare === "samespeed") && def.kind === "move") {
+      if (!vp.thanIds) vp.thanIds = self.resolveNP(vp.than) || [];
+      var leader = items.filter(function (it) { return it.type === "move" && subjIds.indexOf(it.id) >= 0; })[0];
+      vp.thanIds.forEach(function (rid) {
+        if (subjIds.indexOf(rid) >= 0) return;
+        var race = moveCommand(rid);
+        race.speed = vp.compare === "samespeed" && leader ? leader.speed : 1;
+        items.push(race);
+      });
+    }
     // doing it together: the companions do the same thing
     if (compIds.length && (def.kind === "move" || (def.kind === "act" && def.together)) && !(def.recipient && vp.object)) {
       compIds.forEach(function (cid) {

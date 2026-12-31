@@ -130,7 +130,8 @@
                  has: has, order: self.entities.indexOf(e), face: e.face || null,
                  holds: held ? held.kind : null, heldBy: holder ? holder.id : null, heldByKind: holder ? holder.kind : null,
                  // what it holds, for "The dog drops it." (D81)
-                 held: e.held || null };
+                 held: e.held || null,
+                 ownedBy: e.owner || null };
       });
   };
 
@@ -892,6 +893,8 @@
     if (thing.heldBy) { var other = this.get(thing.heldBy); if (other && other !== holder) other.held = null; }
     if (holder.held && holder.held !== thing.id) { var old = this.get(holder.held); if (old) this.release(old); }
     holder.held = thing.id; thing.heldBy = holder.id; thing.onTop = null; thing.inside = null; thing.riding = null;
+    // whoever holds a thing, or is given it, owns it from then on: "her ball" (D82)
+    if (holder.def && (holder.def.person || holder.def.animal || holder.def.monster)) thing.owner = holder.id;
     thing.overhead = this.height(thing) > this.height(holder) * 0.9 || thing.family === "scenery";
     if (thing.pose !== "stand" && !MOVE_POSES[thing.pose]) this.setPose(thing, "stand");
     if (MOVE_POSES[thing.pose]) this.setPose(thing, "stand");

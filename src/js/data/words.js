@@ -560,7 +560,7 @@
     "is": "am,be,feels,seems",
     "has": "have,own,owns",
     // adjectives
-    "big": "bigger,fat,great",
+    "big": "bigger,fat,great,larger",
     "huge": "massive,humongous,ginormous,jumbo",
     "little": "teeny,itty bitty,small little,smaller",
     "tiny": "teeny tiny,weeny,miniature,itsy bitsy",
@@ -605,8 +605,8 @@
     "strong": "mighty,powerful",
     "invisible": "unseen",
     // adverbs
-    "quickly": "quick,speedily,rapidly,in a hurry,swiftly,hurriedly",
-    "slowly": "sluggishly,lazily",
+    "quickly": "quick,speedily,rapidly,in a hurry,swiftly,hurriedly,faster",
+    "slowly": "sluggishly,lazily,slower",
     "quietly": "softly,silently",
     "loudly": "noisily",
     "happily": "cheerfully,joyfully,gladly,merrily",
@@ -752,7 +752,7 @@
   var small = unique([].concat(
     Object.keys(data.determiners), Object.keys(data.pronouns), Object.keys(data.conjunctions),
     Object.keys(data.numbers), Object.keys(data.amounts), Object.keys(data.negations), beVerbs,
-    Object.keys(data.ordinals), ["else", "who", "which"]));
+    Object.keys(data.ordinals), ["else", "who", "which", "whose", "than", "as"]));
 
   data.wall = {
     // the group words (animals, children, toys) sit with the things they stand for
