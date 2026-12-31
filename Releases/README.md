@@ -19,3 +19,7 @@ release notes for that version. See ../RELEASE_RULES.md.
   building and game worlds, friends and school), the cross-pack surprises,
   water to swim in, day and night (D63 to D70). Also at
   https://github.com/Guyanonymous-x/guys-story-stage/releases/tag/v1.3.0
+- v1.4/ version 1.4.0, 2026-12-31. Richer language: picking who, describing
+  clauses, time and repetition, standing rules, where things are, talk,
+  comparing and owning, whole scenes, richer movement (D72 to D82). Also at
+  https://github.com/Guyanonymous-x/guys-story-stage/releases/tag/v1.4.0

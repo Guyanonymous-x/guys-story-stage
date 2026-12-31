@@ -6,6 +6,18 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+## 1.4.0 - 2026-12-31
+
+Richer language: nine of the ten additions of D73. Picking who does it
+(everyone, all the animals), describing clauses (the dog that is red),
+time and repetition (three times, a moment later), standing rules
+(whenever, if, unless), where things are (on top of, between, behind),
+talk between characters (ask, tell, answer), comparing and owning
+(bigger than, the girl's ball), places as whole scenes (at the beach)
+and richer movement (while, as, carrying, riding). The open layer
+(item 10) is held for later.
+Live page: https://guyanonymous-x.github.io/guys-story-stage/
+
 - Where things are (D80, 2026-12-31). Place words put things in a spot: on top of,
   under, over, between X and Y, in, out of, next to, in front of, behind, on the left of
   and on the right of, at the top of and at the bottom of, and "the roof". "on the left"

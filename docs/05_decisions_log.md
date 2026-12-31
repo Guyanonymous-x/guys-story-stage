@@ -589,6 +589,13 @@ bottom of each day. Nothing here is undone without a newer entry.
   sat on ("The cat hides in the cave."). Core words, not a pack. The
   camera ("far away", "close up") was left out of this one.
 
+- D84. Release 1.4.0 (2026-12-31). Asked in a dialog once every roadmap
+  branch was merged, Dave answered: "If all is done other than item 10,
+  then push publish release". Items 1 to 9 of D73 (D72, D74 to D76, D78 to
+  D82) go out as version 1.4.0, with the release files in Releases/v1.4,
+  the tag v1.4.0, the GitHub release and the live page. Item 10, the open
+  layer (D83 kept for it), stays held.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,
