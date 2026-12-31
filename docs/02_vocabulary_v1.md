@@ -419,7 +419,18 @@ word or with, holding, carrying, wearing
     chased, the ball that the boy kicked: the one it was done to
   - with a or an the clause describes the new one; There is / There are
     bring them on; commas around the clause read the same
-  - whose is not read yet
+  - whose (D82): the boy whose hat is red, the girl whose kite is blue
+Comparing (D82): than and as with a size or speed word
+  - the cat is bigger than the dog, the dog is smaller than the cat, the
+    boy is taller than the giraffe: makes it so (1.3 times the other's real
+    size, or less); the cat is as big as the dog: the same size; already so:
+    nothing changes; the other one comes on if it is not there
+  - the cat runs faster than the dog, walks slower than, runs as fast as: a
+    race, both move, at those speeds (faster, slower: quickly, slowly)
+Owning (D82): his, her, their, its and 's
+  - whoever holds a thing or is given it owns it; the girl's ball, her
+    ball, his kite: the one that person owns or holds, else any one, else a
+    new one; pets are not owned
 Question words are not in version 1.
 
 ------------------------------------------------------------------------

@@ -194,7 +194,10 @@
   Object.keys(pronouns).forEach(function (w) { add(w, "pronoun", pronouns[w]); });
   add("else", "else", 1);   // "everyone else" (D72)
   // "the dog that is red", "the boy who fell", "the dog, which is red," (D78); "that" stays a determiner
-  ["who", "which"].forEach(function (w) { add(w, "rel", w); });
+  ["who", "which", "whose"].forEach(function (w) { add(w, "rel", w); });
+  // "bigger than the cat", "runs faster than the dog" (D82)
+  add("than", "than", 1);
+  add("as", "as", 1);
   Object.keys(prepositions).forEach(function (w) { add(w, "prep", true); });
   Object.keys(conjunctions).forEach(function (w) { add(w, "conj", true); });
   Object.keys(numbers).forEach(function (w) { add(w, "number", numbers[w]); });

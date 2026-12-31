@@ -669,3 +669,27 @@ bottom of each day. Nothing here is undone without a newer entry.
   the small words; that stays a determiner too. Left out: whose ("The girl
   whose dog is red waves."), which needs owning (item 7, D82). Tests in
   tests/clauses.test.js, sentences in docs/11 section 13.
+
+- D82. Change, comparing and owning (approved 2026-12-31 as one of the ten
+  additions, see D73: "I approve all of these."; "2 then 7", see D77; built
+  by Guy's Story Stage 4 on the branch clauses after D78, item 7 of D73).
+  Growing and turning into were already there (grows, shrinks, gets bigger,
+  gets smaller, turns into, becomes) and stay as they were. New: comparing
+  makes it so. "The cat is bigger than the dog." gives the cat a size 1.3
+  times the dog's real size (a cat is smaller than a dog to start with);
+  smaller, taller and shorter work the same way; "as big as" makes them the
+  same size; when it is already so, the size stays. A missing other one
+  comes on ("The boy is taller than the giraffe." brings a giraffe). "The
+  cat runs faster than the dog." is a race: both run, the cat faster;
+  "slower than" and "as fast as" likewise. Owning: whoever holds a thing or
+  is given it owns it from then on (world.alive() gives ownedBy). "The
+  girl's ball" is the ball, hers if she has one (it used to move the girl);
+  "her ball", "his kite" and "their cake" pick the one that person owns or
+  holds, and any one when they own none. "The boy whose hat is red waves."
+  picks by a worn part or a held thing. Gives, takes, shares, puts on and
+  takes off were there and are tested. New words than, as and whose on the
+  wall with the small words; faster, slower and larger as other words for
+  quickly, slowly and big. Left out: "bone" is not a word yet (it reads as
+  "one"), so "The dog takes the bone." needs a new thing and its picture;
+  pets are not owned ("the girl's dog" is any dog). Tests in
+  tests/change.test.js, sentences in docs/11 section 17.

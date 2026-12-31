@@ -677,9 +677,37 @@ each shape.
 - There is a girl who is happy. -- A happy girl comes. "There are two dogs."
   brings two.
 
+## 17. Growing, turning into and giving (always on)
+
+Things change, are compared and belong to someone. One example of each
+shape.
+
+- The dog grows. -- He grows big. "The dog gets bigger.", "The dog shrinks."
+  and "The dog gets smaller." work the same way.
+- The frog turns into a prince. -- A puff, and a prince stands there.
+- (A dog and a cat.) The cat is bigger than the dog. -- The cat grows until
+  it is bigger than the dog. "smaller than", "taller than" and "shorter
+  than" the same way.
+- (A big dog and a cat.) The dog is bigger than the cat. -- It is already
+  so: nothing changes.
+- The cat is as big as the dog. -- The cat grows to the dog's size.
+- The boy is taller than the giraffe. -- A giraffe comes, and the boy grows
+  taller than it.
+- The cat runs faster than the dog. -- A race: both run, and the cat wins.
+  "walks slower than" and "runs as fast as" too.
+- The boy gives the ball to the girl. -- She says "Thank you!", and the ball
+  is hers from then on.
+- (Two balls; the girl was given one.) The girl's ball bounces. -- Her ball
+  bounces, not the other one. "The girl kicks her ball." kicks hers.
+- (A boy in a red hat and another boy.) The boy whose hat is red waves. --
+  The one in the red hat.
+- The dog takes the ball. -- The dog holds it now.
+- The boy puts on a hat. The boy takes off his hat. -- On it goes, and off
+  again, onto the ground.
+
 ## Switching surprises off
 
 Settings has a Surprises checkbox. With it off, sections 4 to 9 give the
-plain animation only; sections 1 to 3 and 10 to 13 always work, and so
+plain animation only; sections 1 to 3, 10 to 13 and 17 always work, and so
 do the vampire's rules and the swimmers' pond rule in section 9.
 

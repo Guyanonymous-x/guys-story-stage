@@ -6,6 +6,16 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Comparing and owning (D82, 2026-12-31). "The cat is bigger than the dog." makes the
+  cat bigger than the dog; smaller, taller and shorter than, and "as big as", set the
+  size from the other one's real size, and a comparison that is already true changes
+  nothing. "The cat runs faster than the dog." is a race; "slower than" and "as fast
+  as" too. Whoever holds a thing or is given it owns it: "The girl's ball bounces."
+  bounces her ball (it used to move the girl), "The girl kicks her ball." kicks hers.
+  "The boy whose hat is red waves." picks the boy in the red hat. New words than, as and
+  whose; faster, slower and larger. Grows, turns into, gives, takes, shares, puts on and
+  takes off now have tests. Tests in tests/change.test.js; examples in docs/11 section 17.
+
 - Describing clauses (D78, 2026-12-31). "The dog that is red jumps." picks the red dog,
   "The boy who has a hat waves." the boy with the hat, "The girl holding the kite runs."
   the girl holding it, "The dog with the ball sits." the dog holding the ball (no second
