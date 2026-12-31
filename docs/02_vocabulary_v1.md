@@ -125,7 +125,12 @@ slide, spin, climb, fly, swim, dive, fall, float, swing, ride, drive
   - fall: drops with a bounce; fall off X, fall into X
   - float: slow drift up, used by balloons and anyone holding one
   - swing: on a swing or a rope
-  - ride/drive: mounts the thing, which then moves with the actor
+  - ride/drive: mounts the thing, which then moves with the actor; a
+    flying mount (a dragon, a rocket) flies up in an arc and lands (D81)
+  - get on X: sits on it ready to ride; get off, get down and jump off
+    come down beside it (D81)
+  - climb down: comes back down from what it climbed, in the climbing
+    pose (D81)
 
 ### Going somewhere and stopping (10)
 go, come, leave, enter, exit, stop, wait, stay, follow, chase
@@ -152,6 +157,11 @@ push, pull, open, close, lift, dig, plant, water, build, break, fix, paint,
 wash, cut
   - pick up X: X attaches to the hand; carry moves with it; put down /
     drop releases (drop bounces)
+  - split forms (D81): "picks the box up", "puts the ball down", "sets
+    it down", "lifts it up", "takes the hat off"; "drops it" and "puts it
+    down" drop what the doer is holding
+  - a kicked ball, wheel, apple or barrel rolls on along the ground and
+    slows; a dropped thing falls faster and faster and bounces twice (D81)
   - give X to Y: X moves from hand to hand
   - throw X at/to Y: arc, Y catches if told to, else it lands
   - kick X: X flies off in an arc
@@ -335,12 +345,15 @@ with black wheels" splits by part the same way as clothes.
 
 ------------------------------------------------------------------------
 
-## 4. ADVERBS (46)
+## 4. ADVERBS (47)
 
-### Manner (16) - change speed, posture and face during an action
+### Manner (17) - change speed, posture and face during an action
 quickly, fast, slowly, quietly, loudly, happily, sadly, angrily, carefully,
 clumsily (trips at the end), proudly, sneakily, wildly, gently, bravely,
-politely (a little bow first)
+politely (a little bow first), sleepily (D81; also drowsily, tiredly)
+  - D81: quickly, slowly, carefully, happily, sadly, angrily, sleepily,
+    proudly, quietly and loudly show on the body for the whole deed (see
+    docs/03 section 1, manner)
 
 ### Direction and place (14) - tell a move where to go without a noun
 up, down, left, right, away, back, forward, backward, here, there, home,
@@ -407,10 +420,12 @@ vehicles, plants, clothes
     first. No animals: they go.
 Numbers: one, two, three, four, five, six, seven, eight, nine, ten
 Conjunctions and story words: and, then, but, or, so, because, while,
-until, when, if (if the dog barks, the cat runs: a rule that waits)
+as, until, when, if (if the dog barks, the cat runs: a rule that waits)
 Rule words (D79): whenever, every time, each time, any time (a rule that
 stays: whenever the dog barks, the cat jumps), unless (unless it rains, the
 boy plays: now or not at all)
+  - while and as between two deeds of one doer play both at once on one
+    body (D81): "The dog jumps while it runs.", "The boy waves as he walks."
 Yes/no helpers: not, don't, can't (the dog does not sleep: cancels)
 Describing clauses (D78): that, which, who after a noun phrase, and an -ing
 word or with, holding, carrying, wearing

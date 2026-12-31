@@ -341,9 +341,20 @@
                while: "parallel", until: "until", when: "when", "if": "if", before: "before", or: "then",
                // D79: standing rules: "whenever", "every time" stay; "if" and "when" wait once; "unless"
                whenever: "always", "every time": "always", "each time": "always", "any time": "always",
-               unless: "unless" };
+               unless: "unless", as: "parallel" };
   // the joiners that make a rule (D79)
   var RULE_JOINS = { always: 1, "if": 1, when: 1, "when-after": 1, unless: 1 };
+  // D81: a verb and its little word with the thing between them: "puts it down",
+  // "picks the ball up", "takes the hat off", "sets the box down"
+  var HELD_VERBS = { drop: 1, "put down": 1, throw: 1 };
+  var SPLIT_VERBS = {
+    put: { down: "put down", on: "put on" }, puts: { down: "put down", on: "put on" },
+    putting: { down: "put down", on: "put on" },
+    set: { down: "put down" }, sets: { down: "put down" }, setting: { down: "put down" },
+    pick: { up: "pick up" }, picks: { up: "pick up" }, picked: { up: "pick up" }, picking: { up: "pick up" },
+    lift: { up: "pick up" }, lifts: { up: "pick up" }, lifted: { up: "pick up" }, lifting: { up: "pick up" },
+    take: { off: "take off" }, takes: { off: "take off" }, took: { off: "take off" }, taking: { off: "take off" }
+  };
 
   function Parser(tokens, ctx, options) {
     this.T = tokens;
@@ -1374,6 +1385,7 @@
           this.at().form !== "ing") { this.p = saveO; o = null; }
       if (o) { vp.object = o; vp.objects = this.moreNPs(); }
     }
+    this.splitVerb(vp);
     // "paints the fence red", "makes the dog big"
     this.collectAdjectives(vp);
     return this.finishVP(vp);
@@ -1487,6 +1499,23 @@
       more.push(np);
     }
     return more;
+  };
+
+  // D81: "puts it down", "picks the ball up": the little word after the thing
+  // makes the verb the two-word verb. Only a word that is not the start of a
+  // place ("puts the cat on the box" keeps on as a place).
+  Parser.prototype.splitVerb = function (vp) {
+    var first = this.T[vp.start], next = this.at();
+    if (!vp.object || !first || !next) return;
+    var table = SPLIT_VERBS[lower(first)];
+    var verb = table && table[lower(next)];
+    if (!verb || !L.verbs[verb]) return;
+    if (startsNP(this.at(this.p + 1))) return;
+    vp.verb = verb;
+    vp.def = L.verbs[verb];
+    first.corrected = null; first.unknown = false;
+    next.unknown = false;
+    this.p++;
   };
 
   Parser.prototype.finishVP = function (vp) {
@@ -1736,6 +1765,10 @@
       if (d.wait) m.wait = Math.min(20, (m.wait || 0) + d.wait);
       if (d.keep) m.keep = true;
       if (d.parallel) m.parallel = true;
+      // D81: how it is done shows on the stage
+      if (d.manner) m.manner = d.manner;
+      if (d.loud) m.volume = "big";
+      if (d.quiet) m.volume = "small";
     });
     if (vp.keep) m.keep = true;
     if (m.times) m.repeat = m.times - 1;
@@ -1792,6 +1825,12 @@
     var reciprocal = !!(vp.object && vp.object.pronoun && (L.pronouns[vp.object.pronoun] || {}).reciprocal);
     var objIds = vp.object && !reciprocal ? this.resolveNP(vp.object) : [];
     (vp.objects || []).forEach(function (np) { objIds = objIds.concat(self.resolveNP(np)); });
+    // D81: "The dog carries the ball to the tree. The dog drops it.": it is
+    // what the doer holds, not the last thing named
+    if (vp.object && vp.object.pronoun === "it" && HELD_VERBS[def.effect || vp.verb] && subjIds.length === 1 && objIds.length === 1) {
+      var holder = this.entityById(subjIds[0]);
+      if (holder && holder.held && holder.held !== objIds[0] && this.entityById(holder.held)) objIds = [holder.held];
+    }
     var dest = this.destinationFrom(vp);
     clause.actorIds = subjIds.slice();
     clause.targetIds = objIds.concat(dest ? dest.all : []).concat(reciprocal ? subjIds : []);
@@ -1828,6 +1867,7 @@
       else if (manner.here) to = { here: true };
       else to = { dir: manner.dir || "forward" };
       var cmd = { type: "move", id: id, gait: def.gait || "walk", to: to, speed: manner.speed, face: manner.face };
+      if (manner.manner) cmd.manner = manner.manner;
       if (manner.trip) cmd.trip = true;
       if (manner.sudden) cmd.sudden = true;
       if (manner.bow) cmd.bow = true;
@@ -1842,6 +1882,11 @@
         cmd.volume = def.volume || (vp.verb === "shout" || vp.verb === "yell" || vp.verb === "cheer" ? "big" :
                                     vp.verb === "whisper" || vp.verb === "mumble" ? "small" : "normal");
       }
+      // D81: how it is done, and "says it loudly", "sings quietly"
+      if (manner.manner) cmd.manner = manner.manner;
+      if (manner.volume && (vp.text !== null || vp.style || TALK_VERBS[vp.verb])) cmd.volume = manner.volume;
+      // "carries it home", "rides the horse home"
+      if (manner.home && !other) cmd.home = true;
       // D75: how it is said, what is asked, what is thought of, who chats
       if (vp.style) cmd.style = vp.style;
       if (vp.question) cmd.question = vp.question;
@@ -2419,6 +2464,28 @@
     return { tokens: T, scenes: scenes };
   }
 
+  // D81: "picks the ball up": pick on its own is a pickaxe in the adventure
+  // pack and a near miss for kick otherwise; with its up after the thing it is
+  // the verb pick up (splitVerb then reads the up)
+  var PICK_FORMS = { pick: "", picks: "s", picked: "past", picking: "ing" };
+  function pickUpApart(tokens) {
+    tokens.forEach(function (tok, i) {
+      var form = PICK_FORMS[String(tok.raw || "").toLowerCase()];
+      if (form === undefined || !tokens[i - 1] || has(tokens[i - 1], "det")) return;
+      for (var k = i + 1; k < tokens.length && k <= i + 7; k++) {
+        var next = tokens[k], raw = String(next.raw || "").toLowerCase();
+        if (raw === "up") {
+          if (k > i + 1) {
+            tok.word = "pick up"; tok.classes = ["verb"]; tok.corrected = null; tok.via = undefined; tok.plural = false;
+            if (form) tok.form = form; else delete tok.form;
+          }
+          return;
+        }
+        if ((has(next, "verb") && !has(next, "noun")) || has(next, "conj") || has(next, "prep") || next.word === ",") return;
+      }
+    });
+  }
+
   function parse(text, ctx, options) {
     options = options || {};
     ctx = ctx || {};
@@ -2429,6 +2496,7 @@
     }
     // sentence-final punctuation goes; commas stay for "Run, dog!"
     tokens = tokens.filter(function (t) { return !(has(t, "punct") && t.word !== ","); });
+    pickUpApart(tokens);
     // D74: a place phrase becomes scene { place } and leaves the sentence
     var places = findPlaces(tokens, ctx);
     var parser = new Parser(places.tokens, ctx, options);

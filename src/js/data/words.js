@@ -106,10 +106,14 @@
 
   data.adverbs = {
     // manner
-    quickly: { speed: 1.8 }, fast: { speed: 1.8 }, slowly: { speed: 0.5 },
-    quietly: { speed: 0.8, quiet: true }, loudly: { loud: true },
-    happily: { face: "happy" }, sadly: { face: "sad" }, angrily: { face: "angry" },
-    carefully: { speed: 0.7 }, clumsily: { trip: true }, proudly: { face: "proud" },
+    // manner: the word in "manner" goes on the command and shows on the stage:
+    // speed, bounce, face and pose (D81)
+    quickly: { speed: 1.8, manner: "quickly" }, fast: { speed: 1.8, manner: "quickly" },
+    slowly: { speed: 0.5, manner: "slowly" },
+    quietly: { speed: 0.8, quiet: true, manner: "quietly" }, loudly: { loud: true, manner: "loudly" },
+    happily: { face: "happy", manner: "happily" }, sadly: { face: "sad", speed: 0.8, manner: "sadly" },
+    angrily: { face: "angry", manner: "angrily" }, sleepily: { face: "sleepy", speed: 0.6, manner: "sleepily" },
+    carefully: { speed: 0.7, manner: "carefully" }, clumsily: { trip: true }, proudly: { face: "proud", manner: "proudly" },
     sneakily: { speed: 0.6, face: "silly", sneak: true }, wildly: { speed: 1.5, face: "silly" },
     gently: { speed: 0.7, gentle: true }, bravely: { face: "brave" }, politely: { bow: true },
     // direction and place
@@ -199,7 +203,7 @@
   // prepositions that can start a part phrase inside a noun phrase
   data.partPrepositions = table("in with wearing wears wear wore on", 1);
 
-  data.conjunctions = table("and then but or so because while until when if after before", 1);
+  data.conjunctions = table("and then but or so because while until when if after before as", 1);
   // D79: standing rules and conditions: "Whenever the dog barks, ...", "every time", "unless"
   ["whenever", "unless", "every time", "each time", "any time"].forEach(function (word) {
     data.conjunctions[word] = 1;
@@ -609,6 +613,7 @@
     "sadly": "unhappily,gloomily",
     "angrily": "crossly,madly,furiously",
     "carefully": "cautiously",
+    "sleepily": "drowsily,tiredly",
     "bravely": "boldly",
     "gently": "kindly,nicely",
     "politely": "please",
@@ -687,7 +692,7 @@
     "because while never can't doesn't didn't wearing wears wear wore " +
     "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty");
   giveAll("3", "pale proud grumpy invisible ginger towards upon above below " +
-    "angrily carefully suddenly finally twice until meanwhile forever");
+    "angrily carefully suddenly finally twice until meanwhile forever sleepily as");
   giveAll("4", "deep dull auburn underneath beneath proudly sneakily bravely politely " +
     "gently wildly clumsily backward");
   ["lots of", "a dozen"].forEach(function (word) { give("2", word); });

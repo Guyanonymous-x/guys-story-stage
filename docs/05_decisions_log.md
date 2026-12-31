@@ -695,3 +695,24 @@ bottom of each day. Nothing here is undone without a newer entry.
   with a deed checks only what is being done right now; "when the dog
   does not bark" is not a rule. Tests in tests/standing.test.js,
   sentences in docs/11 section 14.
+
+- D81. Richer movement and doing two things at once (roadmap item 9 of
+  D73, built by Helper C on the branch movement). Dave, 2026-12-31: "Do
+  all the roadmap items first". "while" and "as" between two deeds of one
+  doer play them on one body at once: the legs do one and the voice, the
+  arms or a bounce the other ("The dog jumps while it runs.", "The boy
+  waves as he walks.", "The girl sings while dancing."); "runs and jumps"
+  still plays one after the other. Ten manner words show on the body for
+  the whole deed (quickly or fast, slowly, carefully, happily, sadly,
+  angrily, sleepily, proudly, quietly, loudly), sleepily is new. Carrying:
+  "picks the box up", "puts it down", "drops it" (what the doer holds),
+  "carries it home". Riding: a flying mount flies up and lands; "gets
+  on", "gets off", "gets down", "jumps off" end or start a ride. Climbing:
+  the climbing pose up, "climbs down" comes back down. Simple physics: a
+  dropped thing falls faster and faster and bounces twice, a kicked ball
+  rolls and slows, and both follow the half-speed places of D74. New
+  command fields manner, volume and home, new act verbs get on and get
+  off, and same-id parallel items as layers (docs/03 section 1). Not done:
+  "says hello quietly" keeps the adverb in the words; "as big as" is not
+  read; boats do not need water. Tests in tests/movement.test.js,
+  sentences in docs/11 section 16.

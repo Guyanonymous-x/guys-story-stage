@@ -39,6 +39,20 @@
 
   var BIPED = { thigh: 30, shin: 30, torso: 46, neck: 6, headR: 19, upperArm: 21, foreArm: 21, hipGap: 4 };
 
+  // D81: how it is done shows in the body: lean (+ forward), head (+ down),
+  // a bounce while moving, arms held out to balance
+  var MANNER_BODY = {
+    quickly: { lean: 6 }, slowly: { head: 4 }, carefully: { lean: 6, head: 8, armsOut: true },
+    happily: { bounce: 4, head: -4 }, sadly: { lean: 6, head: 16 }, angrily: { lean: 8, head: 6, fists: true },
+    sleepily: { lean: 4, head: 18 }, proudly: { lean: -6, head: -10 }, quietly: { lean: 6, head: 6 },
+    loudly: { head: -6, fists: true }
+  };
+  var MANNER_QUAD = {
+    quickly: { tilt: -4 }, happily: { bounce: 3, wag: 25 }, sadly: { dip: 0.5, wag: -1 }, sleepily: { dip: 0.4 },
+    proudly: { tilt: -8 }, angrily: { dip: 0.3, tilt: 4 }, carefully: { dip: 0.2 }, quietly: { dip: 0.2 }
+  };
+  function moving(pose) { return pose === "walk" || pose === "run" || pose === "skip" || pose === "march" || pose === "tiptoe" || pose === "sneak"; }
+
   function bipedPosture(e, t) {
     var P = { lean: 0, bounce: 0, pelvisH: BIPED.thigh + BIPED.shin, legF: [0, 0], legB: [0, 0],
               armF: [8, 10], armB: [-8, 10], headTilt: 0, lie: 0, eyesClosed: false };
@@ -88,6 +102,19 @@
         P.armF = [100, 80]; P.armB = [-12, 8]; P.lean = -4; P.legF = [10, 4]; P.legB = [-10, 4]; break;
       default:
         if (!extraPose("biped", e, P, t)) P.bounce = 1.2 * Math.sin(t * 2.2);
+    }
+    // D81: two things at once: the arms do the other one ("waves as he walks")
+    if (e.armPose && e.armPose !== e.pose && !P.lie) {
+      var A = bipedPosture({ pose: e.armPose, phase: e.phase, y: e.y, def: e.def, scale: e.scale, facing: e.facing, family: e.family }, t);
+      P.armF = A.armF; P.armB = A.armB;
+    }
+    var how = e.manner && !P.lie ? MANNER_BODY[e.manner] : null;
+    if (how) {
+      P.lean += how.lean || 0;
+      P.headTilt += how.head || 0;
+      if (how.bounce && moving(e.pose)) P.bounce += how.bounce * Math.abs(Math.sin(ph));
+      if (how.armsOut && !e.armPose && moving(e.pose)) { P.armF = [95, 5]; P.armB = [-80, 5]; }
+      if (how.fists && !e.armPose && moving(e.pose)) { P.armF = [P.armF[0] * 0.6 + 20, 110]; P.armB = [P.armB[0] * 0.6 - 10, 110]; }
     }
     if (e.blend && e.blendFrom && e.blendK < 1) {
       // soft change between poses
@@ -195,6 +222,15 @@
         // the horse's tail swishes at a fly, a hoof stamps (idle habit)
         if (e.flickUntil > t) P.tailWag = 50 * Math.sin(t * 22);
         if (e.stampUntil > t) P.legFN = [25, 45 * Math.abs(Math.sin(t * 16))];
+    }
+    // D81: how it is done: a wagging tail, a head hung low, a proud nose up
+    var how = e.manner && !P.lie ? MANNER_QUAD[e.manner] : null;
+    if (how) {
+      P.tilt += how.tilt || 0;
+      P.headDip = Math.max(P.headDip, how.dip || 0);
+      if (how.bounce && moving(e.pose)) P.bounce += how.bounce * Math.abs(Math.sin(ph));
+      if (how.wag > 0) P.tailWag = how.wag * Math.sin(t * 16);
+      else if (how.wag < 0) P.tailWag = 0;
     }
     return P;
   }
