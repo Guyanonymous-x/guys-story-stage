@@ -657,11 +657,12 @@ shape.
   barks from now on, the cat jumps. "every time", "each time" and "any
   time" say the same; "The cat jumps every time the dog barks." too.
 - If the dog barks, the cat runs. -- Waits for the next bark, then the cat
-  runs once. "When the dog barks, ..." is the same.
-- When the dog barked, the cat jumped. -- Told in the past: the dog barks
-  and the cat jumps, right away.
-- If it is night, the bat flies. -- At night the bat flies at once; by day
-  it waits for the dark.
+  runs once.
+- When the dog barks, the cat jumps. -- Told as it happens, as in version
+  1: the dog barks and the cat jumps, right away. "When the dog barked, the
+  cat jumped." is the same.
+- When it is night, the bat flies. -- At night the bat flies at once; by
+  day it waits for the dark. "If it is night, ..." is the same.
 - When it gets dark, the owl sings. -- The owl sings as night comes.
 - Whenever it rains, the boy runs. -- Each time the rain starts.
 - When the dog is hungry, it eats the apple. -- Once "The dog is hungry."

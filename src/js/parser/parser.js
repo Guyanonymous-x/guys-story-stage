@@ -1868,6 +1868,11 @@
     }
     // "When the dog barked, the cat jumped.": told as it happened, both play (v1)
     if ((how === "when" || how === "if") && trigC.past) return asBefore();
+    // "When the dog barks, the cat jumps.": children tell stories in the present, so "when"
+    // with a deed stays v1 narration too; only "when" with a state ("when it is night",
+    // "when the dog is hungry", "when the sun sets") is a rule. Checked before ruleTrigger,
+    // which settles the trigger's creature as it reads it.
+    if (how === "when" && this.deedClause(trigC)) return asBefore();
     var trig = this.ruleTrigger(trigC);
     if (!trig) return asBefore();
     var results = lead ? clauses.slice(at) : clauses.slice(0, at);
@@ -1900,6 +1905,14 @@
       out.push(rule);
     }
     return out.concat(this.emitClauses(rest, null));
+  };
+
+  // is this clause a deed (bark, run) rather than a state, the weather or the sky?
+  Parser.prototype.deedClause = function (clause) {
+    var vp = clause.vp, def = vp.def || {};
+    var np = clause.subjects[0] || null;
+    if (def.kind !== "move" && def.kind !== "act") return false;
+    return !(np && np.kind && (L.nouns[np.kind] || {}).family === "sky");
   };
 
   // who sets a rule off: one creature, any of a kind, or a group (D72 words)

@@ -82,8 +82,10 @@ plays the blocks now if the trigger is not so and drops them if it is; it is
 never kept. In blocks, the id "$who" means the creature that set the rule off
 ("Whenever a dog barks, it jumps."). A rule never sets itself off, rules set
 each other off at most 3 deep in one chain, and at most 20 live at a time
-(the oldest goes). The v1 when { trigger, then } is still made for the past
-tense ("When the dog barked, the cat jumped.": both play).
+(the oldest goes). "when" with a deed is not a rule: it stays the v1
+when { trigger, then } in the present and the past ("When the dog barks, the
+cat jumps.": the bark plays, then the jump, at once). Only "if" with a deed,
+and "when" or "if" with a state, make a once rule.
 
 Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.

@@ -642,19 +642,21 @@ bottom of each day. Nothing here is undone without a newer entry.
   dog barks, the cat jumps.", "The cat jumps every time the dog barks.",
   "each time", "any time": a standing rule that plays each time the
   trigger plays, to the end of the story, "Stop." or a new story. "If"
-  and "when" in the present wait for the next time and play once ("If
-  the dog barks, the cat runs."); a state that is already true plays at
-  once ("If it is night, the bat flies."), otherwise it waits ("When it
-  gets dark, the owl sings.", "When the dog is hungry, it eats the
-  apple."). "Unless it rains, the boy plays." plays now when it is not
+  with a deed waits for the next time and plays once ("If the dog barks,
+  the cat runs."). "When" or "if" with a state plays at once if the
+  state is already true ("When it is night, the bat flies."), otherwise
+  it waits ("When it gets dark, the owl sings.", "When the dog is hungry,
+  it eats the apple."). "When" with a deed stays v1 narration in the
+  present and the past: "When the dog barks, the cat jumps." plays the
+  bark and then the jump at once, because children write their stories in
+  the present tense (Guy's Story Stage 3, 2026-12-31, answering Helper
+  B's question). "Unless it rains, the boy plays." plays now when it is not
   raining and not at all when it is, with no complaint. Triggers name one
   creature, any of a kind ("a dog"), a D72 group ("anyone"), the weather
   or the time of day; "it" and "they" in the result are the one that set
   it off. A rule cannot set itself off, rules chain at most 3 deep, at
-  most 20 live at a time. Told in the past, "When the dog barked, the cat
-  jumped." keeps its v1 meaning (both play), so the v1 test now uses the
-  past tense. "when" in a question to a character (D75) stays a question
-  word. The command is rule in docs/03 section 1. Not read yet: "unless"
+  most 20 live at a time. "when" in a question to a character (D75)
+  stays a question word. The command is rule in docs/03 section 1. Not read yet: "unless"
   with a deed checks only what is being done right now; "when the dog
   does not bark" is not a rule. Tests in tests/standing.test.js,
   sentences in docs/11 section 14.

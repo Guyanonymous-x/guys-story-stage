@@ -115,22 +115,47 @@ test("standing: a new story has no rules", function () {
 
 // ---------- 2. if and when ----------
 
-test("standing: if and when (present) wait for the next time, then play once", function () {
-  ["If the dog barks, the cat runs.", "When the dog barks, the cat runs."].forEach(function (text) {
+test("standing: if with a deed waits for the next time, then plays once", function () {
+  var text = "If the dog barks, the cat runs.";
+  var w = stage(["There is a dog.", "There is a cat."]);
+  var rule = ruleOf(parse(text, w));
+  assert.strictEqual(rule.once, true);
+  var cat = w.find("cat");
+  w.say(text);
+  w.until(8);
+  assert.strictEqual(w.times(cat, "run"), 0, "waits");
+  w.say("The dog barks.");
+  w.until(8);
+  assert.strictEqual(w.times(cat, "run"), 1, "once");
+  w.say("The dog barks.");
+  w.until(8);
+  assert.strictEqual(w.times(cat, "run"), 1, "not again");
+  assert.strictEqual(w.live().length, 0, "used up");
+});
+
+test("standing: when with a deed stays v1 narration in the present, both play at once", function () {
+  ["When the dog barks, the cat jumps.", "The cat jumps when the dog barks.",
+   "When a dog barks, the cat jumps."].forEach(function (text) {
     var w = stage(["There is a dog.", "There is a cat."]);
-    var rule = ruleOf(parse(text, w));
-    assert.strictEqual(rule.once, true, text);
+    var res = parse(text, w);
+    assert.strictEqual(ruleOf(res), undefined, "no standing rule: " + text);
     var cat = w.find("cat");
     w.say(text);
     w.until(8);
-    assert.strictEqual(w.times(cat, "run"), 0, "waits: " + text);
-    w.say("The dog barks.");
-    w.until(8);
-    assert.strictEqual(w.times(cat, "run"), 1, "once: " + text);
-    w.say("The dog barks.");
-    w.until(8);
-    assert.strictEqual(w.times(cat, "run"), 1, "not again: " + text);
-    assert.strictEqual(w.live().length, 0, "used up: " + text);
+    var barks = w.all("dog").reduce(function (sum, dog) { return sum + w.times(dog, "bark"); }, 0);
+    assert.strictEqual(barks, 1, "a dog barks: " + text);
+    assert.strictEqual(w.times(cat, "jump"), 1, "the cat jumps: " + text);
+    assert.strictEqual(w.live().length, 0, "nothing kept: " + text);
+  });
+});
+
+test("standing: when with a state is a rule, if with a state too", function () {
+  var w = stage(["There is a bat.", "There is a dog.", "There is an apple."]);
+  ["When it is night, the bat flies.", "If it is night, the bat flies.", "When the sun sets, the bat flies.",
+   "When it rains, the bat flies.", "When the dog is hungry, it eats the apple."].forEach(function (text) {
+    var rule = ruleOf(parse(text, w));
+    assert.ok(rule && rule.trigger.state, "a state rule: " + text);
+    assert.strictEqual(rule.once, true, text);
   });
 });
 

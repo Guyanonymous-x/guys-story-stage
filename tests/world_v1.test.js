@@ -158,9 +158,8 @@ test("v1 world: ride mounts the horse and the horse moves, the rider follows", f
 
 test("v1 world: when rules fire once, again repeats the last block", function () {
   var w = world();
-  w.say("When the dog barked, the cat jumped.");
-  // told in the past, the sentence sets the rule and has the dog bark, so the cat jumps right away
-  // (present "When the dog barks, ..." waits for the next bark: a standing rule, D79)
+  w.say("When the dog barks, the cat jumps.");
+  // the sentence sets the rule and has the dog bark, so the cat jumps right away
   var jumped = false;
   for (var i = 0; i < 600 && w.busy(); i++) { w.update(1 / 60); if (w.find("cat").pose === "jump") jumped = true; }
   assert.ok(jumped, "the cat jumped when the dog barked");
