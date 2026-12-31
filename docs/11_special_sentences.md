@@ -505,8 +505,41 @@ Friends, family and school meet the rest:
   lunch lady, if she is there: "Finally! Someone likes it." Everyone else
   still says "Ew. No thanks."
 
+## 12. Counting, waiting and until (always on)
+
+Words about time change when and how often the deeds play. One example of
+each shape.
+
+- The boy jumps three times. -- Three jumps, one after another. "twice",
+  "five times", "once", "a few times" and "again and again" count the same
+  way.
+- The boy jumps twice and the girl jumps three times. -- Each count belongs
+  to its own part of the sentence.
+- The boy sleeps for five seconds. -- He stays asleep for five seconds, then
+  wakes and stands. "for a while" is four seconds, "for a long time" eight.
+- The boy jumps for three seconds. -- He keeps jumping until the time is up.
+- The boy waits for two seconds. -- He looks about and the story pauses
+  before the next sentence plays.
+- A moment later the cat runs. -- A short pause first. "after a while" is a
+  longer one.
+- First the boy jumps, then the dog runs, finally the cat sleeps. -- In that
+  order.
+- The boy jumps and meanwhile the girl runs. -- Both at once. "at the same
+  time" says the same.
+- (The dog walks to the tree.) The dog walks to the tree and suddenly the cat
+  jumps. -- The dog stops short; the cat's jump cuts in.
+- The cat runs after the dog jumps. -- The dog jumps first, then the cat runs.
+- Before the sun sets the boy goes home. -- He goes home, then the sun sets.
+- The dog runs until the cat comes. -- The dog runs and runs; once the cat
+  has come, the dog stops. If the other part never happens, twenty seconds
+  is the most.
+- The boy keeps jumping. -- He jumps on and on while the story goes on,
+  until "The boy stops jumping.", a new order for him, or twenty seconds.
+- The dog keeps jumping until the boy says stop. -- The boy says "stop" and
+  the dog stops.
+
 ## Switching surprises off
 
 Settings has a Surprises checkbox. With it off, sections 4 to 9 give the
-plain animation only; sections 1 to 3 always work, and so do the vampire's
+plain animation only; sections 1 to 3 and section 12 always work, and so do the vampire's
 rules and the swimmers' pond rule in section 9.

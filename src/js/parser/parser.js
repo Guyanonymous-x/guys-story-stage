@@ -281,8 +281,10 @@
   // after these, whatever follows is the words said ("says I like you"), unless it starts with the/a
   var PLAIN_SPEECH = { say: 1, shout: 1, whisper: 1, yell: 1, answer: 1, ask: 1 };
   // Clause joiners: how the second clause plays against the first.
-  var JOIN = { and: "then", then: "then", but: "then", so: "then", because: "cause", after: "then",
-               while: "parallel", until: "then", when: "when", if: "when", before: "before", or: "then" };
+  // "the cat runs after the dog barks": the barking comes first, as with because (D74);
+  // "the dog runs until the cat comes": the running goes on until the cat has come (D74)
+  var JOIN = { and: "then", then: "then", but: "then", so: "then", because: "cause", after: "cause",
+               while: "parallel", until: "until", when: "when", if: "when", before: "before", or: "then" };
 
   function Parser(tokens, ctx, options) {
     this.T = tokens;
@@ -725,6 +727,12 @@
   Parser.prototype.parseVP = function () {
     var t = this.at();
     var negated = false;
+    // "the dog suddenly runs", "the cat first jumps": a time word before the verb (D74)
+    var before = [], startP = this.p;
+    while (t && has(t, "adverb") && !has(t, "conj") && !has(t, "verb") && !isDegree(t) && L.adverbs[t.word] && !L.adverbs[t.word].dir) {
+      before.push(t.word); this.p++; t = this.at();
+    }
+    if (before.length && !(t && (has(t, "verb") || has(t, "neg")))) { this.p = startP; return null; }
     // does not / doesn't / never + verb
     while (t && (has(t, "neg") || ((t.word === "do" || t.word === "does" || t.word === "did") && has(this.at(this.p + 1), "neg")))) {
       if (has(t, "neg")) negated = true;
@@ -732,10 +740,29 @@
       t = this.at();
     }
     if (!t || !has(t, "verb")) return null;
+    // "keeps jumping", "keep on running": again and again until stopped; "stops jumping": stop it (D74)
+    var lead = String(t.raw || "").toLowerCase();
+    var keeps = /^(keep|keeps|kept|keeping)$/.test(lead), stops = t.word === "stop";
+    if (keeps || stops) {
+      var skip = this.at(this.p + 1) && this.at(this.p + 1).word === "on" && keeps ? 2 : 1;
+      var ing = this.at(this.p + skip);
+      if (ing && has(ing, "verb") && ing.form === "ing") {
+        var backK = this.p;
+        this.p += skip;
+        var inner = this.parseVP();
+        if (inner) {
+          if (keeps) inner.keep = true; else inner.negated = true;
+          inner.advs = before.concat(inner.advs);
+          return inner;
+        }
+        this.p = backK;
+      }
+    }
     var verbWord = L.verbs[t.word] ? t.word : (t.verbWord || t.word);
     var vp = { verb: verbWord, def: L.verbs[verbWord] || {}, form: t.form, object: null, pps: [], advs: [], adjs: [],
                start: this.p, negated: negated, text: null, morph: null };
     this.p++;
+    vp.advs = before;
     this.collectAdverbs(vp);
     if (vp.def.kind !== "be" && CHANGE_WORDS.test(t.raw || "") && this.changeAhead()) {
       vp.verb = "is"; vp.def = L.verbs.is || {}; vp.change = true;
@@ -798,7 +825,11 @@
       }
     }
     if (startsNP(this.at())) {
+      var saveO = this.p;
       var o = this.parseNP("outer");
+      // "Before the sun sets the boy goes home": a thing followed by its own verb starts the next clause (D74)
+      if (o && this.leadClause && !vp.def.needsObject && this.at() && (has(this.at(), "verb") || has(this.at(), "neg")) &&
+          this.at().form !== "ing") { this.p = saveO; o = null; }
       if (o) { vp.object = o; vp.objects = this.moreNPs(); }
     }
     // "paints the fence red", "makes the dog big"
@@ -837,6 +868,8 @@
       this.p++;
       if (!has(t, "prep")) { vp.advs.push(t.word); continue; }
       var o2 = this.parseNP("outer");
+      // "the cat runs after the dog barks": a thing and its own verb after "after" or "before" is a clause (D74)
+      if (o2 && has(t, "conj") && (has(this.at(), "verb") || has(this.at(), "neg"))) { this.p = save; break; }
       if (o2) vp.pps.push({ prep: t.word, np: o2, more: this.moreNPs() });
       else {
         // a bare direction: "goes up", "falls down", "runs away"
@@ -866,13 +899,53 @@
   Parser.prototype.parseClauses = function (subjects) {
     var clauses = [];
     var join = null;
+    var self = this;
+    // ", finally", ", next", "a moment later", ", meanwhile,": time and order words between clauses (D74)
+    function timeJoin() {
+      var at = self.p, wait = 0, parallel = false, sudden = false, any = false, tok;
+      if (isComma(self.at(at))) at++;
+      while ((tok = self.at(at)) && has(tok, "adverb") && !has(tok, "conj") && L.adverbs[tok.word] &&
+             (L.adverbs[tok.word].order || L.adverbs[tok.word].wait || L.adverbs[tok.word].parallel || L.adverbs[tok.word].cut)) {
+        var info = L.adverbs[tok.word];
+        if (info.wait) wait += info.wait;
+        if (info.parallel) parallel = true;
+        if (info.cut) sudden = true;
+        any = true; at++;
+      }
+      if (!any) return null;
+      if (isComma(self.at(at))) at++;
+      return { at: at, wait: wait, sudden: sudden, join: parallel ? "parallel" : "then" };
+    }
+    var wait = 0, cutIn = false;
     for (;;) {
       var vp = this.parseVP();
       if (!vp) break;
-      clauses.push({ subjects: subjects, vp: vp, join: join, word: join ? this.joinWord : null });
+      clauses.push({ subjects: subjects, vp: vp, join: join, word: join ? this.joinWord : null, wait: wait, cutIn: cutIn });
+      wait = 0; cutIn = false;
       this.joinWord = null;
       if (isComma(this.at()) && has(this.at(this.p + 1), "conj")) this.p++;
       var t = this.at();
+      var timed = timeJoin();
+      if (timed) {
+        var saveT = this.p;
+        this.p = timed.at;
+        var moreT = startsNP(this.at()) ? this.parseSubjects() : [];
+        if (has(this.at(), "verb") || has(this.at(), "neg")) {
+          if (moreT.length) subjects = moreT;
+          join = timed.join; wait = timed.wait; cutIn = timed.sudden; this.joinWord = null;
+          continue;
+        }
+        this.p = saveT;
+      }
+      // "Before the sun sets the boy goes home": no comma, the next thing and its verb carry on
+      if (this.leadClause && clauses.length === 1 && t && startsNP(t)) {
+        this.leadClause = false;
+        var saveL = this.p;
+        var moreL = this.parseSubjects();
+        if (moreL.length && (has(this.at(), "verb") || has(this.at(), "neg"))) { subjects = moreL; join = "then"; this.joinWord = ","; continue; }
+        this.p = saveL;
+      }
+      this.leadClause = false;
       // "When the dog barks, the cat jumps.": a comma and a new subject carry on
       if (t && isComma(t) && startsNP(this.at(this.p + 1))) {
         var saveC = this.p;
@@ -889,6 +962,9 @@
       // "and then the girl kicks it", "and, then": the second joiner says the same
       if (isComma(this.at()) && has(this.at(this.p + 1), "conj")) this.p++;
       if (this.at() && has(this.at(), "conj") && (this.at().word === "then" || this.at().word === "and")) { join = "then"; this.p++; }
+      // "and a moment later the cat ...", "and meanwhile the cat ..."
+      var timed2 = timeJoin();
+      if (timed2) { this.p = timed2.at; wait = timed2.wait; cutIn = timed2.sudden; if (timed2.join === "parallel") join = "parallel"; }
       if (startsNP(this.at())) {
         var save2 = this.p;
         var more = this.parseSubjects();
@@ -1011,7 +1087,15 @@
       if (d.cut) m.sudden = true;
       if (d.here) m.here = true;
       if (d.pose) m.pose = d.pose;
+      // D74: how many times, for how long, how long before, at the same time, forever
+      if (d.times) m.times = d.times;
+      if (d.seconds) m.seconds = Math.min(20, d.seconds);
+      if (d.wait) m.wait = Math.min(20, (m.wait || 0) + d.wait);
+      if (d.keep) m.keep = true;
+      if (d.parallel) m.parallel = true;
     });
+    if (vp.keep) m.keep = true;
+    if (m.times) m.repeat = m.times - 1;
     return m;
   };
 
@@ -1115,7 +1199,14 @@
       if (feel) cmd.face = feel.value;
       return cmd;
     }
+    var waited = false;
     subjIds.forEach(function (id) {
+      // "The boy waits.", "waits for two seconds": a pause in the story (D74)
+      if (vp.verb === "wait" && !vp.negated && !objIds.length && !dest && !compIds.length) {
+        items.push({ type: "wait", id: id, seconds: manner.seconds || 2 });
+        waited = true;
+        return;
+      }
       if (vp.negated && def.kind !== "be") {
         items.push({ type: "act", id: id, verb: "stop", cancel: vp.verb });
         return;
@@ -1198,9 +1289,22 @@
       });
     }
     for (var r = 0; r < manner.repeat; r++) out.push(JSON.parse(JSON.stringify(block)));
+    // D74: "for five seconds" plays it over and over (or holds it) for that long, then stops;
+    // "keeps jumping" goes on in the background until stopped or 20 seconds
+    var firstId = firstAction(block).id;
+    if (manner.seconds && !waited && !vp.negated) out = [{ type: "for", id: firstId, seconds: manner.seconds, blocks: out }];
+    if (manner.keep && !vp.negated) out = [{ type: "until", id: firstId, blocks: out, trigger: null, cap: 20 }];
+    if (manner.wait) out.unshift({ type: "wait", seconds: manner.wait });
+    clause.parallel = !!manner.parallel;
+    clause.sudden = !!manner.sudden || !!clause.cutIn;
     return out;
   };
 
+  // the block itself, or the first one that does something (past a wait)
+  function firstBlockOf(out) {
+    for (var k = 0; k < out.length; k++) if (out[k].type !== "wait") return out[k];
+    return out[0] || {};
+  }
   function shares(listA, listB) { return (listA || []).some(function (id) { return (listB || []).indexOf(id) >= 0; }); }
   // the second clause is a reaction when its actors were acted on in the
   // first (or act back on the first's actors) and nobody acts in both
@@ -1210,11 +1314,33 @@
     return shares(prev.targetIds, next.actorIds) || shares(next.targetIds, prev.actorIds);
   }
   function firstCommand(block) { return block.type === "parallel" ? block.items[0] : block; }
+  // the first thing done in a block, inside any "for" or "until" (D74)
+  function firstAction(block) {
+    if (!block) return {};
+    if (block.type === "parallel") return firstAction(block.items[0]);
+    if (block.type === "for" || block.type === "until") return firstAction(block.blocks[0]);
+    return block;
+  }
+  function firstOf(blocks) {
+    for (var k = 0; k < blocks.length; k++) if (blocks[k].type !== "wait") return firstAction(blocks[k]);
+    return {};
+  }
   function asItems(block) { return block.type === "parallel" ? block.items : [block]; }
 
   Parser.prototype.run = function () {
-    var sentence = this.parseSentence();
     var self = this;
+    // "A moment later, ...", "First, ...", "Meanwhile ...", "Suddenly ...": time words that start the sentence (D74)
+    var leadAdvs = [], lt;
+    while ((lt = this.at()) && has(lt, "adverb") && !isDegree(lt) && L.adverbs[lt.word] && !L.adverbs[lt.word].dir &&
+           !(has(lt, "conj") && lt.word !== "then") && (!has(lt, "verb") || lt.word === "then")) {
+      leadAdvs.push(lt.word); this.p++;
+      if (isComma(this.at())) this.p++;
+    }
+    var leadWord = this.at() && has(this.at(), "conj") && JOIN[this.at().word] ? this.at().word : null;
+    this.leadClause = !!leadWord && leadWord !== "and" && leadWord !== "then" && leadWord !== "but" && leadWord !== "so";
+    var sentence = this.parseSentence();
+    this.leadClause = false;
+    if (leadAdvs.length && sentence.clauses.length) sentence.clauses[0].vp.advs = leadAdvs.concat(sentence.clauses[0].vp.advs);
     // subjects with no verb still appear ("The boy.")
     sentence.subjects.forEach(function (np) { self.resolveNP(np); });
     var blocks = [];
@@ -1226,6 +1352,14 @@
       // "The girl chases the boy and the boy runs away.": the one acted on
       // reacts at the same time, so "and" plays both together
       if (join === "then" && c.word === "and" && reacts(sentence.clauses[i - 1], c)) join = "parallel";
+      // D74: "Before the sun sets, the boy goes home": the going comes first; "Until the cat comes, the dog runs"
+      if (i === 1 && leadWord === "before") join = "cause";
+      if (i === 1 && leadWord === "until") join = "until-after";
+      if (join === "before") join = "then";
+      if (i > 0 && c.parallel) join = "parallel";
+      if (i === 0 && c.parallel) firstBlockOf(out).meanwhile = true;
+      if (c.sudden) firstBlockOf(out).sudden = true;
+      if (c.wait && join !== "parallel") out = [{ type: "wait", seconds: Math.min(20, c.wait) }].concat(out);
       if (!join || !lastLen) { blocks = blocks.concat(out); lastLen = out.length; return; }
       var prevBlocks = blocks.splice(blocks.length - lastLen, lastLen);
       if (join === "parallel") {
@@ -1233,17 +1367,29 @@
         blocks = blocks.concat(prevBlocks.slice(0, -1)).concat([merged]).concat(out.slice(1));
       } else if (join === "when") {
         // "the cat runs when the dog barks": the first clause waits for the second
-        var trig = firstCommand(out[0]);
+        var trig = firstOf(out);
         blocks.push({ type: "when", trigger: { id: trig.id, verb: trig.verb || trig.gait }, then: prevBlocks });
         blocks = blocks.concat(out);
       } else if (join === "when-after") {
         // "When the dog barks, the cat runs": the second waits for the first
-        var trig2 = firstCommand(prevBlocks[0]);
+        var trig2 = firstOf(prevBlocks);
         blocks.push({ type: "when", trigger: { id: trig2.id, verb: trig2.verb || trig2.gait }, then: out });
         blocks = blocks.concat(prevBlocks);
-      } else if (join === "cause" || join === "before") {
+      } else if (join === "cause") {
         // "the boy runs because the dog barks": the cause plays first
         blocks = blocks.concat(out).concat(prevBlocks);
+      } else if (join === "until" || join === "until-after") {
+        // "the dog runs until the cat comes": the running goes on (in the background) until the
+        // coming has played, at most 20 seconds; the coming starts after a short beat (D74)
+        var loopBlocks = join === "until" ? prevBlocks : out;
+        var stopBlocks = join === "until" ? out : prevBlocks;
+        var trig3 = firstOf(stopBlocks);
+        var loop = loopBlocks.length === 1 && loopBlocks[0].type === "until" ? loopBlocks[0]
+          : { type: "until", id: firstOf(loopBlocks).id, blocks: loopBlocks, cap: 20 };
+        loop.trigger = { id: trig3.id, verb: trig3.verb || trig3.gait };
+        blocks = blocks.concat([loop, { type: "wait", seconds: 2 }]).concat(stopBlocks);
+        lastLen = stopBlocks.length + 2;
+        return;
       } else {
         blocks = blocks.concat(prevBlocks).concat(out);
       }
