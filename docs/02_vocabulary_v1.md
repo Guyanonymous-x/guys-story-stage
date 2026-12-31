@@ -71,6 +71,15 @@ house, school, store, barn, castle, tower, cave, bridge, gate, fence, wall,
 road, path, hill, mountain, volcano, tree, bush, flower, garden, grass,
 log, pond, pool, lake, river, sea, beach, island, farm, park, playground, swing,
 slide, sandbox, puddle, hole
+  - Whole scenes (D72): a place phrase sets the whole scene, a backdrop and
+    a ground: beach (seaside, shore), jungle (rainforest), forest (woods),
+    space (outer space), under the sea (underwater, deep sea, the bottom of
+    the ocean), castle (palace), farm (farmyard), city (town), desert, snow
+    (the North Pole, the South Pole, arctic), the moon, playground
+    (schoolyard, school playground), cave, mountain. New on the word wall,
+    under Where: jungle, forest, space, underwater, city, desert, north pole.
+    "The boy plays at the beach.", "In the jungle, the monkey jumps.", "The
+    story is at the beach." See docs/03 section 1.
 
 ### Sky and weather (15) - change the backdrop or fall from the top
 sun, moon, star, cloud, rainbow, rain, snow, wind, storm, lightning, fog,

@@ -17,10 +17,31 @@ the built-in grammar, from a language model, or from a replay file.
     set    { id, part: "face", state: "happy" }
     remove { id, how: "eaten" }
     say    { id, text: "Hello", volume: "shout" }
-    scene  { weather: "rain", time: "night" }
+    scene  { weather: "rain", time: "night", place: "beach" }
 
 time is one of day, sunset, night, sunrise (D64); the sky fades between
-them. Everything in version 1 is written against this. The open layer, later, is
+them. place (D72) is one of beach, jungle, forest, space, undersea,
+castle, farm, city, desert, snow, moon, playground, cave, mountain: the
+whole scene. The world keeps it (World.placeName) and the stage fades to
+its backdrop and ground (src/js/stage/backdrops.js) under the time of day,
+so night and the stars still come over it. Under the sea, in space and on
+the moon things fall at half speed; in space and on the moon a jump floats
+high; under the sea a creature that swims swims without a pond. The parser
+makes scene { place } from a place phrase and plays it before the rest of
+the sentence (a second place in one sentence plays at its end):
+  - at the start: "At the beach, the boy jumps."
+  - a story sentence: "The story is at the beach.", "Our story takes place
+    in space." (nothing else plays)
+  - to, into, onto, toward: with go and come ("The boy goes to the beach."),
+    with is, or when the place has no thing to draw; otherwise the place is
+    a thing as before ("The boy walks to the castle." spawns the castle)
+  - at, in, on, under, inside, through, across, around: the open places
+    switch with any verb but a looking or throwing one ("The cow walks on
+    the farm."); the castle, the cave and the mountain switch only with is,
+    go, come, play, stay or live ("The boy plays in the cave."), and stay
+    things otherwise ("The cat hides in the cave.")
+  - the moon only with on, onto, to and into ("looks at the moon" is the sky)
+  - a place word before a thing is not a place ("the beach ball") Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.
 
 ## 2. Layers

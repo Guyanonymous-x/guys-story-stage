@@ -531,6 +531,25 @@ bottom of each day. Nothing here is undone without a newer entry.
   itself. On hold with packs 6 to 15 until Dave says go; docs/09 "Packs
   still to build" lists it.
 
+- D72. Places as whole scenes (approved 2026-12-31 as one of the ten
+  additions, see D71; Dave: "I approve all of these."). A place phrase
+  sets the whole scene instead of putting a thing on the stage: beach,
+  jungle, forest, space, under the sea, castle, farm, city, desert, snow
+  (the North Pole), the moon, playground, cave and mountain, with their
+  other words (seaside, woods, outer space, underwater, town, schoolyard
+  and the rest). The scene command gains place (docs/03 section 1); the
+  stage fades to a paper-cutout backdrop and ground for the place, with
+  day and night on top, and a short sting for each. Under the sea, in
+  space and on the moon things fall at half speed; in space and on the
+  moon jumps float; under the sea swimmers swim with no pond. Sentence
+  shapes: a place at the start ("At the beach, the boy jumps."), a story
+  sentence ("The story is at the beach."), going to a place ("The boy goes
+  to the beach."), and being or moving in an open place ("The cow walks on
+  the farm."). A place with a thing to draw stays a thing as a destination
+  ("The boy walks to the castle." spawns the castle) or when hidden in or
+  sat on ("The cat hides in the cave."). Core words, not a pack. The
+  camera ("far away", "close up") was left out of this one.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

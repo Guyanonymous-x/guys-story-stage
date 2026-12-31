@@ -505,6 +505,39 @@ Friends, family and school meet the rest:
   lunch lady, if she is there: "Finally! Someone likes it." Everyone else
   still says "Ew. No thanks."
 
+## 11. Whole scenes (always on)
+
+A place phrase changes the whole stage: the sky, the far shapes and the
+ground fade to the place, with a short sound, and day and night still work
+over it. A thing already on the stage stays. See docs/03 section 1 for
+which sentences switch the scene.
+
+- The boy plays at the beach. -- The sea with little white waves, an
+  island, sand with shells.
+- In the jungle, the monkey jumps. -- Big leaves in two layers and vines
+  swaying from the top.
+- The fox runs in the forest. -- Rows of pine trees.
+- The astronaut jumps in outer space. -- A dark sky full of stars and a
+  ringed planet. The jump floats twice as high and slowly comes down.
+- The fish swims under the sea. -- Blue water, light rays, bubbles rising,
+  seaweed swaying. The fish swims without asking for a pond, and anything
+  that falls sinks slowly.
+- The king is in the castle. -- Grey walls and towers with flags waving.
+  (But "The boy walks to the castle." still puts a castle on the stage.)
+- The cow walks on the farm. -- A red barn, a fence and a ploughed field.
+- The man walks in the city. -- Tall buildings with lit windows, a road.
+- The boy walks in the desert. -- Sand dunes and cactuses.
+- The bear walks at the North Pole. -- Icy mountains with snow caps, snow.
+- The boy jumps on the moon. -- The Earth in a black sky, craters, a big
+  slow floating jump.
+- The kids play in the playground. -- The school with its clock, a fence
+  and a hopscotch court.
+- The boy plays in the cave. -- A dark rock vault, stalactites and glowing
+  crystals. (But "The cat hides in the cave." puts a cave on the stage.)
+- The goat is on the mountain. -- Big grey peaks with snow on top.
+- The story is at the beach. -- Sets the scene and nothing else, ready for
+  the next sentence. "Our story takes place in space." works too.
+
 ## Switching surprises off
 
 Settings has a Surprises checkbox. With it off, sections 4 to 9 give the

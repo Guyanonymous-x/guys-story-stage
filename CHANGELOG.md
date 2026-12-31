@@ -6,6 +6,19 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Places as whole scenes (D72, 2026-12-31). A place phrase now sets the whole scene:
+  "at the beach", "in the jungle", "in space", "under the sea", "on the farm", "The boy
+  goes to the beach.", "At the beach, the boy jumps.", "The story is at the beach."
+  Fourteen places (beach, jungle, forest, space, under the sea, castle, farm, city,
+  desert, snow and the North Pole, the moon, playground, cave, mountain) with their other
+  words; seven new words on the wall under Where. The scene command gains place (docs/03
+  section 1); the stage fades to a paper-cutout backdrop and ground for each place
+  (src/js/stage/backdrops.js), day and night still on top, and each place has a short
+  sting. Under the sea, in space and on the moon things fall at half speed; in space and
+  on the moon jumps float high; under the sea swimmers swim with no pond. "The boy walks
+  to the castle." and "The boy walks to the house." still put the castle or the house on
+  the stage. Tests in tests/scenes.test.js; examples in docs/11 section 11.
+
 - Tidy-up before v1.3.0 (2026-12-31). The word list PDF (tools/make_word_list_pdf.py)
   now carries the word packs: after the core pages, one section per pack, titled with
   the pack's title, its words by grade and group, with a line saying the pack can be

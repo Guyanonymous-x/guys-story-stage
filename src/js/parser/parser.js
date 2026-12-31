@@ -1304,6 +1304,156 @@
     };
   };
 
+  // ---------- places as whole scenes (D72) ----------
+  // A place phrase switches the whole scene: "at the beach", "in the jungle",
+  // "in space", "on the moon", "under the sea", "at the bottom of the ocean",
+  // "underwater". The phrase is taken out of the sentence before the grammar
+  // reads it, and the sentence plays after scene { place }. When it switches:
+  //   - always at the start of a sentence, before any verb: "At the beach, the boy jumps."
+  //   - always in a story sentence: "The story is at the beach." (nothing else plays)
+  //   - "to", "into", "onto", "toward": with go and come ("The boy goes to the beach."),
+  //     with is and are, or when the place has no thing to draw ("walks to the jungle"
+  //     with the adventure pack off); otherwise the place is a thing, as before
+  //     ("walks to the castle" spawns the castle)
+  //   - "at", "in", "on", "under", "inside", "through", "across", "around": the open
+  //     places (beach, farm, playground, jungle, forest, space, under the sea, city,
+  //     desert, snow, moon) switch with any verb except a looking or throwing one
+  //     ("looks at the beach"); the castle, the cave and the mountain switch only
+  //     with is, go, come, play, stay or live ("The boy plays in the cave."), and
+  //     stay things otherwise ("The cat hides in the cave.", "sits on the mountain")
+  //   - the moon only with on, onto, to and into ("looks at the moon" is the sky)
+  //   - "the beach ball", "the farm animals": a place word before a thing is not a place
+  var PLACE_PREPS = { at: 1, "in": 1, on: 1, to: 1, into: 1, onto: 1, under: 1, inside: 1, through: 1,
+                      across: 1, around: 1, toward: 1, towards: 1, upon: 1 };
+  var TO_PREPS = { to: 1, into: 1, onto: 1, toward: 1, towards: 1 };
+  var MOON_PREPS = { on: 1, onto: 1, to: 1, into: 1, upon: 1 };
+  var PLACE_SKIP = { the: 1, a: 1, an: 1, this: 1, that: 1, our: 1, my: 1, big: 1, dark: 1, sunny: 1,
+                     sandy: 1, snowy: 1, busy: 1, hot: 1, cold: 1, far: 1, faraway: 1, wild: 1, huge: 1 };
+  var GO_VERBS = { go: 1, come: 1, travel: 1, "return": 1, visit: 1, arrive: 1, move: 1 };
+  var STAY_VERBS = { play: 1, stay: 1, live: 1, wait: 1, camp: 1 };
+  var LOOK_VERBS = { look: 1, "look at": 1, see: 1, watch: 1, stare: 1, point: 1, wave: 1, throw: 1,
+                     kick: 1, shout: 1, yell: 1, bark: 1, roar: 1, peek: 1, aim: 1, smile: 1, laugh: 1 };
+  var LANDMARKS = { castle: 1, cave: 1, mountain: 1 };
+  var SEA_WORDS = { sea: 1, ocean: 1, water: 1, waves: 1 };
+
+  function lower(t) { return String(t.raw || "").toLowerCase(); }
+  function verbBases(t) {
+    var raw = lower(t).replace(/'s$/, "");
+    return [t.verbWord || t.word, raw, raw.replace(/s$/, ""), raw.replace(/es$/, ""), raw.replace(/d$/, ""),
+            raw.replace(/ed$/, ""), raw.replace(/ing$/, ""), raw.replace(/ies$/, "y")];
+  }
+  function isVerbTok(t) { return has(t, "verb") && !has(t, "noun") && !has(t, "place"); }
+  // the verb of the clause a place phrase sits in: back to the last joiner
+  function verbBefore(T, at) {
+    for (var k = at - 1; k >= 0; k--) {
+      if (has(T[k], "conj") && T[k].word !== "and") return null;
+      if (isVerbTok(T[k])) return T[k];
+      if (has(T[k], "conj")) return null;
+    }
+    return null;
+  }
+  function inSet(set, t) { return !!t && verbBases(t).some(function (base) { return set[base]; }); }
+  function isBe(t) {
+    if (!t) return false;
+    var def = L.verbs[t.verbWord || t.word];
+    return !!def && def.kind === "be" && (t.word === "is" || t.word === "are" || t.word === "am" || t.word === "be");
+  }
+  // a thing on the stage can be drawn for this word (a scenery sprite)
+  function hasScenery(word) {
+    var def = L.nouns[word] || L.nouns[L.synonyms[word]];
+    return !!def && def.family === "scenery";
+  }
+
+  // the place phrase that starts at T[at] (a preposition), or null
+  function placeAt(T, at, ctx) {
+    var prep = lower(T[at]);
+    if (!PLACE_PREPS[prep]) return null;
+    var words = [], owner = [];
+    for (var k = at + 1; k < T.length && words.length < 9; k++) {
+      if (T[k].quote !== undefined || has(T[k], "punct")) break;
+      lower(T[k]).split(" ").forEach(function (word) { words.push(word); owner.push(k); });
+    }
+    var w0 = 0;
+    while (w0 < words.length && PLACE_SKIP[words[w0]]) w0++;
+    var found = null;
+    if (words[w0] === "bottom" && words[w0 + 1] === "of") {
+      // "at the bottom of the sea"
+      var w1 = w0 + 2;
+      while (w1 < words.length && PLACE_SKIP[words[w1]]) w1++;
+      if (SEA_WORDS[words[w1]]) found = { place: "undersea", word: words[w1], last: w1 };
+    } else if (prep === "under" && SEA_WORDS[words[w0]]) {
+      found = { place: "undersea", word: words[w0], last: w0 };
+    } else {
+      for (var n = 3; n >= 1 && !found; n--) {
+        if (w0 + n > words.length) continue;
+        var key = words.slice(w0, w0 + n).join(" ");
+        var place = L.placeOf ? L.placeOf(key) : null;
+        if (place) found = { place: place, word: key, last: w0 + n - 1 };
+      }
+    }
+    if (!found) return null;
+    // the phrase must end on a whole word
+    var end = owner[found.last];
+    if (owner[found.last + 1] === end) return null;
+    // "the beach ball", "the castle door": the place word names a thing that follows
+    var next = T[end + 1];
+    if (next && (has(next, "noun") || has(next, "part")) && !has(next, "verb") && !has(next, "det")) return null;
+    if (found.place === "moon" && !MOON_PREPS[prep]) return null;
+    // a word turned off in Settings, or one not on the word wall in strict mode, stays as it was
+    if (L.isOff && L.isOff(found.word)) return null;
+    if (ctx.strict) {
+      var allowed = {};
+      ctx.strict.forEach(function (word) { allowed[String(word).toLowerCase()] = true; });
+      if (!allowed[found.word] && !(found.place === "undersea" && allowed.under)) return null;
+    }
+    return { place: found.place, word: found.word, prep: prep, start: at, end: end };
+  }
+
+  function placeSwitches(found, verb, fronted, story) {
+    if (story || fronted) return true;
+    var be = isBe(verb), go = inSet(GO_VERBS, verb);
+    if (found.prep === "at" && inSet(LOOK_VERBS, verb)) return false;
+    var sprite = hasScenery(found.word);
+    if (TO_PREPS[found.prep]) return be || go || !sprite;
+    if (!LANDMARKS[found.place]) return !inSet(LOOK_VERBS, verb) || !sprite;
+    return be || go || inSet(STAY_VERBS, verb) || !sprite;
+  }
+
+  // "The story is at the beach.", "Our story takes place in space."
+  function storySentence(T) {
+    for (var k = 0; k < Math.min(3, T.length); k++) {
+      var raw = lower(T[k]);
+      if (raw === "story" || raw === "tale") return true;
+      if (!has(T[k], "det") && !has(T[k], "pronoun") && raw !== "our" && raw !== "this") return false;
+    }
+    return false;
+  }
+
+  // Find the place phrases that switch the scene; take them out of the tokens.
+  function findPlaces(tokens, ctx) {
+    var T = tokens.slice();
+    var scenes = [];
+    var story = storySentence(T);
+    for (var i = 0; i < T.length; i++) {
+      if (T[i].quote !== undefined) continue;
+      if (lower(T[i]) === "underwater" && L.placeOf && L.placeOf("underwater") &&
+          !(ctx.strict && ctx.strict.map(function (word) { return String(word).toLowerCase(); }).indexOf("underwater") < 0)) {
+        scenes.push("undersea"); T.splice(i, 1); i--; continue;
+      }
+      var found = placeAt(T, i, ctx);
+      if (!found) continue;
+      var fronted = !T.slice(0, i).some(isVerbTok);
+      if (!placeSwitches(found, verbBefore(T, i), fronted, story)) continue;
+      scenes.push(found.place);
+      var end = found.end;
+      if (fronted && T[end + 1] && isComma(T[end + 1])) end++;
+      T.splice(i, end - i + 1);
+      i--;
+    }
+    if (story && scenes.length) T = [];
+    return { tokens: T, scenes: scenes };
+  }
+
   function parse(text, ctx, options) {
     options = options || {};
     ctx = ctx || {};
@@ -1314,8 +1464,17 @@
     }
     // sentence-final punctuation goes; commas stay for "Run, dog!"
     tokens = tokens.filter(function (t) { return !(has(t, "punct") && t.word !== ","); });
-    var parser = new Parser(tokens, ctx, options);
-    return parser.run();
+    // D72: a place phrase becomes scene { place } and leaves the sentence
+    var places = findPlaces(tokens, ctx);
+    var parser = new Parser(places.tokens, ctx, options);
+    var res = parser.run();
+    if (places.scenes.length && !options.partial) {
+      var scenes = places.scenes.map(function (place) { return { type: "scene", place: place }; });
+      // the first place sets the scene for the sentence; any later one comes after it
+      res.actions = [scenes[0]].concat(res.actions).concat(scenes.slice(1));
+      res.complete = true;
+    }
+    return res;
   }
 
   // Two or more sentences typed at once, split at . ! or ? but never inside

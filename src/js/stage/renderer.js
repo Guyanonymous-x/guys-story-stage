@@ -58,17 +58,35 @@
     var sky = ctx.createLinearGradient(0, 0, 0, G);
     sky.addColorStop(0, mix.top); sky.addColorStop(1, mix.bottom);
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    // D72: the place's backdrop and ground, faded in over the one it left
+    var place = this.backdropName(world.placeName), from = this.backdropName(world.placeFrom);
+    var k = world.placeK === undefined ? 1 : easeInOut(Math.min(1, Math.max(0, world.placeK)));
+    if (k < 1 && from !== place) {
+      this.scenery(ctx, from, world);
+      // the new place comes in with its own fresh sky over the old one
+      ctx.globalAlpha = k; ctx.fillStyle = sky; ctx.fillRect(0, 0, W, G + 16);
+      this.scenery(ctx, place, world); ctx.globalAlpha = 1;
+    } else this.scenery(ctx, place, world);
+    // the stage front
+    ctx.fillStyle = "#b98b5e"; ctx.fillRect(0, G + 16, W, H - G - 16);
+    ctx.fillStyle = "#a3754a";
+    for (var x = 0; x < W; x += 48) ctx.fillRect(x, G + 16, 2, H - G - 16);
+    ctx.fillRect(0, G + 16, W, 3);
+  };
+
+  // the backdrop a place draws with: its own, or null for the plain stage
+  Renderer.prototype.backdropName = function (place) {
+    return place && SM.backdrops && SM.backdrops[place] ? place : null;
+  };
+  // the far shapes and the ground of a place, or the plain stage's hills and grass
+  Renderer.prototype.scenery = function (ctx, place, world) {
+    if (place) { SM.backdrops[place](ctx, world.time || 0); return; }
     // soft far hills
     ellipse(ctx, 180, G + 10, 300, 60, "#dcedc8");
     ellipse(ctx, 700, G + 14, 380, 70, "#d4e8bd");
     // grass
     ctx.fillStyle = "#9ccc65"; ctx.fillRect(0, G - 14, W, 30);
     ctx.fillStyle = "#aed581"; ctx.fillRect(0, G - 14, W, 6);
-    // the stage front
-    ctx.fillStyle = "#b98b5e"; ctx.fillRect(0, G + 16, W, H - G - 16);
-    ctx.fillStyle = "#a3754a";
-    for (var x = 0; x < W; x += 48) ctx.fillRect(x, G + 16, 2, H - G - 16);
-    ctx.fillRect(0, G + 16, W, 3);
   };
 
   // ---------- characters ----------

@@ -193,6 +193,15 @@
   Object.keys(states).forEach(function (w) { add(w, "state", states[w]); });
   Object.keys(amounts).forEach(function (w) { add(w, "amount", amounts[w]); });
   Object.keys(manners).forEach(function (w) { add(w, "manner", manners[w]); });
+  // D72: the place words (the beach, the jungle, space): read in place
+  // phrases by the parser; the multi-word ones read as one word
+  var places = data.places || {};
+  Object.keys(places).forEach(function (w) {
+    if (places[w].alias) return;
+    add(w, "place", places[w]);
+    if (w.indexOf(" ") >= 0 && !compounds.some(function (parts) { return parts.join(" ") === w; })) compounds.push(w.split(" "));
+  });
+  function placeOnly(word) { return !!index[word] && index[word].classes.length === 1 && index[word].classes[0] === "place"; }
 
   SM.lexicon = {
     nouns: nouns, parts: parts, verbs: verbs, irregularVerbs: irregularVerbs,
@@ -202,6 +211,9 @@
     synonyms: synonyms, compounds: compounds, index: index,
     patterns: patterns, states: states, amounts: amounts, manners: manners,
     colourWords: colourWords, data: data,
+    // D72: the place a word names in a place phrase, or null
+    places: places,
+    placeOf: function (word) { var entry = places[word]; return entry && !off[word] ? entry.place : null; },
     allWords: function () {
       return Object.keys(index).concat(Object.keys(synonyms)).filter(function (word) { return !off[word]; });
     },
@@ -284,7 +296,8 @@
       if (synonyms[word]) { took.replaced.push([word, synonyms[word]]); delete synonyms[word]; }
     }
     function takeSynonym(word, target) {
-      if (synonyms[word] || index[word]) return;
+      // a place word ("forest", "woods") still takes a pack's thing of the same name
+      if (synonyms[word] || (index[word] && !placeOnly(word))) return;
       synonyms[word] = target;
       took.synonyms.push(word);
       takeCompound(word);

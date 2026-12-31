@@ -598,6 +598,38 @@
   ["away from", "far from"].forEach(function (word) { give("2", word); });
   ["do not", "does not", "did not"].forEach(function (word) { give("2", word); });
 
+  // ---------- places as whole scenes (D72) ----------
+  // A place word in a place phrase ("at the beach", "in the jungle", "on the
+  // moon", "under the sea") switches the whole scene: the parser turns the
+  // phrase into scene { place } and the stage draws that place's backdrop
+  // and ground. Each word names one of the fourteen places. alias: matched
+  // in a place phrase but not put in the word index, because the word must
+  // stay what it already is ("mountains" is the plural of mountain).
+  data.PLACE_NAMES = ["beach", "jungle", "forest", "space", "undersea", "castle", "farm", "city",
+                      "desert", "snow", "moon", "playground", "cave", "mountain"];
+  data.places = {
+    beach: { place: "beach", grade: "1" }, seaside: { place: "beach", grade: "2" }, shore: { place: "beach", grade: "2" },
+    jungle: { place: "jungle", grade: "2" }, rainforest: { place: "jungle", grade: "3", alias: true },
+    "rain forest": { place: "jungle", grade: "3", alias: true },
+    forest: { place: "forest", grade: "1" }, woods: { place: "forest", grade: "1" },
+    space: { place: "space", grade: "1" }, "outer space": { place: "space", grade: "2" },
+    underwater: { place: "undersea", grade: "2" }, "deep sea": { place: "undersea", grade: "3" },
+    castle: { place: "castle", grade: "1" }, palace: { place: "castle", grade: "2" },
+    farm: { place: "farm", grade: "1" }, farmyard: { place: "farm", grade: "2" },
+    city: { place: "city", grade: "1" }, town: { place: "city", grade: "1" },
+    desert: { place: "desert", grade: "2" },
+    snow: { place: "snow", grade: "K" }, "north pole": { place: "snow", grade: "2" },
+    "south pole": { place: "snow", grade: "3" }, arctic: { place: "snow", grade: "3" },
+    moon: { place: "moon", grade: "1" },
+    playground: { place: "playground", grade: "1" }, schoolyard: { place: "playground", grade: "2" },
+    "school playground": { place: "playground", grade: "2" }, "school yard": { place: "playground", grade: "2", alias: true },
+    cave: { place: "cave", grade: "2" },
+    mountain: { place: "mountain", grade: "2" }, mountains: { place: "mountain", grade: "2", alias: true }
+  };
+  // the place words that are not already things go on the wall under Where
+  var placeWall = ["jungle", "forest", "space", "underwater", "city", "desert", "north pole"];
+  placeWall.forEach(function (word) { give(data.places[word].grade, word); });
+
   // ---------- the word wall ----------
 
   function unique(list) {
@@ -614,7 +646,7 @@
     Object.keys(data.shades), Object.keys(data.patterns),
     Object.keys(data.states), ["large", "small", "wee", "mini", "enormous", "gigantic"]));
   var how = Object.keys(data.adverbs);
-  var where = Object.keys(data.prepositions).concat(["on top of"]);
+  var where = Object.keys(data.prepositions).concat(["on top of"]).concat(placeWall);
   var small = unique([].concat(
     Object.keys(data.determiners), Object.keys(data.pronouns), Object.keys(data.conjunctions),
     Object.keys(data.numbers), Object.keys(data.amounts), Object.keys(data.negations), beVerbs));
