@@ -19,14 +19,14 @@
     var join = h.join, TOGETHER = h.TOGETHER, OBJECT = h.OBJECT, BOTH = h.BOTH, AIMED = h.AIMED;
 
     // ---------- friends and classmates ----------
-    person("best friend", "n", "K", "skin3", "brown", "pink", "blue", { heightMul: 0.95, sound: "BEST FRIENDS", synonyms: ["bff", "best buddy", "best mate"] });
-    person("new kid", "n", "K", "skin2", "black", "green", "navy", { heightMul: 0.9, shy: true, sound: "UM, HI", synonyms: ["new girl", "new boy", "new student"] });
-    person("classmate", "n", "1", "skin4", "black", "yellow", "blue", { heightMul: 0.9, sound: "PRESENT", synonyms: ["student", "pupil", "school friend"] });
-    person("teammate", "n", "2", "skin1", "ginger", "red", "white", { features: ["cap"], heightMul: 0.95, wear: { hat: "red" }, sound: "GO TEAM" });
+    person("best friend", "n", "K", "skin3", "brown", "pink", "blue", { child: true, heightMul: 0.95, sound: "BEST FRIENDS", synonyms: ["bff", "best buddy", "best mate"] });
+    person("new kid", "n", "K", "skin2", "black", "green", "navy", { child: true, heightMul: 0.9, shy: true, sound: "UM, HI", synonyms: ["new girl", "new boy", "new student"] });
+    person("classmate", "n", "1", "skin4", "black", "yellow", "blue", { child: true, heightMul: 0.9, sound: "PRESENT", synonyms: ["student", "pupil", "school friend"] });
+    person("teammate", "n", "2", "skin1", "ginger", "red", "white", { child: true, features: ["cap"], heightMul: 0.95, wear: { hat: "red" }, sound: "GO TEAM" });
     person("team captain", "n", "2", "skin3", "brown", "red", "white", { features: ["cap"], wear: { hat: "red" }, sound: "HUDDLE UP", synonyms: ["captain of the team"] });
-    person("pen pal", "n", "2", "skin2", "auburn", "purple", "tan", { heightMul: 0.9, sound: "DEAR FRIEND", synonyms: ["penpal", "pen friend"] });
-    person("bully", "n", "2", "skin1", "brown", "black", "grey", { bully: true, heightMul: 1.05, sound: "GIVE ME THAT", synonyms: ["meanie", "mean kid"], plural: "bullies" });
-    person("toddler", "n", "K", "skin3", "blonde", "orange", "white", { toddler: true, heightMul: 0.65, sound: "MINE", wear: { shoes: "white" } });
+    person("pen pal", "n", "2", "skin2", "auburn", "purple", "tan", { child: true, heightMul: 0.9, sound: "DEAR FRIEND", synonyms: ["penpal", "pen friend"] });
+    person("bully", "n", "2", "skin1", "brown", "black", "grey", { child: true, bully: true, heightMul: 1.05, sound: "GIVE ME THAT", synonyms: ["meanie", "mean kid"], plural: "bullies" });
+    person("toddler", "n", "K", "skin3", "blonde", "orange", "white", { child: true, toddler: true, heightMul: 0.65, sound: "MINE", wear: { shoes: "white" } });
     // a team, a class and a family come as a little group: the one named
     // and the others who walk with it (world.js spawnParty)
     person("team", "n", "1", "skin2", "black", "blue", "white", { features: ["cap"], wear: { hat: "blue" }, party: { kind: "teammate", count: 2 }, sound: "GO TEAM", synonyms: ["squad", "soccer team", "football team"] });
@@ -34,11 +34,11 @@
     dressed("family", "f", "K", "skin3", "black", "purple", { party: { kind: "kid", count: 2 }, sound: "FAMILY HUG", synonyms: ["my family", "whole family"] });
 
     // ---------- family ----------
-    person("twin", "n", "1", "skin2", "brown", "teal", "navy", { twin: true, heightMul: 0.9, sound: "JINX", synonyms: ["twin brother", "twin sister"] });
-    person("twins", "n", "1", "skin2", "brown", "teal", "navy", { twin: true, heightMul: 0.9, party: { kind: "twin", count: 1, same: true }, plural: "twins", sound: "JINX", synonyms: ["two twins", "twin pair"] });
-    dressed("big sister", "f", "K", "skin3", "black", "pink", { features: ["longHair"], heightMul: 1.0, sound: "FOLLOW ME", synonyms: ["older sister", "big sis"] });
-    person("little brother", "m", "K", "skin3", "black", "green", "blue", { heightMul: 0.75, sound: "WAIT FOR ME", synonyms: ["baby brother", "younger brother", "little bro"] });
-    person("cousin", "n", "1", "skin2", "auburn", "yellow", "brown", { heightMul: 0.95, sound: "HI COUSIN" });
+    person("twin", "n", "1", "skin2", "brown", "teal", "navy", { child: true, twin: true, heightMul: 0.9, sound: "JINX", synonyms: ["twin brother", "twin sister"] });
+    person("twins", "n", "1", "skin2", "brown", "teal", "navy", { child: true, twin: true, heightMul: 0.9, party: { kind: "twin", count: 1, same: true }, plural: "twins", sound: "JINX", synonyms: ["two twins", "twin pair"] });
+    dressed("big sister", "f", "K", "skin3", "black", "pink", { child: true, features: ["longHair"], heightMul: 1.0, sound: "FOLLOW ME", synonyms: ["older sister", "big sis"] });
+    person("little brother", "m", "K", "skin3", "black", "green", "blue", { child: true, heightMul: 0.75, sound: "WAIT FOR ME", synonyms: ["baby brother", "younger brother", "little bro"] });
+    person("cousin", "n", "1", "skin2", "auburn", "yellow", "brown", { child: true, heightMul: 0.95, sound: "HI COUSIN" });
     dressed("aunt", "f", "1", "skin4", "black", "orange", { features: ["bun"], heightMul: 1.05, sound: "LOOK HOW BIG YOU ARE", synonyms: ["auntie", "aunty"] });
     person("uncle", "m", "1", "skin2", "brown", "navy", "tan", { features: ["moustache"], heightMul: 1.1, sound: "PULL MY FINGER", synonyms: ["funny uncle"] });
     person("neighbour", "n", "2", "skin1", "grey", "green", "brown", { heightMul: 1.05, sound: "HOWDY NEIGHBOUR", synonyms: ["neighbor", "next door neighbour", "next door neighbor", "lady next door", "man next door"] });

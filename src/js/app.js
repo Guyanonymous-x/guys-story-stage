@@ -24,12 +24,26 @@
   var currentSentence = -1;
   var editing = -1; // index of the story line being edited, or -1
 
+  // who the last sentence was about, for "everyone else" and "the others" (D72)
+  var recentIds = [];
+  function idsIn(list, out) {
+    (list || []).forEach(function (cmd) {
+      if (!cmd || typeof cmd !== "object") return;
+      ["id", "target", "other"].forEach(function (key) { if (cmd[key] && out.indexOf(cmd[key]) < 0) out.push(cmd[key]); });
+      (cmd.with || []).forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
+      idsIn(cmd.items, out);
+      idsIn(cmd.then, out);
+    });
+    return out;
+  }
+
   function parserContext() {
     return {
       entities: world.alive(),
       provisional: provisional,
       names: names,
       strict: strictWords,
+      recent: recentIds,
       nextId: function (kind) { return kind + "_" + (++idCounter); }
     };
   }
@@ -147,6 +161,7 @@
     if (!/[.!?]"?$/.test(text)) text += ".";
     var res = SM.parser.parse(text, parserContext(), {});
     applySpawns(res);
+    recentIds = idsIn(res.actions, idsIn(res.spawns, []));
     var index = story.length;
     world.enqueue([{ type: "mark", sentence: index }].concat(res.actions));
     (res.names || []).forEach(function (n) { names[n.name] = n.id; names[n.name.toLowerCase()] = n.id; });

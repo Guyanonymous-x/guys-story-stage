@@ -100,6 +100,20 @@ a second producer of the same commands.
 - Natural palettes: hair colour words pick from a natural hair palette,
   skin colour words from a natural skin palette. A non-natural colour, or
   the words painted or dyed, switches to the cartoon palette on purpose.
+- Picking from the stage (D72): a group word (animals, children, toys)
+  stands for every entity on stage whose noun passes the group's test;
+  "every X" is all the Xs; "the other X" and "the other one" leave out
+  whoever this sentence and the last sentence named (the app passes
+  those ids as ctx.recent); the biggest and smallest go by scale times
+  the noun's natural height; the first and the last go by the entity's
+  order on stage; "the red one", "the one with the hat" and "the boy in
+  the red hat" filter by colour words and worn parts (world.alive() gives
+  each entity its colourWords, has and order). Everyone, everything,
+  nobody, someone, the others and the rest are pronoun specs (all,
+  every, none, any, rest, two) resolved the same way; "each other" is
+  settled per doer when the clause is emitted. With nothing that fits, a
+  group word brings three of its kinds on as a group, youngest words
+  first, and everyone on an empty stage brings three children.
 
 ### Sentences
 - Subject verb (object) (preposition phrase)* (adverb)* .

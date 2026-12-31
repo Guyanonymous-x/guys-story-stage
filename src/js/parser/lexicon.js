@@ -165,6 +165,10 @@
   var states = data.states || {};
   var amounts = data.amounts || {};
   var manners = data.manners || {};
+  // group words (animals, children, toys), picking words (biggest, first) (D72)
+  var groups = data.groups || {};
+  var superlatives = data.superlatives || {};
+  var ordinals = data.ordinals || {};
 
   // the words turned off in Settings (words.js): not understood, not on the wall
   var off = {};
@@ -186,6 +190,7 @@
   Object.keys(adverbs).forEach(function (w) { add(w, "adverb", adverbs[w]); });
   Object.keys(determiners).forEach(function (w) { add(w, "det", determiners[w]); });
   Object.keys(pronouns).forEach(function (w) { add(w, "pronoun", pronouns[w]); });
+  add("else", "else", 1);   // "everyone else" (D72)
   Object.keys(prepositions).forEach(function (w) { add(w, "prep", true); });
   Object.keys(conjunctions).forEach(function (w) { add(w, "conj", true); });
   Object.keys(numbers).forEach(function (w) { add(w, "number", numbers[w]); });
@@ -193,6 +198,9 @@
   Object.keys(states).forEach(function (w) { add(w, "state", states[w]); });
   Object.keys(amounts).forEach(function (w) { add(w, "amount", amounts[w]); });
   Object.keys(manners).forEach(function (w) { add(w, "manner", manners[w]); });
+  Object.keys(groups).forEach(function (w) { add(w, "group", groups[w]); });
+  Object.keys(superlatives).forEach(function (w) { add(w, "superlative", superlatives[w]); });
+  Object.keys(ordinals).forEach(function (w) { add(w, "ordinal", ordinals[w]); });
 
   SM.lexicon = {
     nouns: nouns, parts: parts, verbs: verbs, irregularVerbs: irregularVerbs,
@@ -201,7 +209,22 @@
     partPrepositions: partPrepositions, conjunctions: conjunctions, numbers: numbers,
     synonyms: synonyms, compounds: compounds, index: index,
     patterns: patterns, states: states, amounts: amounts, manners: manners,
+    groups: groups, superlatives: superlatives, ordinals: ordinals,
     colourWords: colourWords, data: data,
+    // the kinds a group word stands for, youngest grade first, in the order the words were defined (D72)
+    groupKinds: function (word) {
+      var spec = groups[word];
+      if (!spec) return [];
+      var rank = { K: 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5 };
+      return Object.keys(nouns).filter(function (kind) {
+        var def = nouns[kind];
+        return def.family !== "part" && !off[kind] && spec.test(def, kind);
+      }).sort(function (left, right) {
+        var lr = rank[nouns[left].grade] === undefined ? 2 : rank[nouns[left].grade];
+        var rr = rank[nouns[right].grade] === undefined ? 2 : rank[nouns[right].grade];
+        return lr - rr;
+      });
+    },
     allWords: function () {
       return Object.keys(index).concat(Object.keys(synonyms)).filter(function (word) { return !off[word]; });
     },

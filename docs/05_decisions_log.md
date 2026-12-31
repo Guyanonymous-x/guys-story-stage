@@ -541,6 +541,40 @@ bottom of each day. Nothing here is undone without a newer entry.
   tidy-up (D70) go out as version 1.3.0, with the release files in
   Releases/v1.3, the tag v1.3.0, the GitHub release and the live page.
 
+- D72. Picking who does it (2026-12-31: "while the packs are being done,
+  add words that allow selection of what we already have....
+  everything, everyone, all the children, all the animals, all the __,
+  etc."). Group words (people, children, grown-ups, animals, pets,
+  birds, bugs, monsters, things, toys, food, vehicles, plants, clothes)
+  pick every one of their kind on the stage and bring three on, youngest
+  words first, when none is there; every X is all the Xs; everyone and
+  everybody are every creature (three children on an empty stage),
+  everything every thing, nobody, no one and nothing do nothing with no
+  complaint, someone and something are one; everyone else, someone else,
+  the others and the rest leave out whoever this and the last sentence
+  named; both of them is two and all of them is everyone; the other one
+  and another one, the biggest and the smallest, the first and the last,
+  the red one, the one with the hat and the boy in the red hat pick by
+  what is on stage; hug each other makes each do it to the other. Built
+  on the branch additions while the packs session finished v1.3.0 on
+  main; tests in tests/selection.test.js, listed in docs/11 section 10.
+- D73. The ten additions for richer language (2026-12-31: asked for "an
+  organized list of 10 additions you'd make to greatly expand the
+  programs ability to understand and produce visuals for more complex
+  sentences, increased grammar understanding, etc."; "I approve all of
+  these."). The list is docs/04 Phase 7: selection words (D72),
+  describing clauses, time and repetition, standing rules, space in more
+  detail, talk between characters, change and ownership, places as whole
+  scenes, richer movement, and the open layer tier 2. Each is built on
+  its own branch with tests and docs and merged at a clean boundary.
+- D74. Places as whole scenes go to Helper A on the branch scenes
+  (2026-12-31: "Helper A, B, and C are there for you and stage 4 to use
+  as needed"). Item 8 of D73.
+- D75. Talk between characters goes to Helper B on the branch talk
+  (2026-12-31, same order). Item 6 of D73.
+- D76. Time, order and repetition go to Helper C on the branch timing
+  (2026-12-31, same order). Item 3 of D73.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,
