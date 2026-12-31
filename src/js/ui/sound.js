@@ -96,7 +96,11 @@
     // a meal far too big comes back up
     burp: function () { tone(110, 0, 0.28, "sawtooth", 0.45, 70); tone(160, 0.05, 0.2, "square", 0.2, 90); },
     // the tenth shout: a blast that blows every hat off
-    blast: function () { tone(90, 0, 0.5, "sawtooth", 0.6, 30); tone(700, 0, 0.3, "square", 0.25, 100); tone(300, 0.1, 0.4, "sawtooth", 0.3, 60); }
+    blast: function () { tone(90, 0, 0.5, "sawtooth", 0.6, 30); tone(700, 0, 0.3, "square", 0.25, 100); tone(300, 0.1, 0.4, "sawtooth", 0.3, 60); },
+    // a volcano erupts (word pack 3): a long low rumble
+    rumble: function () { tone(55, 0, 0.9, "sawtooth", 0.5, 40); tone(70, 0.2, 0.7, "square", 0.2, 45); },
+    // a treasure chest opens: a quick run of high glitter notes
+    glitter: function () { for (var i = 0; i < 5; i++) tone(1046 + i * 120, i * 0.07, 0.18, "sine", 0.22); }
   };
 
   function play(name) { if (on()) stings[name](); }

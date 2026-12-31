@@ -312,4 +312,507 @@
     }
     p.line([-20, -80, -16, -86, -12, -82], 1.5, GREY);
   });
+
+  // ---------- Adventure and survival (word pack 3, D65) ----------
+
+  var blob = K.blob, TAN = C.TAN, WATER = C.WATER;
+  var SAND = "#e8cf8e", ROCK = "#8d857c", ICE = "#cfe9f7", PALM = "#5a8f3c", MURK = "#6b8f4e";
+
+  // a palm tree: a leaning trunk and a fan of fronds
+  function palm(p, x, y, h, lean, trunkCol, leafCol) {
+    var top = y - h, tx = x + lean * h * 0.3;
+    p.bar(x, y, x + lean * h * 0.12, y - h * 0.45, 8, trunkCol);
+    p.bar(x + lean * h * 0.12, y - h * 0.45, tx, top, 7, trunkCol);
+    for (var i = 0; i < 5; i++) {
+      var a = -PI * 0.1 - i * PI * 0.2;
+      p.shape([tx, top, tx + cos(a) * 30 - sin(a) * 6, top + sin(a) * 18 - 4, tx + cos(a) * 44, top + sin(a) * 26 + 6, tx + cos(a) * 30 + sin(a) * 6, top + sin(a) * 18 + 4], leafCol);
+    }
+    p.disc(tx - 4, top + 4, 4, BROWN);
+    p.disc(tx + 5, top + 5, 4, BROWN);
+  }
+  // flames that flicker with time
+  function flames(p, x, y, t, m) {
+    for (var i = 0; i < 3; i++) {
+      var w = Math.sin(t * 9 + i * 2.1) * 3 * m, h = (22 + 6 * Math.sin(t * 7 + i)) * m, off = (i - 1) * 9 * m;
+      p.shape([x + off - 8 * m, y, x + off + w, y - h, x + off + 8 * m, y], i === 1 ? ORANGE : "#ff7043");
+    }
+    p.shape([x - 4 * m, y, x + Math.sin(t * 11) * 2, y - 12 * m, x + 4 * m, y], YELLOW, true);
+  }
+
+  thing("treasure chest", { hw: 30, h: 44, face: [-12, -14, 7] }, "#8d5a2b", function (p, s) {
+    var band = GOLD, wood = s.body;
+    if (s.st.open) {
+      p.shape([-28, -26, -32, -50, -18, -56, 18, -56, 32, -50, 28, -26], dark(wood, 0.35));
+      p.rect(-30, -48, 60, 4, 1, band, true);
+      if (s.st.socks) {
+        p.shape([-16, -27, -16, -40, -8, -40, -8, -32, 0, -30, 0, -27], WHITE);
+        p.shape([4, -27, 4, -42, 12, -42, 12, -34, 20, -31, 20, -27], RED);
+        p.line([-16, -36, -8, -36], 1.2, RED);
+      } else {
+        blob(p, [-14, -28, 8, -2, -31, 10, 12, -29, 9, 22, -26, 6, -22, -26, 6], GOLD);
+        p.disc(4, -36, 4.5, RED);
+        p.disc(-12, -33, 3.5, BLUE);
+        p.disc(14, -31, 3, GREEN);
+        sparkles(p, 0, -40, 22, s.t, WHITE, 3);
+      }
+    } else {
+      p.shape(curve(0, -26, 29, 18, PI, TAU, 14), wood);
+      p.rect(-20, -42, 5, 16, 0, band, true);
+      p.rect(15, -42, 5, 16, 0, band, true);
+    }
+    p.rect(-29, -26, 58, 26, 3, wood);
+    p.rect(-20, -26, 5, 26, 0, band, true);
+    p.rect(15, -26, 5, 26, 0, band, true);
+    p.rect(-29, -27, 58, 4, 1, band);
+    p.rect(-6, -25, 12, 12, 2, band);
+    p.disc(0, -20, 2.2, BLACK, true);
+    p.rect(-1, -20, 2, 4, 0, BLACK, true);
+  });
+
+  thing("compass", { hw: 15, h: 30, face: [0, -15, 6] }, GOLD, function (p, s) {
+    p.rect(-4, -32, 8, 5, 2, s.body);
+    p.disc(0, -15, 15, s.body);
+    p.disc(0, -15, 11.5, WHITE, true);
+    for (var i = 0; i < 4; i++) { var a = i * PI / 2; p.line([cos(a) * 8, -15 + sin(a) * 8, cos(a) * 10.5, -15 + sin(a) * 10.5], 1.2, BLACK); }
+    var needle = s.e && s.e.needle ? (s.e.needle > 0 ? 0 : PI) : s.t * 1.5;
+    p.shape([cos(needle) * 9, -15 + sin(needle) * 9, cos(needle + PI / 2) * 2.5, -15 + sin(needle + PI / 2) * 2.5, cos(needle - PI / 2) * 2.5, -15 + sin(needle - PI / 2) * 2.5], RED, true);
+    p.shape([cos(needle + PI) * 9, -15 + sin(needle + PI) * 9, cos(needle + PI / 2) * 2.5, -15 + sin(needle + PI / 2) * 2.5, cos(needle - PI / 2) * 2.5, -15 + sin(needle - PI / 2) * 2.5], NAVY, true);
+    p.disc(0, -15, 1.8, s.body, true);
+  });
+
+  thing("lantern", { hw: 12, h: 38, face: [0, -18, 6] }, GOLD, function (p, s) {
+    var glass = s.st.lit ? "#fff3a8" : "#d6ecf7";
+    p.arc(0, -34, 5, PI, TAU, 2.2, s.body);
+    p.rect(-9, -32, 18, 5, 2, s.body);
+    p.rect(-8, -27, 16, 20, 2, glass);
+    p.bar(-8, -27, -8, -7, 2, s.body);
+    p.bar(8, -27, 8, -7, 2, s.body);
+    p.rect(-10, -8, 20, 8, 2, s.body);
+    if (s.st.lit) { p.shape([-3, -12, 0, -23, 3, -12], ORANGE, true); p.shape([-1.5, -12, 0, -18, 1.5, -12], YELLOW, true); }
+    else p.shape([-2, -12, 0, -16, 2, -12], GREY, true);
+  });
+
+  ride("canoe", { hw: 50, h: 26, face: [-22, -12, 6], seat: 10 }, RED, function (p, s) {
+    p.oval(0, -2, 52, 5, WATER);
+    p.shape([-50, -22, -34, -8, -14, -4, 14, -4, 34, -8, 50, -22, 40, -22, 20, -14, 0, -12, -20, -14, -40, -22], s.body);
+    p.shape([-38, -20, -20, -13, 0, -11, 20, -13, 38, -20], light(s.body, 0.3), true);
+    p.oval(0, -14, 28, 4, dark(s.body, 0.4), true);
+    p.bar(-14, -16, -14, -11, 3, WOOD);
+    p.bar(14, -16, 14, -11, 3, WOOD);
+    ripples(p, 46, -2, s.t, 3);
+  });
+
+  ride("raft", { hw: 48, h: 22, face: [-24, -10, 6], seat: 10 }, TAN, function (p, s) {
+    var log = s.body;
+    p.oval(0, -2, 52, 5, WATER);
+    for (var i = 0; i < 5; i++) p.bar(-44, -5 - i * 3.5 + 8, 44, -5 - i * 3.5 + 8, 7, i % 2 ? dark(log, 0.12) : log);
+    p.rect(-46, -12, 92, 8, 3, log);
+    for (var k = -3; k <= 3; k += 2) p.line([k * 13, -16, k * 13, -2], 1.4, dark(log, 0.4));
+    p.line([-46, -8, 46, -8], 1.6, "#7a5a2a");
+    p.bar(26, -12, 26, -22, 3, WOOD);
+    p.shape([26, -22, 26, -14, 40, -17], WHITE);
+    ripples(p, 44, -2, s.t, 3);
+  });
+
+  thing("spyglass", { hw: 26, h: 16, face: [-10, -8, 5] }, GOLD, function (p, s) {
+    p.rect(-26, -13, 20, 11, 3, s.body);
+    p.rect(-8, -11, 16, 8, 2, dark(s.body, 0.2));
+    p.rect(6, -10, 20, 6, 2, s.body);
+    p.oval(-26, -7.5, 2.5, 5.5, "#9fd3e8");
+    p.oval(26, -7, 1.5, 3, "#9fd3e8");
+    p.line([-22, -11, -10, -11], 1.2, light(s.body, 0.5));
+  });
+
+  thing("binoculars", { hw: 18, h: 22, face: [0, -11, 6] }, BLACK, function (p, s) {
+    p.rect(-18, -20, 14, 20, 4, s.body);
+    p.rect(4, -20, 14, 20, 4, s.body);
+    p.rect(-6, -16, 12, 8, 2, dark(s.body, 0.3));
+    p.oval(-11, -20, 6, 2.5, "#9fd3e8");
+    p.oval(11, -20, 6, 2.5, "#9fd3e8");
+    p.disc(0, -12, 2.2, GREY, true);
+    p.line([-15, -14, -15, -6], 1.2, GREY);
+    p.line([15, -14, 15, -6], 1.2, GREY);
+  });
+
+  thing("machete", { hw: 26, h: 16, face: [-10, -8, 5] }, SILVER, function (p, s) {
+    p.shape([-10, -6, -8, -14, 14, -16, 26, -10, 22, -4, -10, -4], s.body);
+    p.line([-6, -8, 18, -9], 1, light(s.body, 0.5));
+    p.rect(-26, -10, 16, 7, 3, BROWN);
+    p.disc(-21, -6.5, 1.3, GOLD, true);
+    p.disc(-15, -6.5, 1.3, GOLD, true);
+  });
+
+  thing("first aid kit", { hw: 20, h: 32, face: [0, -14, 6] }, WHITE, function (p, s) {
+    p.arc(0, -26, 7, PI, TAU, 3.5, GREY);
+    if (s.st.open) {
+      p.rect(-18, -40, 36, 14, 3, s.body);
+      p.rect(-14, -36, 12, 6, 2, "#d6ecf7");
+      p.rect(2, -36, 12, 6, 2, RED);
+    }
+    p.rect(-20, -26, 40, 26, 4, s.body);
+    p.rect(-4, -22, 8, 18, 1, RED, true);
+    p.rect(-9, -17, 18, 8, 1, RED, true);
+    p.line([-20, -13, 20, -13], 1, GREY);
+  });
+
+  thing("water bottle", { hw: 9, h: 36, face: [0, -18, 5] }, BLUE, function (p, s) {
+    var glass = light(s.body, 0.55);
+    p.rect(-8, -28, 16, 28, 4, glass);
+    if (s.st.full !== false) p.rect(-7, -22, 14, 21, 3, s.body, true);
+    p.rect(-5, -34, 10, 7, 2, dark(s.body, 0.3));
+    p.rect(-6, -30, 12, 3, 1, dark(s.body, 0.3), true);
+    p.line([-5, -24, -5, -10], 1.4, WHITE);
+  });
+
+  thing("sleeping bag", { hw: 42, h: 18, face: [-28, -10, 5], seat: 10 }, PURPLE, function (p, s) {
+    p.rect(-42, -16, 84, 16, 8, s.body);
+    p.oval(-30, -9, 10, 6, light(s.body, 0.45), true);
+    p.line([-16, -8, 38, -8], 1.6, dark(s.body, 0.35));
+    for (var i = -8; i <= 32; i += 10) p.line([i, -10, i, -6], 1, dark(s.body, 0.35));
+  });
+
+  thing("campfire", { hw: 26, h: 50, face: [0, -8, 6] }, ORANGE, function (p, s) {
+    var lit = !s.st.out;
+    if (lit && s.e && s.e.night) {
+      p.disc(0, -18, 46, "rgba(255,190,80,0.22)", true);
+      p.disc(0, -16, 30, "rgba(255,210,110,0.22)", true);
+    }
+    for (var i = 0; i < 6; i++) { var a = i / 6 * TAU; p.disc(cos(a) * 24, -2 + sin(a) * 3, 4.5, GREY); }
+    p.bar(-16, -4, 16, -10, 7, WOOD);
+    p.bar(-16, -10, 16, -4, 7, dark(WOOD, 0.15));
+    if (lit) { flames(p, 0, -10, s.t, 1); steam(p, 2, -40, s.t); }
+    else { p.oval(0, -9, 12, 4, "#5a5553"); p.disc(0, -22 - (s.t * 10) % 14, 2.5, "rgba(200,200,200,0.6)", true); }
+  });
+
+  thing("fishing rod", { hw: 28, h: 62, face: [-14, -30, 5] }, TAN, function (p, s) {
+    p.bar(-24, -4, 24, -60, 3.5, s.body);
+    p.bar(-24, -4, -14, -18, 5, BROWN);
+    p.disc(-10, -14, 4.5, GREY);
+    p.disc(-10, -14, 1.5, BLACK, true);
+    p.line([24, -60, 26, -30 + Math.sin(s.t * 2) * 2], 0.8, "#555555");
+    p.arc(26, -27 + Math.sin(s.t * 2) * 2, 3, 0, 1.5 * PI, 1.2, SILVER);
+    p.disc(26, -34 + Math.sin(s.t * 2) * 2, 2.5, RED, true);
+  });
+
+  thing("net", { hw: 22, h: 52, face: [0, -32, 6] }, WHITE, function (p, s) {
+    p.bar(0, 0, 0, -22, 4, WOOD);
+    p.oval(0, -38, 20, 15, "rgba(255,255,255,0.35)");
+    p.arc(0, -38, 20, 0, TAU, 2.5, GREY);
+    for (var i = -3; i <= 3; i++) { p.line([i * 6, -52 + Math.abs(i) * 3, i * 6, -24 - Math.abs(i) * 3], 0.8, s.body); p.line([-20 + Math.abs(i) * 3, -38 + i * 4.5, 20 - Math.abs(i) * 3, -38 + i * 4.5], 0.8, s.body); }
+  });
+
+  thing("pickaxe", { hw: 26, h: 50, face: [0, -24, 6] }, GREY, function (p, s) {
+    p.bar(0, 0, 0, -40, 5, BROWN);
+    p.shape([-26, -38, -14, -46, 0, -47, 14, -46, 26, -38, 20, -42, 0, -43, -20, -42], s.body);
+    p.rect(-4, -48, 8, 8, 2, dark(s.body, 0.3));
+  });
+
+  thing("trail mix", { hw: 16, h: 28, face: [0, -12, 6] }, TAN, function (p, s) {
+    var bag = light(s.body, 0.3);
+    p.shape([-14, 0, -16, -22, -10, -28, 10, -28, 16, -22, 14, 0], bag);
+    p.rect(-14, -27, 28, 4, 1, dark(bag, 0.3), true);
+    var bits = [-7, -12, BROWN, 0, -16, PURPLE, 6, -10, RED, -3, -6, "#f4e1a8", 7, -18, GREEN, -8, -19, "#f4e1a8"];
+    for (var i = 0; i < bits.length; i += 3) p.disc(bits[i], bits[i + 1], 2.6, bits[i + 2], true);
+  });
+
+  thing("coconut", { hw: 14, h: 28, face: [0, -13, 8] }, "#6d4c2f", function (p, s) {
+    p.disc(0, -14, 14, s.body);
+    for (var i = 0; i < 4; i++) p.arc(0, -14, 12, 0.2 + i * 0.5, 0.6 + i * 0.5, 1, dark(s.body, 0.3));
+    p.disc(-4, -20, 2, dark(s.body, 0.6), true);
+    p.disc(4, -20, 2, dark(s.body, 0.6), true);
+    p.disc(0, -14, 2, dark(s.body, 0.6), true);
+  });
+
+  thing("message in a bottle", { hw: 11, h: 42, face: [0, -18, 5] }, "#8fd0c4", function (p, s) {
+    var glass = light(s.body, 0.4);
+    p.rect(-9, -28, 18, 28, 5, glass);
+    p.rect(-4, -40, 8, 13, 2, glass);
+    if (s.st.open) {
+      p.rect(-3, -50, 6, 6, 2, BROWN);
+      p.rect(12, -24, 14, 18, 1, CREAM);
+      for (var i = 0; i < 3; i++) p.line([14, -20 + i * 5, 24, -20 + i * 5], 1, GREY);
+    } else {
+      p.rect(-3, -43, 6, 6, 2, BROWN);
+      p.rect(-4, -24, 8, 18, 1, CREAM);
+      p.line([-2, -20, 2, -20], 1, GREY);
+      p.line([-2, -15, 2, -15], 1, GREY);
+    }
+    p.line([-6, -24, -6, -8], 1.4, WHITE);
+  });
+
+  thing("lock", { hw: 12, h: 32, face: [0, -10, 5] }, GOLD, function (p, s) {
+    if (s.st.open) { p.arc(-2, -22, 8, PI, 1.75 * PI, 3.5, GREY); p.bar(-10, -22, -10, -16, 3.5, GREY); }
+    else p.arc(0, -20, 8, PI, TAU, 3.5, GREY);
+    p.rect(-12, -20, 24, 20, 4, s.body);
+    p.disc(0, -12, 2.5, BLACK, true);
+    p.rect(-1.2, -12, 2.4, 6, 0, BLACK, true);
+  });
+
+  thing("gem", { hw: 13, h: 26, face: [0, -13, 6] }, PURPLE, function (p, s) {
+    p.shape([-13, -17, -7, -26, 7, -26, 13, -17, 0, 0], s.body);
+    p.shape([-13, -17, 13, -17, 0, 0], dark(s.body, 0.2), true);
+    p.shape([-7, -26, 7, -26, 4, -17, -4, -17], light(s.body, 0.35), true);
+    p.line([-8, -22, -4, -19], 1.5, WHITE);
+    sparkles(p, 0, -14, 16, s.t, WHITE, 3);
+  });
+
+  thing("pearl", { hw: 12, h: 20, face: [0, -11, 5] }, WHITE, function (p, s) {
+    p.shape(curve(0, -4, 12, 6, 0, PI, 12).concat([12, -4, -12, -4]), "#e8c7b0");
+    p.disc(0, -11, 7, s.body);
+    p.disc(-2.5, -13.5, 2, WHITE, true);
+    p.disc(2, -9, 1, "#f9d7e6", true);
+  });
+
+  thing("flare", { hw: 10, h: 36, face: [0, -16, 5] }, RED, function (p, s) {
+    p.rect(-3, -22, 6, 22, 2, s.body);
+    p.rect(-3, -8, 6, 8, 1, dark(s.body, 0.3), true);
+    var pulse = 1 + 0.2 * sin(s.t * 12);
+    p.disc(0, -26, 7 * pulse, "rgba(255,120,80,0.45)", true);
+    p.shape(starPoints(0, -26, 5 * pulse, 2.2 * pulse, s.t * 3), YELLOW);
+    steam(p, 2, -34, s.t);
+  });
+
+  wearShape("life jacket", { hw: 24, h: 46, face: [0, -22, 8] }, ORANGE, function (p, s) {
+    p.shape([-22, -44, -8, -46, -8, -30, 8, -30, 8, -46, 22, -44, 22, -4, -22, -4], s.body);
+    p.rect(-22, -30, 44, 5, 1, dark(s.body, 0.3), true);
+    p.rect(-22, -16, 44, 5, 1, dark(s.body, 0.3), true);
+    p.disc(0, -24, 2.2, BLACK, true);
+    p.disc(0, -10, 2.2, BLACK, true);
+    p.rect(-18, -40, 8, 6, 1, light(s.body, 0.4), true);
+  });
+
+  wearShape("explorer hat", { hw: 26, h: 20, face: [0, -8, 5] }, TAN, function (p, s) {
+    p.oval(0, -2, 26, 5, s.body);
+    dome(p, 0, -3, 14, 16, s.body);
+    p.rect(-14, -6, 28, 4, 1, dark(s.body, 0.35), true);
+    p.oval(0, -2, 24, 3.5, dark(s.body, 0.12), true);
+  });
+
+  scenery("jungle", { hw: 110, h: 180, face: [0, -60, 9] }, "#2e7d4f", function (p, s) {
+    var leaves = s.body;
+    p.oval(0, -4, 110, 10, dark(leaves, 0.2));
+    palm(p, -70, -4, 120, 0.4, "#8a6a4a", PALM);
+    palm(p, 72, -4, 140, -0.3, "#8a6a4a", PALM);
+    p.rect(-8, -80, 16, 80, 3, "#5d4037");
+    p.disc(0, -112, 44, leaves);
+    p.disc(-30, -92, 30, light(leaves, 0.15));
+    p.disc(32, -96, 30, light(leaves, 0.15));
+    p.disc(0, -150, 30, dark(leaves, 0.1));
+    for (var i = 0; i < 4; i++) { var x = -90 + i * 60; leaf(p, x, -24, 18, 8, light(leaves, 0.25)); p.line([x - 14, -22, x + 14, -26], 1, dark(leaves, 0.3)); }
+    p.line([-8, -120, -30, -60, -10, -30], 2.5, "#4e7d3a");
+    p.disc(-10, -30, 3, RED, true);
+  });
+
+  scenery("swamp", { hw: 84, h: 64, face: [-46, -14, 8] }, MURK, function (p, s) {
+    var murk = s.body;
+    p.oval(0, -4, 84, 11, murk);
+    p.rect(50, -58, 8, 54, 2, "#5d4037");
+    p.line([54, -50, 70, -62], 3, "#5d4037");
+    p.line([54, -44, 40, -58], 3, "#5d4037");
+    for (var i = 0; i < 5; i++) { var x = -70 + i * 14; p.bar(x, -4, x + 2, -34 - (i % 2) * 8, 3, "#7c8f3a"); p.rect(x - 1, -40 - (i % 2) * 8, 5, 10, 2, "#5d4037"); }
+    p.oval(-10, -6, 12, 5, light(murk, 0.3));
+    p.oval(22, -4, 10, 4, light(murk, 0.3));
+    for (var k = 0; k < 3; k++) { var rise = (s.t * 0.8 + k * 0.33) % 1; p.disc(-30 + k * 25, -6 - rise * 10, 2 + rise * 2, "rgba(220,235,200,0.7)", true); }
+    p.disc(4, -8, 3, YELLOW, true); p.disc(12, -8, 3, YELLOW, true);
+    p.disc(4, -8, 1.2, BLACK, true); p.disc(12, -8, 1.2, BLACK, true);
+  });
+
+  scenery("desert", { hw: 110, h: 72, face: [-40, -20, 9] }, SAND, function (p, s) {
+    var sand = s.body;
+    dome(p, -50, 0, 70, 30, dark(sand, 0.08));
+    dome(p, 50, 0, 80, 40, sand);
+    dome(p, -20, 0, 60, 22, light(sand, 0.15));
+    p.line([-60, -18, 10, -22], 1, dark(sand, 0.2));
+    p.bar(60, -8, 60, -60, 9, "#4f9a4a");
+    p.bar(52, -30, 42, -30, 7, "#4f9a4a"); p.bar(42, -30, 42, -46, 7, "#4f9a4a");
+    p.bar(68, -40, 78, -40, 7, "#4f9a4a"); p.bar(78, -40, 78, -52, 7, "#4f9a4a");
+    p.disc(-86, -6, 6, GREY); p.disc(-74, -4, 4, GREY);
+    p.disc(20, -14, 2, WHITE, true);
+  });
+
+  scenery("waterfall", { hw: 72, h: 150, face: [-46, -70, 9] }, "#4a90d9", function (p, s) {
+    var rock = ROCK, water = s.body;
+    p.oval(0, -4, 72, 12, water);
+    p.shape([-72, 0, -72, -140, -40, -150, -26, -146, -26, -40, -40, 0], rock);
+    p.shape([72, 0, 72, -140, 40, -150, 26, -146, 26, -40, 40, 0], rock);
+    p.rect(-26, -146, 52, 142, 0, light(water, 0.1), true);
+    for (var i = 0; i < 5; i++) { var y = -140 + ((s.t * 120 + i * 30) % 130); p.line([-18 + i * 9, y, -18 + i * 9, y + 18], 2, WHITE); }
+    p.oval(0, -8, 30, 6, WHITE, true);
+    steam(p, -10, -16, s.t); steam(p, 12, -14, s.t + 1);
+    p.disc(-56, -146, 10, "#43a047"); p.disc(56, -146, 10, "#43a047");
+    ripples(p, 60, -4, s.t, 3);
+  });
+
+  scenery("cliff", { hw: 72, h: 140, face: [20, -70, 10], seat: 138 }, ROCK, function (p, s) {
+    var rock = s.body;
+    p.shape([-72, 0, -60, -60, -66, -100, -50, -138, 72, -138, 72, 0], rock);
+    p.shape([-54, -138, 72, -138, 72, -132, -50, -130], "#43a047");
+    p.line([-40, -40, 40, -44], 1.5, dark(rock, 0.3));
+    p.line([-30, -80, 50, -86], 1.5, dark(rock, 0.3));
+    p.line([-46, -112, 20, -116], 1.5, dark(rock, 0.3));
+    p.rect(-60, -62, 30, 5, 2, dark(rock, 0.15));
+    p.disc(50, -126, 4, GREY, true);
+    p.disc(-58, -4, 5, GREY); p.disc(-46, -3, 3.5, GREY);
+  });
+
+  scenery("canyon", { hw: 110, h: 120, face: [-60, -60, 10] }, "#d2844a", function (p, s) {
+    var rock = s.body;
+    p.shape([-110, 0, -110, -110, -70, -120, -40, -100, -30, -60, -36, 0], rock);
+    p.shape([110, 0, 110, -110, 70, -118, 42, -96, 30, -60, 36, 0], rock);
+    for (var i = 0; i < 4; i++) { var y = -20 - i * 24; p.line([-100, y, -40, y - 4], 2, dark(rock, 0.2)); p.line([40, y - 4, 100, y], 2, dark(rock, 0.2)); }
+    p.shape([-36, 0, -30, -60, 30, -60, 36, 0], "#f1d89a");
+    p.line([-24, -30, 24, -30], 1, "#5a9bd5");
+    p.disc(0, -72, 2, BLACK, true);
+  });
+
+  scenery("glacier", { hw: 110, h: 110, face: [0, -50, 10], seat: 108 }, ICE, function (p, s) {
+    var ice = s.body;
+    p.shape([-110, 0, -100, -40, -70, -70, -40, -60, -10, -108, 30, -80, 60, -96, 90, -50, 110, 0], ice);
+    p.shape([-40, -60, -10, -108, 30, -80, 10, -40], light(ice, 0.4), true);
+    p.line([-60, -30, -30, -50, -20, -20], 1.5, "#7fb2d8");
+    p.line([40, -40, 60, -70], 1.5, "#7fb2d8");
+    p.line([-96, -36, -70, -20], 1.2, "#7fb2d8");
+    p.disc(-10, -90, 3, WHITE, true);
+  });
+
+  scenery("iceberg", { hw: 72, h: 110, face: [0, -52, 9], seat: 100 }, ICE, function (p, s) {
+    var ice = s.body;
+    p.oval(0, -4, 76, 10, WATER);
+    p.shape([-60, -6, -50, -50, -20, -70, -8, -104, 20, -80, 40, -90, 60, -6], ice);
+    p.shape([-8, -104, 20, -80, 10, -50, -14, -60], light(ice, 0.45), true);
+    p.line([-30, -30, -10, -50], 1.4, "#7fb2d8");
+    p.line([30, -40, 44, -70], 1.4, "#7fb2d8");
+    ripples(p, 66, -4, s.t, 3);
+  });
+
+  scenery("shipwreck", { hw: 100, h: 112, face: [-50, -40, 9] }, WOOD, function (p, s) {
+    var wood = s.body;
+    dome(p, 0, 0, 100, 12, SAND);
+    p.shape([-90, -20, -70, -60, 60, -70, 90, -30, 80, -10, -60, -4], wood);
+    p.rect(-50, -58, 100, 6, 2, dark(wood, 0.3), true);
+    p.rect(-40, -40, 12, 14, 3, BLACK);
+    p.rect(14, -44, 12, 14, 3, BLACK);
+    p.bar(10, -66, 0, -110, 6, dark(wood, 0.2));
+    p.line([0, -110, -6, -120], 3, dark(wood, 0.2));
+    p.shape([2, -104, 2, -74, -40, -70, -24, -92], "#e8e2d2");
+    p.line([-30, -34, -10, -50, -22, -64], 1.6, dark(wood, 0.5));
+    p.line([-76, -40, 30, -50], 1.2, dark(wood, 0.5));
+    p.disc(-80, -6, 5, GREY); p.disc(70, -8, 4, "#e8c7b0");
+  });
+
+  scenery("campsite", { hw: 92, h: 72, face: [-50, -30, 8] }, "#5aa05a", function (p, s) {
+    p.oval(0, -3, 92, 12, s.body);
+    p.shape([-80, -4, -44, -62, -8, -4], ORANGE);
+    p.shape([-52, -4, -44, -40, -36, -4], dark(ORANGE, 0.45));
+    p.line([-44, -62, -44, -72], 2, WOOD);
+    p.bar(30, -8, 70, -14, 8, WOOD);
+    for (var i = 0; i < 5; i++) { var a = i / 5 * TAU; p.disc(16 + cos(a) * 14, -4 + sin(a) * 2, 3.5, GREY); }
+    p.bar(6, -4, 26, -10, 5, WOOD); p.bar(6, -10, 26, -4, 5, dark(WOOD, 0.15));
+    flames(p, 16, -10, s.t, 0.6);
+    steam(p, 18, -34, s.t);
+  });
+
+  scenery("lighthouse", { hw: 44, h: 176, face: [0, -72, 9] }, WHITE, function (p, s) {
+    var wall = s.col.wall || s.body, stripe = s.col.roof || RED, door = s.col.door || NAVY;
+    var lit = s.st.lit || (s.e && s.e.night);
+    if (lit && s.e && s.e.night) {
+      var sweep = sin(s.t * 0.8) * 0.9;
+      for (var side = -1; side <= 1; side += 2) {
+        var a = side > 0 ? sweep : PI - sweep;
+        p.shape([0, -156, cos(a - 0.12) * 190, -156 + sin(a - 0.12) * 190 * 0.35, cos(a + 0.12) * 190, -156 + sin(a + 0.12) * 190 * 0.35], "rgba(255,245,160,0.35)", true);
+      }
+    }
+    p.shape([-34, 0, -24, -136, 24, -136, 34, 0], wall);
+    for (var i = 0; i < 3; i++) { var y = -30 - i * 40, w = 34 - (30 + i * 40) * 0.07; p.shape([-w, y, -w + 1.2, y - 14, w - 1.2, y - 14, w, y], stripe, true); }
+    p.rect(-30, -140, 60, 6, 2, dark(wall, 0.25));
+    p.rect(-18, -164, 36, 24, 3, lit ? "#fff3a8" : "#d6ecf7");
+    p.bar(-18, -164, -18, -140, 2.5, dark(wall, 0.4));
+    p.bar(18, -164, 18, -140, 2.5, dark(wall, 0.4));
+    p.bar(0, -164, 0, -140, 2.5, dark(wall, 0.4));
+    if (lit) p.disc(0, -152, 6, YELLOW, true);
+    p.shape([-22, -164, 0, -176, 22, -164], stripe);
+    doorway(p, 0, 20, 36, door, s.st.open);
+    win(p, -6, -90, 12, 12, s.st.lit);
+  });
+
+  scenery("ruins", { hw: 92, h: 104, face: [0, -40, 9] }, "#a8a39a", function (p, s) {
+    var stone = s.body;
+    p.rect(-92, -14, 184, 14, 3, dark(stone, 0.1));
+    var cols = [-70, 90, -36, 50, 4, 100, 40, 30, 72, 70];
+    for (var i = 0; i < cols.length; i += 2) {
+      var x = cols[i], h = cols[i + 1];
+      p.rect(x - 9, -14 - h, 18, h, 2, stone);
+      p.line([x - 4, -20, x - 4, -14 - h + 6], 1, dark(stone, 0.2));
+      p.line([x + 4, -20, x + 4, -14 - h + 6], 1, dark(stone, 0.2));
+      p.shape([x - 9, -14 - h, x - 4, -14 - h - 6, x + 6, -14 - h - 3, x + 9, -14 - h], dark(stone, 0.15));
+    }
+    p.rect(-80, -112, 50, 10, 2, stone);
+    p.shape([-20, -14, 36, -24, 40, -14], dark(stone, 0.15));
+    p.line([72, -84, 80, -50, 70, -20], 2, "#4e7d3a");
+    p.line([-70, -104, -62, -70], 2, "#4e7d3a");
+    leaf(p, 78, -56, 6, 3, "#4e7d3a");
+  });
+
+  scenery("temple", { hw: 92, h: 124, face: [0, -60, 10] }, "#efe3c2", function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || GOLD, door = s.col.door || BROWN;
+    p.rect(-92, -12, 184, 12, 2, dark(wall, 0.15));
+    p.rect(-84, -22, 168, 10, 2, dark(wall, 0.08));
+    p.rect(-74, -92, 148, 70, 2, dark(wall, 0.2), true);
+    for (var i = -3; i <= 3; i++) { if (i === 0) continue; var x = i * 22; p.rect(x - 7, -92, 14, 70, 2, wall); p.rect(x - 9, -94, 18, 5, 1, wall); }
+    p.rect(-78, -100, 156, 8, 2, wall);
+    p.shape([-84, -100, 0, -124, 84, -100], roof);
+    p.disc(0, -108, 5, dark(roof, 0.3), true);
+    doorway(p, 0, 26, 46, door, s.st.open);
+  });
+
+  scenery("pyramid", { hw: 110, h: 130, face: [0, -50, 10] }, "#d8b876", function (p, s) {
+    var sand = s.body;
+    p.shape([-110, 0, 0, -130, 110, 0], sand);
+    p.shape([0, -130, 110, 0, 0, 0], dark(sand, 0.15), true);
+    for (var i = 1; i < 6; i++) { var y = -i * 20, w = 110 * (1 - i / 6.5); p.line([-w, y, w, y], 1, dark(sand, 0.25)); }
+    p.shape([-14, 0, 0, -26, 14, 0], "#3e2b22");
+    p.shape([-6, -130, 0, -138, 6, -130], GOLD);
+  });
+
+  scenery("rope bridge", { hw: 100, h: 72, face: [0, -30, 8] }, "#c9a66b", function (p, s) {
+    var plank = s.body, rope = "#7a5a2a";
+    p.rect(-100, -64, 12, 64, 3, WOOD);
+    p.rect(88, -64, 12, 64, 3, WOOD);
+    p.rect(-98, -30, 10, 30, 2, dark(WOOD, 0.2), true);
+    p.rect(88, -30, 10, 30, 2, dark(WOOD, 0.2), true);
+    var sway = sin(s.t * 1.2) * 2;
+    for (var i = 0; i < 9; i++) {
+      var k = (i - 4) / 4, x = k * 80, y = -22 + 14 * k * k + sway * (1 - k * k);
+      p.rect(x - 7, y - 3, 14, 6, 1, plank);
+      p.line([x, y - 3, x, y - 34 + 10 * k * k], 1, rope);
+    }
+    p.line(curve(0, -8 + sway, 88, 14, PI, TAU, 16), 2.2, rope);
+    p.line(curve(0, 12 + sway, 88, 36, PI, TAU, 16), 2.2, rope);
+    p.line([-94, -58, -88, -22], 1.6, rope);
+    p.line([94, -58, 88, -22], 1.6, rope);
+  });
+
+  scenery("quicksand", { hw: 56, h: 18, face: [0, -7, 5] }, "#cbb47a", function (p, s) {
+    var sand = s.body;
+    p.oval(0, -4, 56, 10, dark(sand, 0.1));
+    p.oval(0, -4, 44, 7, sand, true);
+    for (var i = 0; i < 4; i++) {
+      var k = (s.t * 0.5 + i * 0.25) % 1, x = -30 + i * 20;
+      p.arc(x, -4, 3 + k * 6, 0, TAU, 1, "rgba(120,100,60," + (0.6 * (1 - k)).toFixed(2) + ")");
+    }
+    p.bar(48, -4, 50, -28, 2.5, WOOD);
+    p.rect(42, -40, 18, 12, 2, CREAM);
+    p.rect(50, -37, 2.4, 5, 0, RED, true);
+    p.disc(51.2, -30.5, 1.3, RED, true);
+  });
+
+  scenery("oasis", { hw: 72, h: 104, face: [-30, -14, 8] }, "#4a90d9", function (p, s) {
+    p.oval(0, -3, 72, 10, SAND);
+    p.oval(-10, -4, 46, 7, s.body);
+    p.oval(-10, -4, 36, 4.5, light(s.body, 0.3), true);
+    palm(p, 40, -4, 90, -0.3, "#a9764a", PALM);
+    p.bar(-60, -6, -60, -20, 3, "#7c8f3a");
+    p.bar(-54, -6, -52, -16, 3, "#7c8f3a");
+    ripples(p, 40, -4, s.t, 3);
+  });
 })();

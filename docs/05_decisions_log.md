@@ -408,6 +408,21 @@ bottom of each day. Nothing here is undone without a newer entry.
   going up or down is a sky change, not a move; set and rise fall back to
   put down and float when the subject is not the sky.
 
+- D65. Word pack 3, Adventure and survival (2026-12-31: "Add the remaining
+  word packs and related animations/illustrations/sounds/behaviours";
+  "Forcus on building the packs first, then after building them all focus
+  on the suprise interactions etc."). The third pack follows the shape of
+  the first two: 70 nouns (explorers, castaways, a pirate captain, treasure
+  chest, compass, canoe and raft, campfire, jungles, deserts, waterfalls,
+  quicksand, lighthouse, pyramid), 30 verbs and 48 synonyms, every noun
+  drawn, never redefining a core word. Its behaviours stay small and in the
+  command shape: the chest spills gold (or socks), quicksand sinks whoever
+  stands in it until pulled out, the volcano erupts, the compass points at
+  treasure, the campfire lights the night and rain puts it out, a castaway
+  with no raft wishes for one in the D63 way, S O S over the head, the
+  lighthouse beam at night, "Which way?" when lost. Later packs come off
+  before earlier ones, so a word a later pack took over goes back cleanly.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

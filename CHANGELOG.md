@@ -6,6 +6,32 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Word pack 3, Adventure and survival (D65, 2026-12-31). 70 nouns, 30 verbs and 48
+  synonyms on top of the core: explorer, adventurer, pirate captain, castaway, treasure
+  hunter, ranger, sailor, camper, hiker, scout, archaeologist, mountaineer, diver;
+  piranha, anaconda, cobra, leech, tarantula, wild boar; treasure chest, compass,
+  lantern, canoe, raft, spyglass, binoculars, machete, first aid kit, water bottle,
+  sleeping bag, campfire, fishing rod, net, pickaxe, trail mix, coconut, message in a
+  bottle, journal, lock, gem, ruby, emerald, pearl, flare, life jacket, explorer hat;
+  jungle, rainforest, swamp, desert, waterfall, cliff, canyon, glacier, iceberg,
+  shipwreck, campsite, lighthouse, ruins, temple, pyramid, rope bridge, quicksand,
+  oasis, flood, blizzard, sandstorm; explore, hike, search for, find, escape, survive,
+  row, sail, send an SOS, erupt, get lost, light a fire, put out the fire, set up camp,
+  read the map, bury and more. New sprites for all of them in draw_packs.js, a rumble
+  and a glitter sting, lava and coin particles. What happens: "The pirate captain opens
+  the treasure chest." glitters and spills gold (one chest in five holds socks); whoever
+  stands still in quicksand sinks until pulled out; "The volcano erupts." rumbles,
+  shakes and fountains lava; "The castaway opens the message in a bottle." reads it out;
+  the compass needle points at the nearest treasure; the campfire glows at night and
+  rain, a storm or a bucket of water puts it out; "The castaway escapes." with no raft
+  wishes "I wish there was a raft to escape on.", with one climbs aboard; "The sailor
+  sends an SOS." puts S O S over his head; the lighthouse beam sweeps at night; a parrot
+  with a pirate captain on the stage says PIECES OF EIGHT; trail mix is food for any
+  creature; "The hiker gets lost." spins and asks "Which way?". Packs now come off in
+  reverse load order, so a word a later pack took over (treasure chest) goes back to
+  the earlier pack cleanly. tests/adventure.test.js; SM_TEST_FULL=1 prints whole
+  failure messages in tests/run.js.
+
 - Day, night, sunset and sunrise written into the story (D64, 2026-12-31). "It is
   nighttime.", "The sun set.", "The sun went down.", "The sun rose.", "It is morning.",
   "It is daytime.", "The girl watched the sunset." and "There is a sunrise." change

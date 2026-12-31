@@ -123,10 +123,78 @@ rolling over are tricks any creature can do, the jester's call is HA-HA,
 poof makes a thing vanish with a POOF, the poison apple can be eaten, and
 the magic words (abracadabra and the rest) work on anything.
 
+## Pack 3. Adventure and survival (70 nouns, 30 verbs, 48 synonyms)
+
+People: explorer, adventurer, pirate captain, castaway, treasure hunter,
+ranger, sailor, camper, hiker, survivor, scout, archaeologist,
+mountaineer, diver, fisherman. Each has a call: ONWARD, LET'S GO, PIECES
+OF EIGHT, HELP, TREASURE, THIS WAY, AHOY, S'MORES, KEEP GOING, I MADE IT,
+BE PREPARED, EUREKA, SUMMIT, BLUB, GOT ONE.
+
+Creatures (the jaguar, crocodile, scorpion, vulture and mosquito are in
+Animals): piranha, anaconda, cobra, leech, tarantula, wild boar.
+
+Things: treasure map, treasure chest, compass, lantern, canoe, raft,
+spyglass, binoculars, machete, first aid kit, water bottle, sleeping bag,
+campfire, fishing rod, net, pickaxe, trail mix, coconut, message in a
+bottle, journal, lock, gem, ruby, emerald, pearl, flare.
+
+To wear: life jacket, explorer hat.
+
+Places and dangers: jungle, rainforest, swamp, desert, waterfall, cliff,
+canyon, glacier, iceberg, shipwreck, campsite, lighthouse, ruins, temple,
+pyramid, rope bridge, quicksand, oasis, flood, blizzard, sandstorm. The
+core already has the cave, volcano, mountain, bridge, island, river, sea,
+path, storm and lightning.
+
+Doing: explore, hike, wander, cross, camp, search, search for, hunt for,
+look for, find, discover, escape, survive, rescue, row, sail, signal, send
+an SOS (call for help), erupt, get lost, light a fire, build a fire, make
+a fire (start a fire), put out the fire, set up camp (make camp, pitch
+the tent), build a shelter, read the map, follow the map, find the way,
+bury. The core already has climb, hide, dig, dig up, sneak, crawl, swim,
+follow, lead, help, read and open.
+
+What happens: a treasure chest opens with a glitter and gold spills out
+(one chest in five holds socks); quicksand slowly sinks whoever stands
+still in it until someone pulls them out (or helps them, or they walk
+out); the volcano erupts with a rumble, a shake and a fountain of lava;
+a message in a bottle is read out when opened; the compass needle points
+at the nearest treasure; the campfire lights the night and goes out in
+rain, storm or a bucket of water; a castaway with no raft says "I wish
+there was a raft to escape on."; S O S goes up over the sender's head;
+the lighthouse beam sweeps at night; a parrot with a pirate captain on
+the stage says PIECES OF EIGHT; trail mix is food for any creature;
+getting lost is a spin and "Which way?"; a buried thing sinks into the
+ground and digging it up brings it back.
+
+Synonyms added to core and pack words: trek, journey (hike); roam,
+venture (explore); seek (search); uncover (discover); flee (escape); sos,
+mayday (send an sos); send a signal (signal); blow up (erupt); treasure
+island, desert island (island); rapids (river); lagoon (lake); cove,
+shore, sand (beach); cavern, tunnel, hideout (cave); peak, summit
+(mountain); lookout (cliff); campground (campsite); monsoon (rain);
+avalanche (snow); volcano island, lava (volcano); shipmate, first mate,
+deckhand (sailor); pirate king (pirate captain); backpacker (hiker);
+mountain climber, rock climber (mountaineer); scuba diver (diver); pirate
+ship (ship); x marks the spot (treasure map); loot, booty (treasure);
+doubloon, doubloons (coin); hiking boots (boots); walking stick (stick);
+survival kit (first aid kit); vine, vines (rope); and on the pack's own
+words captain, sea captain, python, boa, pirate chest, treasure box,
+telescope, canteen, bonfire, fire, fishing pole, gorp, padlock, gemstone,
+life vest, safari hat, pith helmet, wilderness, marsh, bog, dunes, falls,
+ledge, gorge, wreck, base camp, ruin, swinging bridge, tidal wave,
+snowstorm, dust storm and more.
+
+Humour in this pack: the socks in the treasure chest, the castaway's HELP
+and the survivor's I MADE IT, the camper's S'MORES, the diver's BLUB, the
+parrot that has learnt the captain's PIECES OF EIGHT, and "Which way?"
+from whoever gets lost.
+
 ## Packs still to build
 
-Numbers 3 to 15 in docs/04 (adventure, building worlds, friends and
-school, superheroes, dinosaurs, sports, mystery, science, space, scary,
-crafting, vehicles, our planet). Each follows the same shape: one file in
+Numbers 4 to 15 in docs/04 (building worlds, friends and school,
+superheroes, dinosaurs, sports, mystery, science, space, scary, crafting,
+vehicles, our planet). Each follows the same shape: one file in
 src/js/data/packs/, sprites in draw_packs.js where the core rigs do not
 fit, a test file, and a line in this document.

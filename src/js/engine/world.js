@@ -692,6 +692,7 @@
     this.weather = weather;
     this.weatherSince = this.time;
     if (weather === "wind") this.blowHats();
+    if (weather === "rain" || weather === "storm") { var self = this; this.entities.forEach(function (o) { if (o.alive && o.def.fire) self.douse(o); }); }
   };
 
   // D64: the time of day changes with an eased fade; the sun sinks at
@@ -1707,6 +1708,7 @@
         c.e.facing = pulling ? -c.dirn : c.dirn;
         c.self.setPose(c.e, pulling ? "pull" : "push");
         c.dist = isCreature(t.def) ? 40 : 120;
+        if (pulling && t.sunk) { c.dist = 90; c.self.unsink(t); }
         c.moved = 0;
         if (isCreature(t.def)) { t.face = "surprised"; c.self.bubble(t, "Hey!", 1.0); }
         if (c.other && c.cmd.prep === "to") { c.dist = Math.max(10, Math.abs(c.other.x - t.x) - c.self.halfWidth(c.other) - c.self.halfWidth(t)); }
@@ -1740,6 +1742,16 @@
         t.state.open = open;
         c.self.setPose(c.e, "open");
         if (!open) c.self.entities.forEach(function (o) { if (o.inside === t.id && o.alive) { /* stays inside, hidden */ } });
+        // D65: a treasure chest opens with a glitter and gold spills out; one
+        // chest in five holds socks. A message in a bottle is read out.
+        if (open && t.def.spills) {
+          c.self.sting("glitter");
+          t.state.socks = c.self.random() > 0.8;
+          if (t.state.socks) { c.e.face = "silly"; c.self.bubble(c.e, "Socks?!", 1.6); }
+          else { c.e.face = "happy"; c.self.bubble(c.e, "Treasure!", 1.6); c.self.spray("coin", t.x, G - c.self.height(t), 10, c.self.halfWidth(t), 120); }
+          c.self.spray("spark", t.x, G - c.self.height(t), 8, c.self.halfWidth(t) * 1.5, 40);
+        }
+        if (open && t.def.message) { c.e.face = "surprised"; c.self.bubble(c.e, t.def.message, 2.6); }
       },
       update: function (c, el) { if (c.done) return true; if (el > 0.7) { c.self.setPose(c.e, "stand"); return true; } return false; }
     };
@@ -1761,6 +1773,7 @@
       if (c.target && c.target !== c.e && el > 1.2 && !c.up) {
         // dig up X: it comes out of the ground
         c.up = true; c.target.x = c.spot; c.target.y = 0; c.target.state.planted = false; c.target.hidden = false; c.self.puff(c.spot, G - 10);
+        if (c.target.sunk) c.self.unsink(c.target);
       }
       if (c.e.family === "quadruped" && !c.target && c.self.surprises()) {
         // a dog digs with its whole self: down it goes, and up it comes wearing a hat it found down there
@@ -1807,6 +1820,7 @@
       c.self.setPose(c.e, "wash");
       t.state.wet = true;
       c.self.spray("drop", t.x, G - c.self.height(t) - 10, 8, 30, 10);
+      if (t.def.fire) c.self.douse(t);
     },
     update: function (c, el) {
       if (c.done) return true;
@@ -2063,6 +2077,8 @@
     return {
       begin: function (c) {
         var sound = (c.e.def.sound ? c.e.def.sound + "!" : null) || fallback;
+        // D65: a parrot with a pirate captain on the stage has learnt his words
+        if (c.e.kind === "parrot" && c.self.entities.some(function (o) { return o.alive && o.kind === "pirate captain"; })) sound = "PIECES OF EIGHT!";
         c.self.setPose(c.e, "talk");
         c.self.bubble(c.e, sound, 1.4, "big");
         if (c.target && c.target !== c.e) { c.e.facing = c.target.x >= c.e.x ? 1 : -1; c.target.face = "surprised"; }
@@ -2167,6 +2183,7 @@
     update: function (c, el) {
       if (c.done) return true;
       if (el > 0.7 && c.lift && c.target.alive) { c.self.setPose(c.target, "stand"); c.target.state.melted = false; c.target.onTop = null; c.lift = false; }
+      if (el > 0.7 && c.target.sunk && c.target.alive) { c.self.unsink(c.target); c.target.x = clampX(c.e.x - c.e.facing * (c.self.halfWidth(c.e) + c.self.halfWidth(c.target) + 4)); }
       if (el > 1.1) { c.self.setPose(c.e, "stand"); c.target.face = "happy"; c.e.face = "happy"; c.self.bubble(c.target, "Thanks!", 1.0); return true; }
       return false;
     }
@@ -2489,6 +2506,149 @@
     update: function (c, el) { if (el > 1.6) { if (c.target.alive && c.target.pose === "stop") c.self.setPose(c.target, "stand"); return true; } return false; }
   };
 
+  // ---------- Adventure and survival (word pack 3, D65) ----------
+  // "The explorer finds the treasure.": walk up to it, point, "Found it!"
+  EFFECTS.find = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e) { c.done = true; return; }
+      c.e.facing = t.x >= c.e.x ? 1 : -1;
+      c.self.setPose(c.e, "point"); c.e.face = "happy";
+      c.self.bubble(c.e, "Found it!", 1.4);
+      c.self.spray("spark", t.x, G - c.self.height(t) / 2, 6, 30, 30);
+      t.bounceUntil = c.self.time + 0.6;
+    },
+    update: function (c, el) { if (c.done) return true; if (el > 1.3) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  function raftLike(o) { return !!(o.def.raft || (o.def.rideable && o.def.floats)); }
+  // "The castaway escapes.": run to the raft (or boat) and climb aboard; with
+  // no raft a castaway wishes for one; anyone else runs off the stage.
+  EFFECTS.escape = {
+    begin: function (c) {
+      var e = c.e, self = c.self;
+      var raft = self.nearest(e, raftLike);
+      if (raft) { c.run = self.makeMove(e, { type: "move", id: e.id, gait: "run", to: { target: raft.id, prep: "onto" }, speed: 1 }); c.raft = raft; return; }
+      if (e.def.castaway && isCreature(e.def)) { self.running.push(self.wishTask(e, "I wish there was a raft to escape on.")); c.done = true; return; }
+      c.edgeX = e.x > W / 2 ? W + 70 : -70;
+      self.setPose(e, "run");
+    },
+    update: function (c, el, dt) {
+      if (c.done) return true;
+      var e = c.e;
+      if (c.run) {
+        if (!c.run.update(dt)) return false;
+        e.face = "happy"; c.self.bubble(e, "Phew!", 1.2); c.self.setPose(e, e.onTop ? "ride" : "stand");
+        return true;
+      }
+      e.facing = c.edgeX > e.x ? 1 : -1;
+      if (e.pose !== "run") c.self.setPose(e, "run");
+      e.x += e.facing * 260 * dt; e.phase += dt * 8;
+      if (Math.abs(e.x - c.edgeX) < 6) { e.hidden = true; e.offstage = true; c.self.setPose(e, "stand"); return true; }
+      return false;
+    }
+  };
+  // "The volcano erupts.": a rumble, the ground shakes and red lava jumps
+  // from the top; the volcano stays lit (smoking) afterwards.
+  EFFECTS.erupt = {
+    begin: function (c) {
+      c.self.sting("rumble"); c.self.shakeUntil = c.self.time + 1.4;
+      c.e.state.lit = true; c.e.face = "surprised"; c.lastLava = -1;
+      c.self.bubble(c.e, "RUMBLE!", 1.2, "big");
+    },
+    update: function (c, el) {
+      var self = c.self, e = c.e;
+      if (el < 2.2 && Math.floor(el * 8) !== c.lastLava) {
+        c.lastLava = Math.floor(el * 8);
+        self.spray("lava", e.x, G - self.height(e), 5, self.halfWidth(e) * 0.5, 170);
+        self.spray("steam", e.x, G - self.height(e) - 10, 1, 20, 40);
+      }
+      if (el > 2.6) { if (e.face === "surprised") e.face = "neutral"; return true; }
+      return false;
+    }
+  };
+  // "The hiker gets lost.": a spin, a stop, "Which way?"
+  EFFECTS.lost = {
+    begin: function (c) { c.self.setPose(c.e, "spin"); c.e.face = "surprised"; c.e.spin = 0; },
+    update: function (c, el, dt) {
+      var e = c.e;
+      if (el < 1.4) { e.spin = (e.spin || 0) + dt * 540 * e.facing; return false; }
+      if (!c.asked) { c.asked = true; e.spin = 0; c.self.setPose(e, "look"); e.face = "scared"; c.self.bubble(e, "Which way?", 1.8); }
+      if (el > 3.0) { c.self.setPose(e, "stand"); e.face = "neutral"; return true; }
+      return false;
+    }
+  };
+  // "The castaway sends an SOS.": both arms up and S O S over the head
+  EFFECTS.sos = {
+    begin: function (c) { c.self.setPose(c.e, "wave"); c.self.bubble(c.e, "S O S", 2.2, "big"); c.self.sting("chime"); },
+    update: function (c, el) { if (el > 2.0) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
+  // "The camper lights a fire.": the nearest campfire burns again; with none
+  // on the stage the camper says so (the child adds one, as with the pond)
+  EFFECTS.light = {
+    begin: function (c) {
+      var self = c.self, e = c.e;
+      var fire = c.target && c.target.def.fire ? c.target : (e.def.fire ? e : self.nearest(e, function (o) { return o.def.fire; }));
+      if (!fire) { e.face = "sad"; self.bubble(e, "I need a campfire.", 2.0); c.done = true; return; }
+      c.fire = fire;
+      if (fire !== e) { e.facing = fire.x >= e.x ? 1 : -1; self.setPose(e, "bend"); }
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.6 && !c.lit) { c.lit = true; c.fire.state.out = false; c.fire.state.lit = true; c.self.spray("spark", c.fire.x, G - 20, 8, 20, 40); c.self.sting("crunch"); }
+      if (el > 1.2) { if (c.fire !== c.e) c.self.setPose(c.e, "stand"); c.e.face = "happy"; return true; }
+      return false;
+    }
+  };
+  // "The camper puts out the fire."
+  EFFECTS.douse = {
+    begin: function (c) {
+      var self = c.self, e = c.e;
+      var fire = c.target && c.target.def.fire ? c.target : (e.def.fire ? e : self.nearest(e, function (o) { return o.def.fire && !o.state.out; }));
+      if (!fire) { c.done = true; return; }
+      c.fire = fire; e.facing = fire.x >= e.x ? 1 : -1; self.setPose(e, "wash");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      if (el > 0.5 && !c.out) { c.out = true; c.self.douse(c.fire); }
+      if (el > 1.1) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+  // "The pirate buries the treasure.": dug into the ground beside the digger;
+  // "The pirate digs up the treasure." brings it back
+  EFFECTS.bury = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e || isCreature(t.def)) { c.done = true; if (t && t !== c.e) { c.self.bubble(t, "Hey!", 1.0); t.face = "surprised"; } return; }
+      if (t.heldBy) c.self.release(t);
+      t.x = clampX(c.e.x + c.e.facing * (c.self.halfWidth(c.e) + c.self.halfWidth(t) + 6)); t.onTop = null;
+      c.self.setPose(c.e, "dig");
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      var t = c.target;
+      if (el > 0.4) t.sunk = Math.min(0.9, (el - 0.4) / 1.0 * 0.9);
+      if (el > 0.4 && Math.floor(el * 6) !== c.lastDirt) { c.lastDirt = Math.floor(el * 6); c.self.spray("dirt", t.x, G - 4, 3, 24, 50); }
+      if (el > 1.6) { t.sunk = 0.9; c.self.setPose(c.e, "stand"); c.e.face = "happy"; return true; }
+      return false;
+    }
+  };
+  // "The explorer reads the map.": a look at the map, then "This way!"
+  EFFECTS.wayfind = {
+    begin: function (c) {
+      var self = c.self, e = c.e;
+      var map = self.nearest(e, function (o) { return o.kind === "map" || o.kind === "treasure map" || o.kind === "compass"; });
+      if (map && map.heldBy !== e.id && !map.heldBy) self.attach(e, map);
+      if (map) map.state.open = true;
+      self.setPose(e, "look"); e.lookUp = false;
+    },
+    update: function (c, el) {
+      if (el > 1.0 && !c.said) { c.said = true; c.self.setPose(c.e, "point"); c.e.face = "happy"; c.self.bubble(c.e, "This way!", 1.4); }
+      if (el > 2.2) { c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
+  };
+
   World.prototype.makeAct = function (e, cmd) {
     var self = this;
     var target = cmd.target ? this.get(cmd.target) : null;
@@ -2678,18 +2838,70 @@
   // Swimming with no water on the stage at all (D63, Dave: "the swimmers with
   // no water say, I wish there was a pond to swim in."): a look each way,
   // then the wish. Always on. Naming the water in the next sentence adds it.
-  World.prototype.wishForWaterTask = function (e) {
+  World.prototype.wishForWaterTask = function (e) { return this.wishTask(e, "I wish there was a pond to swim in."); };
+  // the same look each way and wish, in other words (D65: a castaway with
+  // no raft says "I wish there was a raft to escape on.")
+  World.prototype.wishTask = function (e, text) {
     var self = this, facing = e.facing, wished = false;
     this.setPose(e, "stand");
     return this.timedTask(e, function (el) {
       if (!e.alive) return true;
       if (el < 0.5) e.facing = -facing;
       else if (el < 1.0) e.facing = facing;
-      else if (!wished) { wished = true; e.face = "sad"; self.bubble(e, "I wish there was a pond to swim in.", 2.6); }
+      else if (!wished) { wished = true; e.face = "sad"; self.bubble(e, text, 2.6); }
       if (el < 3.0) return false;
       e.face = "neutral";
       return true;
     });
+  };
+
+  // ---------- Adventure and survival (word pack 3, D65) ----------
+  // Quicksand sinks whoever stands still in it until someone pulls them out,
+  // a compass needle swings toward the nearest treasure, and every thing
+  // knows whether it is night (the campfire's glow, the lighthouse beam).
+  World.prototype.wildRules = function (dt) {
+    var self = this;
+    var night = this.sky === "night";
+    var sands = [], treasures = [];
+    this.entities.forEach(function (o) {
+      if (!o.alive) return;
+      o.night = night;
+      if (o.def.quicksand) sands.push(o);
+      if (o.def.treasure || o.kind === "treasure") treasures.push(o);
+    });
+    this.entities.forEach(function (e) {
+      if (!e.alive) return;
+      if (e.def.compass) {
+        var near = null, best = Infinity;
+        treasures.forEach(function (t) { var d = Math.abs(t.x - e.x); if (d < best) { best = d; near = t; } });
+        e.needle = near ? (near.x >= e.x ? 1 : -1) : 0;
+      }
+      if (!sands.length && !e.inQuicksand) return;
+      if (!isCreature(e.def) || e.heldBy || e.inFlight || e.onTop || e.inside || e.hidden || (e.y || 0) < -2) return;
+      var inSand = sands.some(function (q) { return Math.abs(q.x - e.x) < self.halfWidth(q) * 0.8; });
+      var still = !MOVE_POSES[e.pose] && e.pose !== "jump";
+      if (inSand && still) {
+        if (!e.inQuicksand) { e.inQuicksand = true; e.face = "scared"; self.bubble(e, "Help! Quicksand!", 1.8); }
+        e.sunk = Math.min(0.85, (e.sunk || 0) + dt * 0.12);
+      } else if (e.inQuicksand) {
+        // walking out, or pulled out: up again
+        e.sunk = Math.max(0, (e.sunk || 0) - dt * 0.6);
+        if (e.sunk <= 0) { e.sunk = 0; e.inQuicksand = false; if (e.face === "scared") e.face = "neutral"; }
+      }
+    });
+  };
+  // pulled, helped or lifted out of the quicksand or dug up: no longer sunk
+  World.prototype.unsink = function (t) {
+    if (!t || !t.sunk) return;
+    t.sunk = 0; t.inQuicksand = false;
+    if (t.face === "scared") t.face = "happy";
+    this.puff(t.x, G - 10);
+  };
+  // rain or a bucket of water puts a campfire out
+  World.prototype.douse = function (t) {
+    if (!t || !t.def.fire || t.state.out) return;
+    t.state.out = true; t.state.lit = false;
+    this.spray("steam", t.x, G - this.height(t), 6, 20, 30);
   };
 
   // A creature planted in the ground does not stay there.
@@ -2920,6 +3132,7 @@
     var kept = tasks.filter(function (task) { return !task.update(dt); });
     this.running = kept.concat(this.running);
     this.idleHabits(dt);
+    this.wildRules(dt);
     if (this.skyK < 1) this.skyK = Math.min(1, this.skyK + dt / 2.5);
     // held things follow hands; blends advance; followers follow
     this.entities.forEach(function (e) {

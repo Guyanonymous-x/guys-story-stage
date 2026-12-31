@@ -49,7 +49,7 @@
   var RIGGED = { biped: 1, quadruped: 1, bird: 1, swimmer: 1, crawler: 1, octopus: 1, spider: 1 };
   var PARTICLE_COLOURS = { note: "#5c6bc0", confetti: "rainbow", drop: "#64b5f6", dirt: "#8d6e63", tear: "#64b5f6",
                            bubble: "rgba(200,230,255,0.8)", steam: "rgba(230,230,230,0.8)", spark: "#ffd54f",
-                           snow: "#ffffff", paint: "rainbow" };
+                           snow: "#ffffff", paint: "rainbow", lava: "#ff5a36", coin: "#f2c233" };
 
   // ---------- background ----------
 

@@ -13,6 +13,7 @@ require(path.join(__dirname, "fakeCanvas.js"));
   "data/packs/pack.js",
   "data/packs/animals.js",
   "data/packs/fantasy.js",
+  "data/packs/adventure.js",
   "parser/lexicon.js",
   "parser/parser.js",
   "stage/rigs.js",
@@ -56,7 +57,7 @@ fs.readdirSync(__dirname).filter(function (f) { return /\.test\.js$/.test(f); })
 });
 
 failures.forEach(function (f) {
-  console.log("FAIL " + f.name);
+  console.log("FAIL " + f.name); if (process.env.SM_TEST_FULL) console.log(f.err && f.err.message);
   console.log("     " + (f.err && f.err.message ? f.err.message.split("\n")[0] : f.err));
 });
 console.log(passed + " passed, " + failed + " failed");

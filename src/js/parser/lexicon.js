@@ -377,7 +377,9 @@
     // turn on exactly these packs, in the order the files loaded
     set: function (names) {
       var want = names || [];
-      Object.keys(packData).forEach(function (name) { if (want.indexOf(name) < 0) disablePack(name); });
+      // later packs come off first, so a word they took over from an earlier
+      // pack goes back to that pack before it comes off in its turn
+      Object.keys(packData).reverse().forEach(function (name) { if (want.indexOf(name) < 0) disablePack(name); });
       Object.keys(packData).forEach(function (name) { if (want.indexOf(name) >= 0) enablePack(name); });
     },
     // the words a pack has added (for the word wall and tests)

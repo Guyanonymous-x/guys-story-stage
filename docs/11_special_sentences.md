@@ -8,8 +8,8 @@ it as docs/11_special_sentences.pdf. Keep the two in step: run the tool after
 any change here.
 
 Every sentence below is one a child can type as it stands, with words the
-app knows today (the core list, or the Animals and creatures and Fantasy and
-magic packs). Most of the surprises sit behind the Surprises switch in
+app knows today (the core list, or the Animals and creatures, Fantasy and
+magic and Adventure and survival packs). Most of the surprises sit behind the Surprises switch in
 Settings, which is on unless a grown-up turns it off; the few that do not are
 marked "always on". Where a sentence needs something on the stage first, the
 set-up sentence is given in brackets.
@@ -102,6 +102,37 @@ thing. Each shape below is understood.
   wish there was a pond to swim in." Then "The boy swims in the pond." or
   "There is a pond." puts the pond there and he swims in it. Pond, lake,
   river, sea, pool and puddle are all water.
+- The pirate captain opens the treasure chest. -- (Adventure pack.) A
+  glitter sound, gold coins and sparkles jump out and he says "Treasure!".
+  One chest in five holds socks instead: "Socks?!"
+- The hiker walks to the quicksand. -- (Adventure pack.) Standing still in
+  the quicksand she sinks slowly, "Help! Quicksand!", until "The ranger
+  pulls the hiker." or "The ranger helps the hiker." lifts her out; walking
+  out works too. A buried thing ("The pirate buries the ruby.") sinks into
+  the ground and "The pirate digs up the ruby." brings it back.
+- The volcano erupts. -- (Adventure pack.) A rumble, the ground shakes and
+  red lava fountains from the top; the volcano keeps smoking afterwards.
+- The castaway opens the message in a bottle. -- (Adventure pack.) He reads
+  it out: "Help! I am stuck on an island."
+- The compass is here. The gem is here. -- (Adventure pack.) The needle
+  swings to point at the nearest treasure (gem, ruby, emerald, pearl,
+  treasure chest or treasure); with none it spins.
+- The castaway escapes. -- (Adventure pack.) With no raft, canoe or boat he
+  looks each way and says "I wish there was a raft to escape on."; "The
+  raft is here." and he runs and climbs aboard, "Phew!". Anyone else who
+  escapes runs off the stage.
+- The sailor sends an SOS. -- (Adventure pack.) Both arms up and S O S over
+  his head. "The sailor calls for help." and "mayday" do the same.
+- The camper lights a fire. It is night. -- (Adventure pack.) The campfire
+  burns and glows on the night stage; "It rains." (or a storm, or "The boy
+  waters the campfire.") puts it out with a hiss of steam; "The camper
+  puts out the fire." does it by hand.
+- The lighthouse is here. It is night. -- (Adventure pack.) The lamp comes
+  on and its beam sweeps across the dark.
+- The parrot squawks. -- (Adventure pack.) With a pirate captain on the
+  stage the parrot has learnt his words: PIECES OF EIGHT!
+- The hiker gets lost. -- (Adventure pack.) A spin, a stop, a worried look
+  and "Which way?".
 
 ## 4. Things kids try first, with a twist (Surprises)
 
