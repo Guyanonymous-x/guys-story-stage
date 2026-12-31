@@ -536,7 +536,7 @@
     ctx.translate(e.x, baseY);
     var pop = Math.min(1, (time - e.appearT) / 0.4);
     var ps = pop < 1 ? Math.max(0.01, easeOutBack(pop)) : 1;
-    ctx.scale(ps * e.facing, ps);
+    ctx.scale(ps * e.facing * (e.wide || 1), ps);
     var alpha = 1;
     if (e.blinkUntil > time) alpha = Math.sin(time * 40) > 0 ? 1 : 0.3;
     if (e.inside) alpha = Math.min(alpha, 0.35);

@@ -7,7 +7,7 @@
   var KEY = "guyanonymous_story_machine_settings";
   var DEFAULTS = {
     strict: false, band: "all", readAloud: false, voiceInput: false, sound: true,
-    bigText: false, highContrast: false, cartoonGulp: false, wallHidden: false, packsOff: [],
+    bigText: false, highContrast: false, cartoonGulp: false, surprises: true, wallHidden: false, packsOff: [],
     voiceName: "", voicePitch: "normal", voiceSpeed: "normal"
   };
   var listeners = [];
@@ -225,6 +225,7 @@
     check(body, "bigText", "Big text");
     check(body, "highContrast", "High contrast");
     check(body, "cartoonGulp", "Allow the cartoon gulp");
+    check(body, "surprises", "Surprises: special results for doing the same thing again and again");
 
     var packs = document.createElement("fieldset");
     var legend = document.createElement("legend");

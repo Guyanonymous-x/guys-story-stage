@@ -179,6 +179,13 @@ same idea gives every quadruped its colour, pattern and ears.
   else gets a short hop and lands.
 - Swim: only in water; others wade and get wet.
 - Grow and shrink change size with no limit except the stage.
+- Surprises (settings switch, on by default): doing the same thing in
+  sentence after sentence earns an escalating pay-off. Eating: wider each
+  meal from the second; the tenth in a row launches the eater round the
+  stage like a let-go balloon, shrinking back to normal, to land where it
+  stood. The world counts sentences by the mark command the app sends
+  before each one, so a sentence of anything else in between resets the
+  count. More keep-doing-it rewards follow the same shape.
 - Weather and time change the backdrop and add particles; wind blows hats
   off; rain makes puddles; night makes the stars come out.
 

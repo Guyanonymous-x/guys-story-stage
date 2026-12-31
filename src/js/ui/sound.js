@@ -77,7 +77,18 @@
     },
     boing: function () { tone(180, 0, 0.18, "sawtooth", 0.3, 520); tone(520, 0.18, 0.25, "sawtooth", 0.2, 200); },
     chime: function () { tone(523, 0, 0.4, "sine", 0.35); tone(659, 0.1, 0.4, "sine", 0.35); tone(784, 0.2, 0.55, "sine", 0.35); },
-    thud: function () { tone(140, 0, 0.22, "sine", 0.8, 40); }
+    thud: function () { tone(140, 0, 0.22, "sine", 0.8, 40); },
+    // a quick "nom nom nom": three mouthy syllables
+    nom: function () {
+      for (var i = 0; i < 3; i++) {
+        tone(240 - i * 15, i * 0.17, 0.11, "sine", 0.5, 130);
+        tone(120, i * 0.17 + 0.03, 0.08, "triangle", 0.25, 80);
+      }
+    },
+    // a balloon let go without being tied: a sputtering buzz that runs down
+    raspberry: function () {
+      for (var i = 0; i < 14; i++) tone(175 - i * 7, i * 0.12, 0.1, "sawtooth", 0.3, 125 - i * 5);
+    }
   };
 
   function play(name) { if (on()) stings[name](); }
@@ -132,7 +143,7 @@
       present[e.id] = true;
       if (!seen[e.id]) cues.pop = true;
       if (poses[e.id] !== e.pose) {
-        if (e.pose === "eat") cues.crunch = true;
+        if (e.pose === "eat") cues.nom = true;
         if (e.pose === "hug") cues.chime = true;
         if (e.pose === "fall") cues.thud = true;
       }
@@ -142,6 +153,8 @@
     seen = present;
     if (!on()) { if (rain) setRain(false); waiting = null; return; }
     Object.keys(cues).forEach(function (name) { play(name); });
+    // stings the world asked for itself (the balloon's raspberry and landing)
+    (world.sounds || []).splice(0).forEach(function (name) { if (stings[name]) play(name); });
     if (walking && now - lastStep > 320) { lastStep = now; play("step"); }
     setRain(raining(world));
     if (waiting && !world.busy()) { playPhrase(waiting); waiting = null; }

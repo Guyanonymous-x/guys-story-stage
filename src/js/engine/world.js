@@ -59,6 +59,9 @@
     this.time = 0;
     this.order = 0;
     this.onSentence = null;
+    this.sentenceNo = 0;    // how many sentences have started playing
+    this.sounds = [];       // stings for the sound module to play, oldest first
+    this.eatStreak = null;  // { id, count, sentence }: the same eater, sentence after sentence
     this.notes = [];
     this.weather = null;
     this.night = false;
@@ -104,7 +107,7 @@
     }
     var base = HALF_WIDTH[e.kind] || (RIG_SIZE[e.family] ? RIG_SIZE[e.family][0] * sizeMul(e) : 0);
     if (!base) { var dims = spriteDims(e.kind); base = dims && dims.hw ? dims.hw : 20; }
-    return base * e.scale * (e.def && e.def.widthMul || 1);
+    return base * e.scale * (e.def && e.def.widthMul || 1) * (e.wide || 1);
   };
   World.prototype.height = function (e) {
     if (ANIMAL_RIGS[e.family] && SM.rigs && SM.rigs.animalSize) {
@@ -311,6 +314,57 @@
     else e.scale = scale;
   };
 
+  World.prototype.sting = function (name) { this.sounds.push(name); };
+  World.prototype.surprises = function () { return this.settings().surprises !== false; };
+
+  // ---------- surprises: rewards for doing the same thing again and again ----------
+
+  // "The dog eats the cake." sentence after sentence: the eater gets wider each
+  // time; the tenth in a row sends it off round the stage like a let-go balloon,
+  // shrinking back to normal, to land where it started (D51).
+  World.prototype.fedAgain = function (e) {
+    var streak = this.eatStreak;
+    if (streak && streak.id === e.id && streak.sentence === this.sentenceNo) return 0;   // two things in one sentence count once
+    if (streak && streak.id === e.id && streak.sentence === this.sentenceNo - 1) { streak.count++; streak.sentence = this.sentenceNo; }
+    else this.eatStreak = streak = { id: e.id, count: 1, sentence: this.sentenceNo };
+    if (!this.surprises() || streak.count < 2) return streak.count;
+    if (streak.count >= 10) { this.eatStreak = null; this.running.push(this.balloonTask(e)); return streak.count; }
+    e.wideTo = 1 + 0.16 * (streak.count - 1);
+    if (streak.count >= 7) e.face = "surprised";
+    return streak.count;
+  };
+
+  World.prototype.balloonTask = function (e) {
+    var self = this;
+    var x0 = e.x, wide0 = e.wide || 1, t0 = this.time, T = 3.4;
+    var reach = Math.min(x0 - 40, W - 40 - x0, W * 0.42);
+    e.inFlight = true; e.wideTo = undefined; e.face = "surprised";
+    this.release(e);
+    this.setPose(e, "spin");
+    this.sting("raspberry");
+    this.bubble(e, "Pfffft!", 1.2, "big");
+    return {
+      e: e, keepOnRemove: true,
+      update: function (dt) {
+        var k = Math.min(1, (self.time - t0) / T);
+        var arc = Math.sin(k * Math.PI);
+        e.x = clampX(x0 + Math.sin((self.time - t0) * 3.7) * reach * arc);
+        e.y = -Math.min(260, G * 0.7) * arc + 18 * Math.sin((self.time - t0) * 17) * (1 - k);
+        e.wide = lerp(wide0, 1, k);
+        e.spin = (e.spin || 0) + 900 * dt * (1 - k * 0.5);
+        e.facing = Math.cos((self.time - t0) * 3.7) >= 0 ? 1 : -1;
+        if (k >= 1) {
+          e.inFlight = false; e.x = x0; e.y = 0; e.wide = 1; e.spin = 0;
+          self.setPose(e, "stand"); e.face = "silly";
+          self.puff(e.x, G - self.height(e) / 2);
+          self.sting("thud");
+          return true;
+        }
+        return false;
+      }
+    };
+  };
+
   World.prototype.remove = function (id, how) {
     var e = this.get(id);
     if (!e) return;
@@ -494,7 +548,7 @@
       cmd.items.forEach(function (c) { self.startTask(c); });
       return;
     }
-    if (cmd.type === "mark") { if (this.onSentence) this.onSentence(cmd.sentence); return; }
+    if (cmd.type === "mark") { this.sentenceNo++; if (this.onSentence) this.onSentence(cmd.sentence); return; }
     if (cmd.type === "when") { this.rules.push(cmd); return; }
     if (cmd.type === "again") { if (this.lastBlock) this.startTask(JSON.parse(JSON.stringify(this.lastBlock))); return; }
     if (cmd.type !== "move" && cmd.type !== "act") { this.apply(cmd); return; }
@@ -1359,12 +1413,13 @@
               t.eatK = 0; t.eatY = undefined; t.x = clampX(e.x + e.facing * (self.halfWidth(e) + self.halfWidth(t) + 20)); t.y = -30; t.blinkUntil = self.time + 1;
               self.running.push(self.arcTask(t, t.x, 0, 0.4, 20, null));
               self.bubble(e, "Ptooey!", 1.2);
-            } else { self.puff(t.x, t.eatY || (G - 30 * t.scale)); self.remove(t.id, "eaten"); }
+            } else { self.puff(t.x, t.eatY || (G - 30 * t.scale)); self.remove(t.id, "eaten"); c.fedAgain = kind === "eat"; }
           }
           if (kind === "bite" && t.eatK >= 0.98) { self.puff(t.x, t.eatY || (G - 30 * t.scale)); self.remove(t.id, "eaten"); }
           if (kind === "lick") { t.state.wet = true; }
           self.setPose(e, "stand");
           e.face = c.protectedOne ? "sad" : "happy";
+          if (c.fedAgain) self.fedAgain(e);
           return true;
         }
         return false;
@@ -1881,6 +1936,10 @@
         e.growK = Math.min(1, e.growK + dt / (e.growSlow || 0.8));
         e.scale = lerp(e.growFrom, e.growTo, e.growK);
         if (e.growK >= 1) { e.scale = e.growTo; e.growTo = undefined; e.growK = undefined; e.growSlow = undefined; }
+      }
+      if (e.wideTo !== undefined) {
+        e.wide = lerp(e.wide || 1, e.wideTo, Math.min(1, dt * 4));
+        if (Math.abs(e.wide - e.wideTo) < 0.005) { e.wide = e.wideTo; e.wideTo = undefined; }
       }
       if (e.fallUntil && self.time > e.fallUntil) { e.fallUntil = 0; if (e.pose === "fall") self.setPose(e, "stand"); }
       if (e.bowUntil && self.time > e.bowUntil) { e.bowUntil = 0; if (e.pose === "bow") self.setPose(e, "stand"); }

@@ -6,6 +6,39 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Surprises, part one: eating again and again. A character that
+  eats something in sentence after sentence gets wider each time ("The dog
+  eats the cake." typed twice in a row, then again and again); the tenth
+  meal in a row sends it off round the stage like a balloon let go without
+  being tied, shrinking back to normal as it goes, with a sputtering
+  raspberry sound, to land where it stood. Any other sentence in between
+  starts the count again; two things eaten in one sentence count once.
+  Eating now makes a quick "nom nom nom" instead of the crunch. New
+  settings switch "Surprises: special results for doing the same thing
+  again and again", on by default, for this and the special results to
+  come. Decisions D51 and D52, five tests in tests/surprises.test.js,
+  rule in docs/03 section 5. (Dave: "If a character eats something twice
+  in a row ... have it get wider (fatter), and if it does it again and
+  again let it keep growing. if it eats something 10x in a row, then have
+  it launch and blow around the screen and shrink back to normal size
+  (with a suitable sound) landing again wher eit started as though it
+  were a balloon letting all the air out becuase someone let it go without
+  tying it.", "for the eating sound, can it be a quick 'nom nom nom'".)
+
+- 2026-12-30: docs/10_fun_interactions_candidates.md: a list of about a
+  hundred candidate special results (funny, poignant, amazing) for Dave to
+  choose from, nothing built yet: things kids will try first, biting and
+  eating the wrong thing, magic on the wrong target, weather, animals and
+  objects, size mismatches, monsters, vehicles, water and fire, sounds,
+  poignant and amazing moments, idle habits animals do on their own, and
+  the keep-doing-it rewards. (Dave: "Set a helper to identify combinations
+  that could produce fun interactions beyond the normal.", "Consier ones
+  that could be made funny or poignant or just amazing.", "surprises like
+  these are rewards for these young wordsmiths.", "the dog chases its
+  tail. when the dog is sleeping, have it dream and scratch itself.", "when
+  sleeping have the cat open one eye and have it follow anyone who moves
+  past it.")
+
 - 2026-12-30: Chaining with "and" and commas. "The boy ate the apple and
   orange." eats both at once; "the apple, the orange and the banana" and
   "the boy, the girl and the dog" are lists; "throws the ball at the girl

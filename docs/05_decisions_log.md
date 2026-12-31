@@ -280,6 +280,28 @@ bottom of each day. Nothing here is undone without a newer entry.
   the second is the answer to the first (one's doer is the other's target)
   play at the same time; unrelated ones still take turns. Treated as a
   wider grammar with a test for each shape, not three one-off fixes.
+- D51. Surprises: eating again and again (2026-12-30: "If a character eats
+  something twice in a row (the same sentence twice in a row), have it get
+  wider (fatter), and if it does it again and again let it keep growing.
+  if it eats something 10x in a row, then have it launch and blow around
+  the screen and shrink back to normal size (with a suitable sound)
+  landing again wher eit started as though it were a balloon letting all
+  the air out becuase someone let it go without tying it.", "be creative
+  in that direction", and earlier "The special results could be optional
+  for users in the settings menu.", "surprises like these are rewards for
+  these young wordsmiths."). "Twice in a row" is read as the same eater
+  eating in two sentences one after the other; any other sentence between
+  starts the count again, and two things eaten in one sentence count as
+  one meal. The eater widens by about a sixth of its width each meal from
+  the second; the tenth meal launches it, and it lands where it took off,
+  normal size, with the count cleared. The whole family of special results
+  sits behind one settings switch, "Surprises", on by default. The balloon
+  is the model for more keep-doing-it rewards (jumping, growing, shouting,
+  spinning), listed in docs/10 for Dave to choose from.
+- D52. The eating sound is a quick "nom nom nom" (2026-12-30: "for the
+  eating sound, can it be a quick 'nom nom nom'"). Three short mouthy
+  tones replace the crunch whenever a character eats; the balloon's
+  raspberry is its own sound.
 
 ## Standing rules carried in from Dave's global rules
 
