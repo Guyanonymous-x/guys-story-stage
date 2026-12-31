@@ -648,9 +648,45 @@ each shape.
 - The dog keeps jumping until the boy says stop. -- The boy says "stop" and
   the dog stops.
 
+## 16. Moving and doing two things (always on)
+
+How a deed is done shows on the body, and one doer can do two things at
+once. One example of each shape.
+
+- The dog jumps while it runs. -- It runs across the stage hopping up and
+  down as it goes. "as" says the same: "The boy waves as he walks."
+- The girl sings while dancing. -- She dances and her song bubble comes back
+  every two seconds, with notes, until the dance ends.
+- The dog runs and jumps. -- One after the other, as before.
+- The dog sits while it jumps. -- Both need the legs, so it sits first, then
+  jumps.
+- The boy walks happily. -- He skips, smiling. sadly droops with "Sigh.",
+  angrily marches and stomps, proudly marches chest out, sleepily yawns and
+  sways, quietly tiptoes with "Shh.", loudly stomps with "STOMP STOMP!",
+  quickly leans forward and kicks up dust, carefully holds the arms out.
+- The boy shouts loudly. -- A big bubble. quietly makes the bubble small.
+- The girl picks up the box and carries it home. -- She takes it in her
+  hands and walks it to the house.
+- The boy picks the ball up. -- The same as "picks up the ball". So do
+  "puts the ball down", "sets it down", "takes the hat off".
+- The dog carries the ball to the tree. The dog drops it. -- The ball, not
+  the tree: "it" is what the dog is holding.
+- The knight rides the dragon to the castle. -- The dragon flies up in an
+  arc with the knight on its back and lands by the castle.
+- The boy gets on the horse. The boy gets off. -- He sits on the horse
+  ready to ride, then swings down beside it. "gets down" and "jumps off the
+  horse" do the same.
+- The cat climbs the tree. The cat climbs down. -- Up in the climbing pose,
+  and back down the same way.
+- The dog drops the ball. -- It falls faster and faster and bounces twice,
+  smaller each time. Under the sea, in space and on the moon it falls at
+  half speed.
+- The boy kicks the ball. -- It flies, lands, then rolls on along the ground
+  and slows to a stop.
+
 ## Switching surprises off
 
 Settings has a Surprises checkbox. With it off, sections 4 to 9 give the
-plain animation only; sections 1 to 3 and 10 to 12 always work, and so
+plain animation only; sections 1 to 3, 10 to 12 and 16 always work, and so
 do the vampire's rules and the swimmers' pond rule in section 9.
 

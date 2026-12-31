@@ -66,6 +66,39 @@ the sentence (a second place in one sentence plays at its end):
   - the moon only with on, onto, to and into ("looks at the moon" is the sky)
   - a place word before a thing is not a place ("the beach ball")
 
+Movement (D81) adds a few fields and two verbs:
+
+    move   { id, to, gait: "walk", speed: 1.8, manner: "quickly" }
+    act    { id, verb: "carry", target: "box_2", home: true, manner: "happily" }
+    act    { id, verb: "say", text: "Hello", volume: "big", manner: "loudly" }
+    act    { id, verb: "get on", target: "horse_3" }
+    act    { id, verb: "get off" }               (target may be left out: off whatever it is on)
+    parallel { items: [ move or act, act, ... ] }
+
+manner is one of quickly, slowly, carefully, happily, sadly, angrily,
+sleepily, proudly, quietly, loudly ("fast" is quickly). The stage shows it
+on the body for the whole deed: a lean, a head tilt, a bounce, a face, and
+for some a gait (happily skips, angrily and proudly march, quietly
+tiptoes), a puff of dust (quickly, angrily, loudly) or a short line ("Shh.",
+"Sigh.", "Yaaawn.", "STOMP STOMP!"). volume is big or small: loudly makes
+the words of the deed big, quietly small. home: true sends a carry or a
+ride to the house (or the edge of the stage when there is none).
+get on and get off: on a horse, a dragon or a vehicle the doer sits on it
+ready to ride; anything else it sits on. get off (also get down, and jump
+off when it is on the thing) comes down from what it is on, to one side.
+
+parallel items with the same id play on one body at once ("while", "as",
+D81): the main item (a move first, else a leg deed such as dance) plays as
+usual and the others lie on top of it as a layer while it lasts: a voice
+(sing, say, shout) repeats its bubble, a jump or hop bounces the body up
+and down, a hand deed (wave, clap, point, cheer) keeps the arms. A deed
+that needs the legs or the whole body, or a far target, takes its turn
+after the main one instead. Items with different ids start together as
+before.
+
+The entity list the world gives the parser (World.alive) now says what each
+one holds (held), so "The dog drops it." drops what the dog carries.
+
 Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.
 

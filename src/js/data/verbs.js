@@ -67,6 +67,10 @@
   act("swing", "1", "swing", TOGETHER);
   act("ride", "1", "ride", join(OBJECT, TOGETHER));
   act("drive", "2", "ride", join(OBJECT, TOGETHER));
+  // D81: getting on and off a mount, a seat or whatever it stands on
+  act("get on", "1", "get on", OBJECT);
+  act("get off", "1", "get off");
+  act("get down", "1", "get off");
 
   // ---------- going somewhere and stopping ----------
 
@@ -310,7 +314,7 @@
   forms("glow", ["lit"]);
   forms("drop", ["lost"]);
   forms("build", ["made"]);
-  forms("put down", ["put"]);
+  forms("put down", ["put", "puts"]);
   forms("call", ["rang"]);
   forms("rise", ["rose", "risen", "rising"]);
   forms("set", ["setting"]);
@@ -344,7 +348,10 @@
     "get light": ["gets light", "got light", "getting light"],
     "sit down": ["sits down", "sat down", "sitting down"],
     "stand up": ["stands up", "stood up", "standing up"],
-    "dig up": ["digs up", "dug up", "digging up"]
+    "dig up": ["digs up", "dug up", "digging up"],
+    "get on": ["gets on", "got on", "getting on"],
+    "get off": ["gets off", "got off", "getting off"],
+    "get down": ["gets down", "got down", "getting down"]
   };
   Object.keys(phrases).forEach(function (base) { forms(base, phrases[base]); });
 })();

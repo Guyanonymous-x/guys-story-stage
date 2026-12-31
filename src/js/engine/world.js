@@ -124,7 +124,9 @@
         // order: when it came on the stage, for "the first dog" and "the last one" (D72)
         return { id: e.id, kind: e.kind, gender: e.def.gender, person: !!e.def.person, animal: !!e.def.animal,
                  monster: !!e.def.monster, scale: e.scale, group: e.group, isMe: !!e.isMe, colourWords: words,
-                 has: has, order: self.entities.indexOf(e) };
+                 has: has, order: self.entities.indexOf(e),
+                 // what it holds, for "The dog drops it." (D81)
+                 held: e.held || null };
       });
   };
 
@@ -687,6 +689,9 @@
   // the bubble's shape and the voice. picture is a thing drawn small inside
   // a thought cloud (World.prototype.sketch); it is never on the stage.
   World.prototype.bubble = function (e, text, seconds, size, style, picture) {
+    // D81: "barks loudly", "whispers quietly": the words are as big as the voice
+    if (e.manner === "loudly" && (!size || size === "normal" || size === "small")) size = "big";
+    else if (e.manner === "quietly" && (!size || size === "normal" || size === "big")) size = "small";
     this.bubbles = this.bubbles.filter(function (b) { return b.id !== e.id; });
     this.bubbles.push({ id: e.id, text: text, until: this.time + (seconds || 1.6), born: this.time, size: size || "normal",
                         style: style || null, picture: picture || null });
@@ -919,7 +924,16 @@
     this.dropHabits();
     if (cmd.type === "parallel") {
       this.lastBlock = cmd;
-      cmd.items.forEach(function (c) { self.startTask(c); });
+      // D81: two things one creature does at once share its body (see startTogether)
+      var mine = {};
+      cmd.items.forEach(function (c) {
+        if ((c.type === "move" || c.type === "act") && c.id) (mine[c.id] = mine[c.id] || []).push(c);
+      });
+      cmd.items.forEach(function (c) {
+        var same = c.id && mine[c.id];
+        if (same && same.length > 1 && (c.type === "move" || c.type === "act")) { if (same[0] === c) self.startTogether(same); return; }
+        self.startTask(c);
+      });
       return;
     }
     if (cmd.type === "mark") { this.sentenceNo++; if (this.onSentence) this.onSentence(cmd.sentence); return; }
@@ -940,10 +954,183 @@
     if (cmd.sudden) this.flash = 0.25;
     this.fireRules(e, cmd.type === "move" ? cmd.gait : cmd.verb);
     var task = null;
+    // D81: "walks happily" skips, "walks proudly" marches, "walks quietly" tiptoes
+    if (cmd.manner) cmd = this.mannerGait(e, cmd);
     if (cmd.type === "move") task = this.makeMove(e, cmd);
     else if (cmd.type === "act") task = this.makeAct(e, cmd);
     if (task) { task.fromCmd = true; task.startedAt = this.time; this.running.push(task); }
+    if (task && cmd.manner) this.showManner(e, cmd, task);
     this.untilSeen(e, cmd.type === "move" ? cmd.gait : cmd.verb, task);
+    return task;
+  };
+
+  // ---------- two things at once, and how it is done (D81) ----------
+  // "The dog jumps while it runs.", "The boy waves as he walks.", "The girl
+  // sings while dancing.": the body does one (a move first, else a verb of
+  // the legs, else the first); the other is laid over it. The voice talks
+  // or sings over anything; arms wave, clap or point while the legs walk; a
+  // jump becomes hops on the way. Where the body cannot do both (no arms, a
+  // second thing for the legs, something to walk over to first) they take
+  // turns: the second right after the first.
+  var LEG_VERBS = { jump: 1, hop: 1, dance: 1, kick: 1, sit: 1, stand: 1, kneel: 1, "lie down": 1, sleep: 1, fall: 1,
+                    swing: 1, ride: 1, spin: 1, roll: 1, bow: 1, float: 1, "get on": 1, "get off": 1, chase: 1, follow: 1,
+                    race: 1, lead: 1, climb: 1, carry: 1, hide: 1, enter: 1, leave: 1, exit: 1 };
+  var VOICE_VERBS = { say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, mumble: 1, tell: 1, ask: 1, answer: 1, cheer: 1,
+                      call: 1, laugh: 1, cry: 1, giggle: 1, hum: 1, whistle: 1, yell: 1, bark: 1, meow: 1, moo: 1, roar: 1,
+                      growl: 1, howl: 1, chirp: 1, quack: 1, oink: 1, neigh: 1, hiss: 1, squeak: 1, purr: 1, think: 1, wonder: 1 };
+  var HOP_VERBS = { jump: 1, hop: 1 };
+  var HOLD_ARMS = { wave: 1, clap: 1, point: 1, cheer: 1 };
+  var NO_HOP_GAITS = { fly: 1, swim: 1, dive: 1, climb: 1, crawl: 1, roll: 1, slide: 1, spin: 1 };
+
+  World.prototype.startTogether = function (items) {
+    var self = this, e = this.get(items[0].id);
+    if (!e || !e.alive) return;
+    function effectOf(c) { var d = L.verbs[c.verb] || {}; return d.effect || c.verb; }
+    var main = items.filter(function (c) { return c.type === "move"; })[0] ||
+               items.filter(function (c) { return LEG_VERBS[c.verb] || LEG_VERBS[effectOf(c)]; })[0] || items[0];
+    var task = this.startTask(main);
+    this.watchEnd(task);
+    var turns = [];
+    items.forEach(function (c) {
+      if (c === main) return;
+      var how = self.layerOf(e, c, main);
+      if (how === "turns") turns.push(c);
+      else { e.lastTouched = self.order++; self.fireRules(e, c.verb); self.running.push(self.layerTask(e, c, task, how)); }
+    });
+    if (turns.length) self.running.push(self.turnsTask(task, turns));
+  };
+
+  // marks a task over when it ends or is cut short (the running list is
+  // swapped out while tasks update, so it cannot be searched then)
+  World.prototype.watchEnd = function (task) {
+    if (!task || task.watched) return;
+    var inner = task.update, stop = task.onStop;
+    task.watched = true;
+    task.update = function (dt) { var done = inner.call(task, dt); if (done) task.over = true; return done; };
+    task.onStop = function () { task.over = true; if (stop) stop.call(task); };
+  };
+  function goesOn(task) { return !!task && !task.over && !!task.e && task.e.alive !== false; }
+
+  // how the second thing fits over the first: voice, arms, hops, or turns
+  World.prototype.layerOf = function (e, c, main) {
+    if (c.type !== "act" || c.cancel) return "turns";
+    var d = L.verbs[c.verb] || {}, effect = d.effect || c.verb;
+    var target = c.target ? this.get(c.target) : null;
+    var gait = main.type === "move" ? main.gait : null;
+    if (VOICE_VERBS[c.verb] || VOICE_VERBS[effect] || SOUND_VERBS[c.verb]) return "voice";
+    if ((HOP_VERBS[c.verb] || HOP_VERBS[effect]) && !target && !NO_HOP_GAITS[gait] && (gait || main.verb === "dance")) return "hop";
+    if (LEG_VERBS[c.verb] || LEG_VERBS[effect]) return "turns";
+    if (e.family !== "biped") return "turns";
+    // something to walk over to first cannot be done on the way
+    if (target && target !== e && target.heldBy !== e.id && !NO_APPROACH[effect] && this.needsApproach(e, target)) return "turns";
+    return "arms";
+  };
+
+  // the second thing laid over the first, for as long as the first goes on
+  World.prototype.layerTask = function (e, c, main, how) {
+    var self = this, t0 = this.time, inner = null, said = null, lastSay = 0, armPose = null, hopT = 0;
+    function first() { return goesOn(main); }
+    function keepPose(fn) {
+      var before = e.pose, blend = e.blend, from = e.blendFrom, k = e.blendK;
+      var out = fn();
+      if (e.pose !== before) {
+        if (how === "arms" && !MOVE_POSES[e.pose] && !SIT_POSES[e.pose]) armPose = e.pose;
+        e.pose = before; e.blend = blend; e.blendFrom = from; e.blendK = k;
+      }
+      if (how === "arms") e.armPose = armPose;
+      return out;
+    }
+    function end() { if (e.armPose === armPose) e.armPose = null; if (how === "hop") { e.hopping = false; if (!e.inFlight) e.y = 0; } }
+    if (how !== "hop") {
+      inner = keepPose(function () { return self.makeAct(e, c); });
+      if (!inner) return { e: e, fromCmd: true, update: function () { return true; } };
+    }
+    return {
+      e: e, fromCmd: true, startedAt: t0, layer: how, onStop: end,
+      update: function (dt) {
+        if (!e.alive) { end(); return true; }
+        if (how === "hop") {
+          if (!first() || self.time - t0 > 20) { end(); return true; }
+          // hops on the way: up and down while the legs go on
+          var T = 0.55 / self.gravityScale(), height = 42 * (e.scale || 1) * (self.floaty() ? 1.6 : 1);
+          hopT += dt;
+          e.hopping = true;
+          e.y = -height * Math.abs(Math.sin(Math.PI * hopT / T));
+          return false;
+        }
+        if (inner) {
+          var done = keepPose(function () { return inner.update(dt); });
+          if (done) {
+            inner = null;
+            if (how === "voice") said = self.bubbles.filter(function (b) { return b.id === e.id; })[0] || said;
+            if (!(how === "arms" && HOLD_ARMS[c.verb])) armPose = null;
+            lastSay = self.time;
+          } else {
+            if (how === "voice" && !said) said = self.bubbles.filter(function (b) { return b.id === e.id; })[0] || null;
+            return false;
+          }
+        }
+        // the first goes on: keep waving, keep singing
+        if (!first() || self.time - t0 > 20) { end(); return true; }
+        if (how === "voice" && said && self.time - lastSay > 2.2) {
+          lastSay = self.time;
+          self.bubble(e, said.text, 1.6, said.size, said.style);
+          if (said.style === "sing") self.musicNotes(e.x, G - self.height(e) - 10, 3);
+        }
+        if (how === "arms") e.armPose = armPose;
+        return false;
+      }
+    };
+  };
+
+  // taking turns: the second one starts as soon as the first is done
+  World.prototype.turnsTask = function (main, cmds) {
+    var self = this, started = false;
+    return { e: main ? main.e : null, fromCmd: true, update: function () {
+      if (started) return true;
+      if (goesOn(main)) return false;
+      started = true;
+      cmds.forEach(function (c) { self.startTask(c); });
+      return true;
+    } };
+  };
+
+  // the manner words that show (D81): face, a word at the start, a gait for a
+  // walk, dust or stomps while it moves; the body shape is in rigs.js
+  var MANNERS = {
+    quickly: { dust: 0.22 }, slowly: {}, carefully: {},
+    happily: { face: "happy", gait: "skip" }, sadly: { face: "sad", line: "Sigh." },
+    angrily: { face: "angry", gait: "march", stomp: 0.4 }, sleepily: { face: "sleepy", line: "Yaaawn." },
+    proudly: { face: "proud", gait: "march" }, quietly: { gait: "tiptoe", line: "Shh." },
+    loudly: { stomp: 0.35, line: "STOMP STOMP!", lineMoves: true }
+  };
+  World.prototype.mannerGait = function (e, cmd) {
+    var how = MANNERS[cmd.manner];
+    if (!how || !how.gait || cmd.type !== "move" || cmd.gait !== "walk" || e.riding || e.family !== "biped") return cmd;
+    var out = {};
+    Object.keys(cmd).forEach(function (key) { out[key] = cmd[key]; });
+    out.gait = how.gait;
+    return out;
+  };
+  World.prototype.showManner = function (e, cmd, task) {
+    var self = this, how = MANNERS[cmd.manner];
+    if (!how) return;
+    e.manner = cmd.manner; e.mannerUntil = this.time + 0.2;
+    if (how.face && !cmd.face) e.face = how.face;
+    if (how.line && (!how.lineMoves || cmd.type === "move")) this.bubble(e, how.line, 1.2, how.stomp ? "big" : "small");
+    var inner = task.update, beat = 0;
+    task.update = function (dt) {
+      var done = inner.call(task, dt);
+      var mover = task.e || e;
+      e.manner = cmd.manner; e.mannerUntil = self.time + 0.2;
+      var every = how.dust || how.stomp;
+      if (every && MOVE_POSES[mover.pose] && mover.pose !== "fly" && mover.pose !== "swim") {
+        beat += dt;
+        if (beat > every) { beat = 0; self.puff(mover.x - mover.facing * self.halfWidth(mover) * (how.dust ? 0.8 : 0.2), G - 6); }
+      }
+      if (done) e.mannerUntil = 0;
+      return done;
+    };
   };
 
   // ---------- time, order and repetition (D76) ----------
@@ -1121,9 +1308,90 @@
 
   // A thing in the air that nothing holds comes down.
   World.prototype.gravity = function (e, dt) {
-    if (e.heldBy || e.hover || e.inFlight || e.family === "sky" || e.onTop) return;
+    if (e.heldBy || e.hover || e.inFlight || e.hopping || e.family === "sky" || e.onTop) return;
     if (e.y < 0) { e.y = Math.min(0, e.y + 420 * this.gravityScale() * dt); }
     if (e.y > 0) e.y = 0;
+  };
+
+  // D81: a flying mount carries its rider up, along and down again, to a
+  // place or a good way ahead; slower under the sea and in space
+  World.prototype.rideFlight = function (mount, to, cmd) {
+    var self = this, x0 = mount.x, el = 0;
+    var x1 = to ? clampX(to.x - (to.x >= mount.x ? 1 : -1) * (this.halfWidth(to) + this.halfWidth(mount) + 4))
+                : cmd && cmd.home ? x0 : clampX(mount.x + (mount.facing || 1) * 260);
+    if (!to && cmd && cmd.home) {
+      var house = this.nearest(mount, function (o) { return o.kind === "house"; });
+      if (house) x1 = clampX(house.x - (house.x >= mount.x ? 1 : -1) * (this.halfWidth(house) + this.halfWidth(mount) + 4));
+    }
+    if (Math.abs(x1 - x0) < 40) x1 = clampX(x0 + (x0 > W / 2 ? -1 : 1) * 200);
+    var T = (Math.abs(x1 - x0) / (220 * ((cmd && cmd.speed) || 1)) + 0.8) / this.gravityScale();
+    var height = 120 * Math.sqrt(mount.scale || 1) * (this.floaty() ? 1.4 : 1);
+    mount.facing = x1 >= x0 ? 1 : -1;
+    mount.inFlight = true; mount.hover = false; mount.onTop = null;
+    this.setPose(mount, "fly");
+    return {
+      update: function (dt) {
+        if (!mount.alive) return true;
+        el += dt;
+        var k = Math.min(1, el / T);
+        mount.x = lerp(x0, x1, k < 0.15 ? 0 : (k - 0.15) / 0.85);
+        mount.y = -height * Math.pow(Math.max(0, 4 * k * (1 - k)), 0.5);
+        mount.phase += dt * 8;
+        if (k >= 1) { mount.y = 0; mount.inFlight = false; self.setPose(mount, "stand"); self.puff(mount.x, G - 6); return true; }
+        return false;
+      }
+    };
+  };
+
+  // D81: something let go of falls faster and faster, then bounces a little
+  // (twice, smaller each time); at half speed under the sea and in space
+  World.prototype.dropTask = function (thing, onLand) {
+    var self = this, y0 = Math.min(-4, thing.y || -40), t0 = this.time, stage = 0, tb = 0;
+    var T = Math.max(0.2, Math.sqrt(-y0 / 450)) / this.gravityScale();
+    var hops = [Math.min(16, -y0 * 0.18), Math.min(6, -y0 * 0.06)];
+    thing.inFlight = true;
+    return {
+      e: thing, keepOnRemove: true,
+      update: function () {
+        if (!thing.alive || thing.heldBy) { thing.inFlight = false; return true; }
+        var el = self.time - t0;
+        if (stage === 0) {
+          var k = Math.min(1, el / T);
+          thing.y = y0 * (1 - k * k);
+          if (k >= 1) { thing.y = 0; stage = 1; tb = self.time; self.puff(thing.x, G - 8); if (onLand) onLand(); }
+          return false;
+        }
+        var h = hops[stage - 1], Tb = (0.12 + h / 90) / self.gravityScale(), kb = Math.min(1, (self.time - tb) / Tb);
+        thing.y = -4 * h * kb * (1 - kb);
+        if (kb >= 1) {
+          thing.y = 0; stage++; tb = self.time;
+          if (stage > hops.length || hops[stage - 1] < 1) { thing.inFlight = false; return true; }
+        }
+        return false;
+      }
+    };
+  };
+
+  // D81: a ball (or a wheel, a barrel) rolls along the ground and slows to a stop
+  var ROLLS = /ball|wheel|marble|barrel|tire|tyre|coconut|pumpkin|orange|apple/;
+  World.prototype.rollTask = function (thing, dir, distance, seconds) {
+    var self = this, x0 = thing.x, t0 = this.time, pose0 = thing.pose;
+    var x1 = clampX(x0 + dir * distance);
+    seconds = seconds / Math.sqrt(this.gravityScale());
+    return {
+      e: thing, keepOnRemove: true,
+      update: function () {
+        if (!thing.alive || thing.heldBy || thing.inFlight) { thing.rolling = false; return true; }
+        var k = Math.min(1, (self.time - t0) / seconds);
+        var before = thing.x;
+        thing.x = lerp(x0, x1, 1 - (1 - k) * (1 - k));
+        thing.rolling = true;
+        thing.spin = (thing.spin || 0) + (thing.x - before) * 3 * dir;
+        if (thing.pose !== "roll") thing.pose = "roll";
+        if (k >= 1) { thing.rolling = false; thing.spin = 0; thing.pose = pose0 === "roll" ? "stand" : pose0; return true; }
+        return false;
+      }
+    };
   };
 
   // a short arc through the air to a spot (throws, kicks, drops, hats in the wind)
@@ -1163,6 +1431,8 @@
       gait = "hop";
     }
     if (WAKE_GAITS[gait] && mover === e && mover.family !== "vehicle") this.wakeThing(mover, gait);
+    // D81: "The cat climbs down." (or "climbs down the tree" from its top)
+    if (gait === "climb" && mover === e && e.onTop && cmd.to && (cmd.to.dir === "down" || cmd.to.target === e.onTop)) return this.climbDownTask(e, cmd);
     if (gait === "climb" && !(cmd.to && cmd.to.target)) {
       var climbable = this.nearest(mover, function (o) { return o.def.climbable || o.family === "scenery"; });
       if (climbable) cmd.to = { target: climbable.id, prep: "on" };
@@ -1381,6 +1651,12 @@
         var side = t.x >= c.e.x ? 1 : -1;
         c.landX = clampX(t.x + side * (c.self.halfWidth(t) + c.self.halfWidth(c.e) + 6));
         c.height = c.self.height(t) + 30;
+      } else if (t && c.cmd.prep === "off") {
+        // D81: "jumps off the horse": down beside it, from the top if it was up there
+        if (c.e.onTop === t.id) { c.getOff = true; EFFECTS["get off"].begin(c); return; }
+        var off = c.e.facing || 1;
+        c.landX = clampX(t.x + off * (c.self.halfWidth(t) + c.self.halfWidth(c.e) * 0.6 + 6));
+        c.height = 30 * c.e.scale;
       } else if (t && (c.cmd.prep === "on" || c.cmd.prep === "onto" || c.cmd.prep === "into" || c.cmd.prep === "in")) {
         c.landX = t.x; c.height = c.self.seatHeight(t) + 40; c.landOn = t;
         if (c.cmd.prep === "into" || c.cmd.prep === "in") { c.landIn = t; c.landOn = null; }
@@ -1392,11 +1668,13 @@
       }
       c.x0 = c.e.x; c.e.inFlight = true;
       if (c.e.onTop) c.e.onTop = null;
+      c.e.riding = null;   // D81: jumping off a horse ends the ride
       // D74: a slow jump under the sea; in space and on the moon it floats high
       c.T = 0.75 / c.self.gravityScale();
       if (c.self.floaty() && !c.rocket) c.height *= 1.6;
     },
     update: function (c, el) {
+      if (c.getOff) return EFFECTS["get off"].update(c, el);
       if (c.rocket) return rocketJump(c, el);
       var T = c.T || 0.75, k = Math.min(1, el / T);
       c.e.x = lerp(c.x0, c.landX, k);
@@ -1429,7 +1707,7 @@
     begin: function (c) {
       c.self.setPose(c.e, "fall");
       c.y0 = c.e.y || 0;
-      if (c.e.onTop) { var base = c.self.get(c.e.onTop); c.e.onTop = null; if (base) c.y0 = -c.self.seatHeight(base); c.e.x = clampX(c.e.x + c.e.facing * (c.self.halfWidth(base) + 10)); }
+      if (c.e.onTop) { var base = c.self.get(c.e.onTop); c.e.onTop = null; c.e.riding = null; if (base) c.y0 = -c.self.seatHeight(base); c.e.x = clampX(c.e.x + c.e.facing * (c.self.halfWidth(base) + 10)); }
       if (c.e.hover) c.e.hover = false;
       if (c.target && (c.cmd.prep === "into" || c.cmd.prep === "in")) { c.landIn = c.target; c.e.x = c.target.x; }
       if (c.target && c.cmd.prep === "off") { c.e.onTop = null; c.y0 = -c.self.seatHeight(c.target); c.e.x = clampX(c.target.x + c.e.facing * (c.self.halfWidth(c.target) + 10)); }
@@ -1475,11 +1753,19 @@
       c.e.riding = t.id; c.e.onTop = t.id; c.e.x = t.x; c.e.y = 0;
       c.self.setPose(c.e, "ride");
       t.lastTouched = c.self.order++;
-      var dest = c.other ? { target: c.other.id, prep: c.cmd.prep } : { dir: "forward" };
-      c.mount = c.self.makeMove(t, { type: "move", id: t.id, gait: t.family === "quadruped" ? "run" : "run", to: dest, speed: 1.2 });
+      var dest = c.other ? { target: c.other.id, prep: c.cmd.prep } : c.cmd.home ? { home: true } : { dir: "forward" };
+      // D81: a dragon, a bird or a rocket takes its rider up through the air and down again
+      if (c.self.canFly(t) && t.kind !== "balloon" && t.kind !== "kite" && !t.def.water) { c.flight = c.self.rideFlight(t, c.other, c.cmd); return; }
+      c.mount = c.self.makeMove(t, { type: "move", id: t.id, gait: "run", to: dest, speed: (c.cmd.speed || 1) * 1.2 });
     },
     update: function (c, el, dt) {
       if (c.done) return true;
+      if (c.flight) {
+        if (c.e.pose !== "ride") c.self.setPose(c.e, "ride");
+        c.e.facing = c.target.facing;
+        if (c.e.riding !== c.target.id) { c.target.inFlight = false; c.target.y = 0; return true; }
+        return c.flight.update(dt);
+      }
       c.e.facing = c.mount.e.facing;
       if (c.e.pose !== "ride") c.self.setPose(c.e, "ride");
       var mount = c.mount.e;
@@ -1502,6 +1788,54 @@
         return arrived;
       }
       return c.mount.update(dt);
+    }
+  };
+  // D81: "gets on the horse" sits on it ready to ride; on anything else it
+  // sits on top. "gets off", "gets down" hop down beside whatever it was on.
+  EFFECTS["get on"] = {
+    begin: function (c) {
+      var t = c.target;
+      if (!t || t === c.e || !t.alive || t.family === "sky") { c.done = true; return; }
+      if (t.def.rideable || t.family === "quadruped" || t.family === "vehicle") {
+        if (c.e.held === t.id || t.held === c.e.id) { c.done = true; return; }
+        c.e.riding = t.id; c.e.onTop = t.id; c.e.x = t.x; c.e.y = 0; c.e.inside = null;
+        c.self.setPose(c.e, "ride"); c.e.facing = t.facing;
+        c.self.puff(t.x, G - 6);
+        return;
+      }
+      c.sit = true; c.cmd = { verb: "sit", prep: "on", target: t.id, id: c.e.id };
+      EFFECTS.sit.begin(c);
+    },
+    update: function (c, el, dt) {
+      if (c.done) return true;
+      if (c.sit) return EFFECTS.sit.update(c, el, dt);
+      return el > 0.5;
+    }
+  };
+  EFFECTS["get off"] = {
+    begin: function (c) {
+      var e = c.e, self = c.self, base = e.onTop ? self.get(e.onTop) : null;
+      if (c.target && c.target !== e && (!base || base !== c.target)) { self.bubble(e, "I am not on the " + c.target.kind + ".", 1.6); c.done = true; return; }
+      if (!base) {
+        if (e.y < -2 && !e.hover) { c.done = true; return; }
+        self.bubble(e, "I am already down.", 1.4); c.done = true; return;
+      }
+      c.y0 = (base.y || 0) - self.seatHeight(base);
+      c.x0 = e.x;
+      var side = e.facing || 1;
+      c.x1 = clampX(base.x + side * (self.halfWidth(base) + self.halfWidth(e) * 0.6 + 6));
+      e.onTop = null; e.riding = null; e.inside = null;
+      e.y = c.y0; e.inFlight = true;
+      self.setPose(e, "jump");
+      c.T = Math.max(0.35, Math.sqrt(-c.y0 / 400 + 0.1)) / self.gravityScale();
+    },
+    update: function (c, el) {
+      if (c.done) return true;
+      var k = Math.min(1, el / c.T);
+      c.e.x = lerp(c.x0, c.x1, k);
+      c.e.y = c.y0 * (1 - k * k) - 4 * 14 * k * (1 - k);
+      if (k >= 1) { c.e.y = 0; c.e.inFlight = false; c.self.puff(c.e.x, G - 6); c.self.setPose(c.e, "stand"); return true; }
+      return false;
     }
   };
   EFFECTS.leave = {
@@ -1763,7 +2097,7 @@
     begin: function (c) {
       if (!c.target || c.target === c.e) { c.done = true; return; }
       c.self.attach(c.e, c.target);
-      var dest = c.other ? { target: c.other.id, prep: c.cmd.prep || "to" } : { dir: "forward" };
+      var dest = c.other ? { target: c.other.id, prep: c.cmd.prep || "to" } : c.cmd.home ? { home: true } : { dir: "forward" };
       c.walk = c.self.makeMove(c.e, { type: "move", id: c.e.id, gait: "walk", to: dest, speed: c.cmd.speed });
     },
     update: function (c, el, dt) { return c.done || c.walk.update(dt); }
@@ -1795,7 +2129,7 @@
       var y0 = held.heldY !== undefined ? held.heldY - G : -40;
       c.self.release(held);
       held.y = y0;
-      c.self.running.push(c.self.arcTask(held, held.x, 0, 0.45, 10, function () { c.self.puff(held.x, G - 8); }));
+      c.self.running.push(c.self.dropTask(held));
     },
     update: function (c, el) { return c.done || el > 0.5; }
   };
@@ -1866,7 +2200,10 @@
               if (self.surprises() && to.family === "quadruped" && thing.kind === "ball" && c.e.alive) self.running.push(self.fetchTask(to, thing, c.e));
             }
             else {
-              self.puff(thing.x, G - 8); if (thing.kind === "ball") self.running.push(self.arcTask(thing, clampX(thing.x + c.e.facing * 40), 0, 0.4, 20, null));
+              self.puff(thing.x, G - 8);
+              // D81: a kicked ball rolls on and slows down; a thrown one bounces once
+              if (!pickFirst && ROLLS.test(thing.kind) && !to) self.running.push(self.rollTask(thing, c.e.facing, 170, 1.6));
+              else if (thing.kind === "ball") self.running.push(self.arcTask(thing, clampX(thing.x + c.e.facing * 40), 0, 0.4, 20, null));
               if (self.surprises() && to && to.alive && isCreature(to.def) && !HURT_VERBS[c.cmd.verb] && Math.abs(thing.x - to.x) < self.halfWidth(to) + 24) { to.face = "silly"; to.blinkUntil = self.time + 0.6; self.bubble(to, "Bonk.", 1.0, "small"); }
             }
             if (to && isCreature(to.def) && HURT_VERBS[c.cmd.verb]) { self.bubble(to, pick(HURT_LINES, self.random), 1.8); to.blinkUntil = self.time + 1.0; to.face = "surprised"; }
@@ -5157,6 +5494,7 @@
       }
       if (e.squeezedFrom !== undefined && !e.behind && e.pose !== "hide") { self.growTo(e, e.squeezedFrom, true); e.squeezedFrom = undefined; }
       if (e.fallUntil && self.time > e.fallUntil) { e.fallUntil = 0; if (e.pose === "fall") self.setPose(e, "stand"); }
+      if (e.manner && !(self.time < e.mannerUntil)) e.manner = null;
       if (e.bowUntil && self.time > e.bowUntil) { e.bowUntil = 0; if (e.pose === "bow") self.setPose(e, "stand"); }
       if (e.catchUntil && self.time > e.catchUntil) { e.catchUntil = 0; if (e.pose === "wave") self.setPose(e, "stand"); }
       if (e.stopUntil && self.time > e.stopUntil) { e.stopUntil = 0; if (e.pose === "stop") self.setPose(e, "stand"); }
@@ -5252,6 +5590,28 @@
   // ---------- surprises: twists on the things kids try first (D53, group 2) ----------
 
   // a task that runs fn(el, dt) every frame until it returns true
+  // D81: climbing down: the climbing pose, hand under hand down to the ground,
+  // at climbing speed, then standing at the foot of it
+  World.prototype.climbDownTask = function (e, cmd) {
+    var self = this, base = this.get(e.onTop), y0 = e.y || (base ? -this.seatHeight(base) : 0);
+    var speed = SPEED.climb * (cmd.speed || 1) * Math.sqrt(e.scale || 1);
+    var seconds = Math.max(0.4, -y0 / speed);
+    e.onTop = null; e.riding = null; e.inFlight = true;
+    self.setPose(e, "climb");
+    function done() { e.y = 0; e.inFlight = false; if (e.alive) self.setPose(e, "stand"); }
+    var task = this.timedTask(e, function (el, dt) {
+      if (!e.alive) { done(); return true; }
+      if (e.pose !== "climb") self.setPose(e, "climb");
+      e.phase += dt * speed / 14;
+      var k = Math.min(1, el / seconds);
+      e.y = y0 * (1 - k);
+      if (k >= 1) { done(); return true; }
+      return false;
+    });
+    task.onStop = done;
+    return task;
+  };
+
   World.prototype.timedTask = function (e, fn) {
     var self = this, t0 = this.time;
     return { e: e, keepOnRemove: true, update: function (dt) { return fn(self.time - t0, dt); } };

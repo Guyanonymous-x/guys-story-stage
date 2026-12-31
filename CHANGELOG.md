@@ -6,6 +6,21 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Richer movement and two things at once (D81, 2026-12-31). "while" and "as" play two
+  deeds of one doer on one body: "The dog jumps while it runs." hops as it runs, "The
+  boy waves as he walks." waves while walking, "The girl sings while dancing." sings
+  over the dance; deeds that both need the legs take turns. Manner shows for the whole
+  deed: quickly, slowly, carefully, happily, sadly, angrily, sleepily (new), proudly,
+  quietly and loudly lean, bounce, change the face and some the gait, with dust or a
+  short line; loudly makes words big and quietly small. "picks the box up", "puts it
+  down", "sets it down", "takes the hat off"; "drops it" drops what the doer holds;
+  "carries it home" and "rides home". A flying mount (dragon, rocket) flies up and lands
+  with its rider; new act verbs get on and get off ("gets down", "jumps off the horse").
+  "The cat climbs down." comes down in the climbing pose. A dropped thing falls faster
+  and faster and bounces twice; a kicked ball rolls and slows. New command fields
+  manner, volume and home (docs/03 section 1). Tests in tests/movement.test.js; examples
+  in docs/11 section 16.
+
 - Places as whole scenes (D74, 2026-12-31). A place phrase now sets the whole scene:
   "at the beach", "in the jungle", "in space", "under the sea", "on the farm", "The boy
   goes to the beach.", "At the beach, the boy jumps.", "The story is at the beach."
