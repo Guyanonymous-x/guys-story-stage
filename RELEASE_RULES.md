@@ -36,3 +36,12 @@ release. Nothing is released until Dave says release.
   poster and word list PDFs and the release notes attached, and the live page at
   https://guyanonymous-x.github.io/guys-story-stage/ is served from main.
 - R7. Plain characters only in every release file. No AI or Claude marks.
+- R8. No release with a new word pack until that pack's surprise
+  interactions are built and tested: the unexpected behaviours and special
+  effects from combining its words with the core words and with every
+  earlier pack's words, each with a test in tests/ and a line in
+  docs/11_special_sentences.md (Dave, 2026-12-31: "part of this process is
+  ensuring the new packs that the unexpected behaviors/special effects, etc
+  from word comingations using the new pack words, old pack words, base
+  words are all addded." "Which should be done eveytime new packs are added
+  before publishing").

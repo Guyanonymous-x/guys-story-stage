@@ -465,6 +465,19 @@ bottom of each day. Nothing here is undone without a newer entry.
   eats the mystery meat, the twins finish each other's sentences, the
   class pet cannot be seen until it is found, and the toddler says "MINE!".
 
+- D68. Surprise interactions are part of every pack, before publishing
+  (2026-12-31: "part of this process is ensuring the new packs that the
+  unexpected behaviors/special effects, etc from word comingations using
+  the new pack words, old pack words, base words are all addded." "Which
+  should be done eveytime new packs are added before publishing"). A new
+  pack is not ready for a release until the unexpected behaviours that
+  come from combining its words with the core words and with every
+  earlier pack's words are built, tested and listed in docs/11. Written
+  into CLAUDE.md (Vocabulary) and RELEASE_RULES.md (R8). Also 2026-12-31:
+  "after pack 5 get things tidied up and stop making new packs for now.
+  make sure everything is added correctly to the app, and that it gets
+  pushed, published, released, a live version etc.": packs 6 to 15 wait.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

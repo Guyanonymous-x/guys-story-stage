@@ -38,3 +38,8 @@ docs/05_decisions_log.md; add new ones there, dated, in Dave's words.
 - Natural colours stay natural: hair and skin words pick from natural
   palettes unless the child names a non-natural colour or says dyed or
   painted.
+- Every new word pack gets its surprise interactions before it is
+  published: the unexpected behaviours and special effects that come from
+  combining its words with the core words and with every earlier pack's
+  words, each with a test and a line in docs/11_special_sentences.md.
+  A pack without them is not ready for a release (Dave, 2026-12-31).

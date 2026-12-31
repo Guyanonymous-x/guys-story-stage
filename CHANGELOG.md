@@ -6,6 +6,10 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Rule: every new word pack gets its surprise interactions (its words combined with the
+  core words and every earlier pack's words) built, tested and listed in docs/11 before
+  it is published (D68, 2026-12-31). CLAUDE.md Vocabulary, RELEASE_RULES.md R8.
+
 - Word pack 5, Friends, family and school (D67, 2026-12-31). 78 nouns, 35 verbs and 46
   synonyms on top of the core: best friend, new kid, classmate, teammate, team captain,
   pen pal, bully, toddler, team, class, family, twin, twins, big sister, little brother,
