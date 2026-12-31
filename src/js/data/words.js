@@ -118,6 +118,8 @@
     backward: { dir: "back" }, here: { dir: "here" }, there: { dir: "there" },
     home: { home: true }, around: { dir: "around" }, inside: { dir: "inside" },
     outside: { dir: "outside" },
+    // D80: a side of the stage
+    "on the left": { side: "left" }, "on the right": { side: "right" },
     // time and order
     again: { repeat: true }, now: { order: "now" }, then: { order: "then" },
     suddenly: { cut: true }, first: { order: "first" }, next: { order: "next" },

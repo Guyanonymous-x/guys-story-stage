@@ -648,6 +648,44 @@ each shape.
 - The dog keeps jumping until the boy says stop. -- The boy says "stop" and
   the dog stops.
 
+## 15. Where things are (always on)
+
+Place words put things in a spot: on, in, under, behind, beside, between,
+and the sides of the stage. A thing that is new in the sentence starts
+there at once. One example of each shape.
+
+- A cat sits on the table. -- A table, and the cat sitting on top of it;
+  no walk over.
+- There is a bird on the roof. -- A house, and the bird on its roof. "the
+  roof of the school" is the school's roof.
+- A box is on a box. A box is on the box. -- Three boxes in a stack.
+- There are two cats on the box. -- Both cats on the box.
+- There is a cat in the box. -- The cat is inside the box at once.
+- A ball is between the boy and the girl. -- Right in the middle of them.
+- (A boy and a girl.) The cat stands between the boy and the girl. -- It
+  walks to the middle.
+- A bird is over the tree. -- It hovers above the tree.
+- A boy hides behind the tree. -- He starts out behind it.
+- The cat is at the bottom of the tree. -- On the ground beside the tree.
+- The dog is on the left. -- Over at the left side of the stage. "The cat
+  runs to the right." runs to the right side.
+- The cat stands on the right of the girl. -- Just to her right.
+- The cat stands on the box. -- Up on the box, and it stays there.
+- The boy sits under the tree. The cat sleeps in the box. -- In the shade
+  of the tree; curled up inside the box.
+- The boy puts the cup on the table, then the hat on the cup. -- He sets
+  the cup on the table, then the hat on the cup: the second part borrows
+  "puts".
+- The boy puts the ball in the box. -- Into the box, not on its lid.
+  "under the table" and "next to the tree" work the same way.
+- The cat jumps out of the box. -- Up and over the side, down beside it.
+  "jumps off the table" too.
+- (A cat on a box.) The boy picks up the box. -- The cat drops off with a
+  puff and says "Whoa!". Kicking the box does the same. "The box runs to
+  the tree." carries the cat along.
+- The cat is on the moon. -- Still the moon scene (section 11): a place
+  that is a whole scene switches the scene.
+
 ## Switching surprises off
 
 Settings has a Surprises checkbox. With it off, sections 4 to 9 give the

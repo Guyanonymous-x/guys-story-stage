@@ -273,7 +273,7 @@
                            by: 1, on: 1, onto: 1, upon: 1, in: 1, inside: 1, "in front of": 1, behind: 1, under: 1,
                            underneath: 1, beneath: 1, below: 1, over: 1, above: 1, through: 1, across: 1, around: 1,
                            up: 1, down: 1, past: 1, along: 1, between: 1, "out of": 1, off: 1, "away from": 1,
-                           "far from": 1, from: 1, "on top of": 1 };
+                           "far from": 1, from: 1, "on top of": 1, "left of": 1, "right of": 1, "bottom of": 1 };
   var TOGETHER_PREP = "with";
   var MORPH_VERBS = { "turn into": 1, become: 1, "change into": 1 };
   // "gets mad", "becomes sad", "turns red", "gets very big": with a describing word next,
@@ -1324,9 +1324,10 @@
       if (isComma(self.at(at))) at++;
       return { at: at, wait: wait, sudden: sudden, join: parallel ? "parallel" : "then" };
     }
-    var wait = 0, cutIn = false;
+    var wait = 0, cutIn = false, gapped = null;
     for (;;) {
-      var vp = this.parseVP();
+      var vp = gapped || this.parseVP();
+      gapped = null;
       if (!vp) break;
       clauses.push({ subjects: subjects, vp: vp, join: join, word: join ? this.joinWord : null, wait: wait, cutIn: cutIn });
       wait = 0; cutIn = false;
@@ -1379,9 +1380,33 @@
         if (more.length && (has(this.at(), "verb") || has(this.at(), "neg"))) { subjects = more; continue; }
         this.p = save2;
       }
-      if (!has(this.at(), "verb") && !has(this.at(), "neg")) { this.p = save; break; }
+      // D80: "..., then the hat on the cup": no verb of its own, so it borrows the one before
+      if (!has(this.at(), "verb") && !has(this.at(), "neg")) {
+        gapped = this.gapClause(clauses[clauses.length - 1].vp);
+        if (gapped) continue;
+        this.p = save; break;
+      }
     }
     return clauses;
+  };
+
+  // D80: gapping. "Put the cup on the table, then the hat on the cup." The part after the
+  // joiner is a thing and a place with no verb: read it with the verb of the part before.
+  // Only when the part before had a thing and a place too.
+  Parser.prototype.gapClause = function (prevVp) {
+    if (!prevVp || !prevVp.object || !prevVp.pps.length || prevVp.negated || !startsNP(this.at())) return null;
+    var verbTok = this.at(prevVp.start);
+    if (!verbTok || !has(verbTok, "verb")) return null;
+    var copy = {};
+    for (var key in verbTok) if (Object.prototype.hasOwnProperty.call(verbTok, key)) copy[key] = verbTok[key];
+    copy.gap = true;
+    var at = this.p;
+    this.T.splice(at, 0, copy);
+    var vp = this.parseVP();
+    if (vp && vp.object && vp.pps.length) return vp;
+    this.T.splice(at, 1);
+    this.p = at;
+    return null;
   };
 
   Parser.prototype.lastActor = function () {
@@ -1457,15 +1482,71 @@
     return { subjects: subjects, clauses: clauses };
   };
 
+  // D80: "A box is on the box.": in a place phrase, "the box" is another box than the one
+  // doing it, when there is one
+  Parser.prototype.resolvePlaceNP = function (np) {
+    if (!np.resolved && np.kind && np.det === "def" && !np.plural && !np.pronoun && !np.nameOf && !hasSpec(np) &&
+        !np.other && np.pick === undefined && !np.group && !np.anyKind) {
+      var doers = this.currentSubjects || [];
+      var mine = this.findKind(np);
+      if (mine && doers.indexOf(mine.id) >= 0) {
+        var another = this.allOfKind(np.kind).filter(function (e) { return doers.indexOf(e.id) < 0; })[0];
+        if (another) { this.touch(another); np.resolved = [another.id]; return np.resolved; }
+      }
+    }
+    return this.resolveNP(np);
+  };
+
+  // D80: a moving verb, one thing after it and a direction word before it: "up the tree"
+  var DIR_PLACES = { up: "up", down: "down", around: "around", inside: "into", outside: "outside" };
+  Parser.prototype.dirPlace = function (def, manner, objIds, dest) {
+    if (def.kind !== "move" || dest || objIds.length !== 1 || !DIR_PLACES[manner.dir]) return null;
+    return { target: objIds[0], prep: DIR_PLACES[manner.dir], all: objIds.slice() };
+  };
+
+  // D80: the spot a clause names: a place phrase, or a side of the stage
+  var STAY_PUT = { sit: 1, stand: 1, "lie down": 1, lie: 1, sleep: 1, hide: 1, kneel: 1, "sit down": 1, "stand up": 1, rest: 1, nap: 1 };
+  Parser.prototype.spotOf = function (dest, manner) {
+    if (dest) return dest.other ? { target: dest.target, prep: dest.prep, other: dest.other } : { target: dest.target, prep: dest.prep };
+    return manner.side ? { side: manner.side } : null;
+  };
+  // D80: a thing that first appears in this sentence starts at its spot (spawn { at }); false if it was here before
+  Parser.prototype.spawnAt = function (id, at) {
+    if (at.target === id || at.other === id) return false;
+    var sp = this.spawns.filter(function (s) { return s.type === "spawn" && s.id === id; })[0];
+    if (!sp) return false;
+    if (!sp.at) sp.at = at;
+    return true;
+  };
+  // D80: "There is a bird on the roof.", "There are two cats on the mat.": read as "A bird is on the roof."
+  var BE_WORDS = { is: 1, are: 1, was: 1, were: 1 };
+  Parser.prototype.thereIs = function () {
+    var T = this.T;
+    if (!T[0] || lowerRaw(T[0]) !== "there" || !T[1] || !BE_WORDS[lowerRaw(T[1])] || !startsNP(T[2])) return;
+    for (var q = 2; q < T.length; q++) {
+      var tok = T[q];
+      if (has(tok, "prep") || (has(tok, "adverb") && L.adverbs[tok.word] && L.adverbs[tok.word].side)) break;
+      if (has(tok, "quote") || (has(tok, "verb") && !has(tok, "noun") && !has(tok, "part") && !isAdjective(tok)) ||
+          (has(tok, "conj") && tok.word !== "and") || (has(tok, "punct") && !isComma(tok))) return;
+    }
+    if (q >= T.length || q === 2) return;
+    this.T = T.slice(2, q).concat([T[1]]).concat(T.slice(q));
+  };
+  function lowerRaw(tok) { return tok && tok.quote === undefined ? String(tok.raw || "").toLowerCase() : ""; }
+
   Parser.prototype.destinationFrom = function (vp) {
     var dest = null;
     var self = this;
     for (var i = 0; i < vp.pps.length; i++) {
       var pp = vp.pps[i];
       if (pp.prep === TOGETHER_PREP) continue;
-      var ids = this.resolveNP(pp.np);
+      var ids = this.resolvePlaceNP(pp.np);
       (pp.more || []).forEach(function (np) { ids = ids.concat(self.resolveNP(np)); });
-      if (!dest && destinationPreps[pp.prep] && ids.length) dest = { target: ids[0], prep: pp.prep, all: ids };
+      if (!dest && destinationPreps[pp.prep] && ids.length) {
+        dest = { target: ids[0], prep: pp.prep, all: ids };
+        // D80: "between the boy and the girl": one spot, midway between the two
+        if (pp.prep === "between" && ids.length > 1) { dest.other = ids[1]; dest.all = [ids[0]]; }
+      }
     }
     return dest;
   };
@@ -1487,6 +1568,7 @@
       if (d.speed) m.speed *= d.speed;
       if (d.face) m.face = d.face;
       if (d.dir) m.dir = d.dir;
+      if (d.side) m.side = d.side;   // D80: "on the left"
       if (d.repeat) m.repeat = d.repeat === true ? 1 : d.repeat;
       if (d.home) m.home = true;
       if (d.together) m.together = true;
@@ -1563,6 +1645,9 @@
     function otherOf(id) { return subjIds.filter(function (x) { return x !== id; })[0] || null; }
     var companions = this.companionsFrom(vp);
     var manner = this.mannerFrom(vp);
+    // D80: "climbs up the tree", "walks around the house", "goes down the hill": the direction word is the place
+    var placed = this.dirPlace(def, manner, objIds, dest);
+    if (placed) { dest = placed; objIds = []; }
     if (this.partial) return null;
     // D64: "The sun went down." / "The moon came up." change the sky instead of moving the sun
     var skyDir = def.kind === "move" && !dest && !objIds.length && this.allSky(subjIds) ? this.skyMove(subjIds, manner.dir) : null;
@@ -1586,9 +1671,10 @@
                subjIds.concat(compIds) : null;
     function moveCommand(id) {
       var to;
-      if (dest) to = { target: dest.target, prep: dest.prep };
+      if (dest) { to = { target: dest.target, prep: dest.prep }; if (dest.other) to.other = dest.other; }
       else if (reciprocal) to = { target: otherOf(id), prep: "to" };
       else if (objIds.length) to = { target: objIds[0], prep: "to" };
+      else if (manner.side) to = { side: manner.side };   // D80: "runs to the left"
       else if (manner.home) to = { home: true };
       else if (manner.here) to = { here: true };
       else to = { dir: manner.dir || "forward" };
@@ -1652,8 +1738,13 @@
         var target = reciprocal ? otherOf(id) : (objIds[0] || null);
         var other = null, prep = null;
         if (dest) {
-          if (!target) { target = dest.target; prep = dest.prep; }
+          if (!target) { target = dest.target; prep = dest.prep; if (dest.other) other = dest.other; }
           else { other = dest.target; prep = dest.prep; }
+        }
+        // D80: "A cat sits on the table.": a new thing starts in its spot; "The cat sits on the left.": it goes there first
+        if (STAY_PUT[vp.verb] && !vp.negated) {
+          var spot = self.spotOf(dest, manner);
+          if (spot && !self.spawnAt(id, spot) && spot.side) items.push({ type: "move", id: id, gait: "walk", to: spot, speed: manner.speed });
         }
         if (!target && compIds.length && !def.together) { target = compIds[0]; prep = TOGETHER_PREP; }
         if (def.needsObject && !target && !compIds.length) {
@@ -1690,7 +1781,9 @@
             else items.push({ type: "hold", id: id, target: oid });
           });
         }
-        if (dest && !feltAt) items.push({ type: "move", id: id, gait: "walk", to: { target: dest.target, prep: dest.prep }, speed: 1, instant: def.instant !== false });
+        // D80: "A ball is between the boy and the girl.": a new thing starts there; one already here goes there
+        var place = feltAt ? null : self.spotOf(dest, manner);
+        if (place && !vp.negated && !self.spawnAt(id, place)) items.push({ type: "move", id: id, gait: "walk", to: place, speed: 1, instant: def.instant !== false });
       }
     });
     // doing it together: the companions do the same thing
@@ -1764,6 +1857,7 @@
 
   Parser.prototype.run = function () {
     var self = this;
+    this.thereIs();
     // "A moment later, ...", "First, ...", "Meanwhile ...", "Suddenly ...": time words that start the sentence (D76)
     var leadAdvs = [], lt;
     while ((lt = this.at()) && has(lt, "adverb") && !isDegree(lt) && L.adverbs[lt.word] && !L.adverbs[lt.word].dir &&
@@ -2035,6 +2129,58 @@
     return { tokens: T, scenes: scenes };
   }
 
+  // D80: place phrases of more than one word become one token before parsing:
+  // "at the top of" -> on, "at the bottom of" -> bottom of, "to the left of" -> left of,
+  // "on the right" -> a side adverb, "on the roof (of the house)" -> on the house.
+  // Runs after findPlaces, so a scene phrase ("at the bottom of the sea") is already gone.
+  var SPACE_LEADS = { on: 1, to: 1, at: 1 };
+  var ROOF_WORDS = { roof: 1, rooftop: 1, rooftops: 1, roofs: 1 };
+  var ROOFED_KINDS = ["house", "school", "castle", "barn", "shed", "hut", "cabin", "church", "tower", "palace",
+                      "car", "bus", "truck", "van", "train", "tent"];
+  function spaceRaw(tok) { return tok && tok.quote === undefined ? String(tok.raw || "").toLowerCase() : ""; }
+  function spaceTok(word, classes, from) {
+    var raw = from.map(function (tok) { return tok.raw; }).join(" ");
+    return { word: word, classes: classes, raw: raw, start: from[0].start, end: from[from.length - 1].end,
+             possessive: false };
+  }
+  function roofedTok(ctx, roof) {
+    var ents = (ctx.entities || []).filter(function (ent) { return ent.alive !== false && ROOFED_KINDS.indexOf(ent.kind) >= 0; });
+    var kind = ents.length ? ents[ents.length - 1].kind : "house";
+    var tok = lookup(kind, null);
+    tok.raw = roof.raw; tok.start = roof.start; tok.end = roof.end; tok.capital = false;
+    return tok;
+  }
+  function spaceWords(T, ctx) {
+    var out = [];
+    for (var i = 0; i < T.length; i++) {
+      var w0 = spaceRaw(T[i]), w1 = spaceRaw(T[i + 1]), w2 = spaceRaw(T[i + 2]), w3 = spaceRaw(T[i + 3]);
+      // "on/at/to the top of", "at the bottom of", "on/to the left of", "on the right"
+      if (SPACE_LEADS[w0] && w1 === "the" && (w2 === "top" || w2 === "bottom") && w3 === "of") {
+        out.push(spaceTok(w2 === "top" ? "on" : "bottom of", ["prep"], T.slice(i, i + 4)));
+        i += 3; continue;
+      }
+      if (SPACE_LEADS[w0] && w1 === "the" && (w2 === "left" || w2 === "right")) {
+        if (w3 === "of") { out.push(spaceTok(w2 + " of", ["prep"], T.slice(i, i + 4))); i += 3; continue; }
+        out.push(spaceTok("on the " + w2, ["adverb"], T.slice(i, i + 3)));
+        i += 2; continue;
+      }
+      // "stands left of the girl"
+      if ((w0 === "left" || w0 === "right") && w1 === "of" && out.length && !has(out[out.length - 1], "det")) {
+        out.push(spaceTok(w0 + " of", ["prep"], T.slice(i, i + 2)));
+        i += 1; continue;
+      }
+      // "on the roof", "on the roof of the school": the roof is the house's top
+      var prev = out[out.length - 1], prev2 = out[out.length - 2];
+      if (ROOF_WORDS[w0] && prev && has(prev, "det") && prev2 && has(prev2, "prep")) {
+        if (w1 === "of" && T[i + 2]) { out.pop(); i += 1; continue; }
+        out.push(roofedTok(ctx, T[i]));
+        continue;
+      }
+      out.push(T[i]);
+    }
+    return out;
+  }
+
   function parse(text, ctx, options) {
     options = options || {};
     ctx = ctx || {};
@@ -2047,7 +2193,7 @@
     tokens = tokens.filter(function (t) { return !(has(t, "punct") && t.word !== ","); });
     // D74: a place phrase becomes scene { place } and leaves the sentence
     var places = findPlaces(tokens, ctx);
-    var parser = new Parser(places.tokens, ctx, options);
+    var parser = new Parser(spaceWords(places.tokens, ctx), ctx, options);
     var res = parser.run();
     if (places.scenes.length && !options.partial) {
       var scenes = places.scenes.map(function (place) { return { type: "scene", place: place }; });

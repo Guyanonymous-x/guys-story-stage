@@ -281,8 +281,61 @@
       if (def.party || def.bully || def.hardToFind || def.lunchLady) this.friendArrives(e);
       if (waterDweller(def, cmd.kind) && !this.underSea() && !this.entities.some(function (o) { return o.alive && o.def.water; })) this.running.push(this.wishForWaterTask(e));
     }
+    // D80: "A cat sits on the table.": a new thing starts in its spot, once what it is at is here too
+    if (cmd.at && JSON.stringify(cmd.at) !== e.placedKey) { e.placedKey = JSON.stringify(cmd.at); e.pendingAt = cmd.at; }
     this.applySpec(e, cmd);
+    this.placePending();
     return e;
+  };
+
+  // D80: a free spot on one side of the stage, a step further in for each thing already there
+  World.prototype.sideSpot = function (e, side) {
+    var self = this, x = side === "left" ? 120 : W - 120, step = side === "left" ? 70 : -70;
+    for (var k = 0; k < 5; k++) {
+      var taken = this.entities.some(function (o) { return o.alive && o !== e && !o.onTop && o.family !== "sky" && Math.abs(o.x - x) < 40 && !self.running.some(function (task) { return task.e === o; }); });
+      if (!taken) break;
+      x += step;
+    }
+    return x;
+  };
+
+  World.prototype.placePending = function () {
+    var self = this;
+    this.entities.forEach(function (ent) {
+      var at = ent.pendingAt;
+      if (!at || !ent.alive) return;
+      if (at.target && !(self.get(at.target) && self.get(at.target).alive)) return;
+      if (at.other && !(self.get(at.other) && self.get(at.other).alive)) return;
+      ent.pendingAt = null;
+      if (!self.running.some(function (task) { return task.e === ent; })) self.placeAt(ent, at);
+    });
+  };
+
+  // D80: put a thing straight into its spot: a side of the stage, on top of (the top of a
+  // stack), inside, under or behind, hovering over, between, or beside another thing
+  World.prototype.placeAt = function (e, at) {
+    if (at.side) { e.x = this.sideSpot(e, at.side); e.facing = at.side === "left" ? 1 : -1; return; }
+    var target = this.get(at.target);
+    if (!target || !target.alive || target === e) return;
+    var other = at.other ? this.get(at.other) : null;
+    var prep = at.prep;
+    if ((prep === "over" || prep === "above") && target.family !== "sky" && this.canFly(e)) {
+      e.x = target.x; e.y = -(this.height(target) + 30); e.hover = true; this.setPose(e, "fly"); return;
+    }
+    // on a stack of things: on the top thing (two cats on a box sit side by side on it, not on each other)
+    if (SETTLE_ON[prep] && target.family !== "sky") {
+      for (var guard = 0; guard < 20; guard++) {
+        var above = this.entities.filter(function (o) { return o.alive && o !== e && o.onTop === target.id && !isCreature(o.def); })[0];
+        if (!above) break;
+        target = above;
+      }
+    }
+    if (target === e) return;
+    if (!this.settleAt(e, target, prep)) {
+      var side = e.x >= target.x ? 1 : -1;
+      e.x = this.standingX(e, target, prep, side, other);
+    }
+    if (Math.abs(target.x - e.x) > 2) e.facing = target.x >= e.x ? 1 : -1;
   };
 
   // The same tone every time this thing appears, so a replay looks the same;
@@ -1074,19 +1127,48 @@
     this.rules = left;
   };
 
-  World.prototype.standingX = function (e, target, prep, side) {
+  World.prototype.standingX = function (e, target, prep, side, other) {
     var gap = this.halfWidth(target) + this.halfWidth(e) + 4;
-    if (prep === "on" || prep === "onto" || prep === "upon" || prep === "on top of" || prep === "in" || prep === "into" ||
+    // D80: between two things, on a side of a thing, far from it
+    if (prep === "between" && other && other.alive && other !== target) return (target.x + other.x) / 2;
+    if (prep === "left of") return clampX(target.x - gap);
+    if (prep === "right of") return clampX(target.x + gap);
+    if (prep === "far from") return target.x < W / 2 ? W - 60 : 60;
+    if (prep === "on" || prep === "onto" || prep === "upon" || prep === "on top of" || prep === "up" || prep === "in" || prep === "into" ||
         prep === "inside" || prep === "under" || prep === "underneath" || prep === "beneath" || prep === "below" ||
         prep === "over" || prep === "above") return target.x;
     // a thing in the sky is reached by standing under it
     if (target.family === "sky" && e.family !== "sky") return target.x;
-    if (prep === "through" || prep === "across" || prep === "past" || prep === "around" || prep === "along") return target.x + side * (gap + 30);
+    if (prep === "through" || prep === "across" || prep === "past" || prep === "around" || prep === "along" || prep === "down") return target.x + side * (gap + 30);
     if (prep === "behind") return target.x - target.facing * gap;
     if (prep === "in front of") return target.x + target.facing * gap;
-    if (prep === "away from" || prep === "far from") return clampX(target.x - side * 260);
+    if (prep === "away from") return clampX(target.x - side * 260);
     return target.x - side * gap;
   };
+
+  // D80: where a creature ends up when it stands, sits, lies or sleeps at a place:
+  // on top of it, inside it (a container), or under or behind it. True when it settled.
+  var SETTLE_ON = { on: 1, onto: 1, upon: 1, "on top of": 1, up: 1 };
+  var SETTLE_IN = { "in": 1, into: 1, inside: 1 };
+  var SETTLE_UNDER = { under: 1, underneath: 1, beneath: 1, below: 1, behind: 1 };
+  World.prototype.settleAt = function (e, target, prep) {
+    if (!target || target === e || !target.alive || !prep || e.riding || e.heldBy) return false;
+    if (target.family === "sky" || target.heldBy === e.id || target.onTop === e.id || target.heldBy) return false;
+    if (SETTLE_ON[prep]) { e.onTop = target.id; e.inside = null; e.behind = null; e.x = target.x; return true; }
+    if (SETTLE_IN[prep] && target.def.container) { e.inside = target.id; e.onTop = null; e.behind = null; e.x = target.x; return true; }
+    if (SETTLE_UNDER[prep]) {
+      e.onTop = null; e.inside = null; e.behind = target.id; e.y = 0;
+      e.x = prep === "behind" ? target.x - target.facing * this.halfWidth(target) * 0.5 : target.x;
+      return true;
+    }
+    return false;
+  };
+  function settling(effect) {
+    return {
+      begin: function (c) { if (c.cmd.prep) c.self.settleAt(c.e, c.target, c.cmd.prep); effect.begin(c); },
+      update: effect.update
+    };
+  }
 
   // Let go of a carried thing: it lands on the ground beside its carrier.
   World.prototype.release = function (e) {
@@ -1120,6 +1202,15 @@
   };
 
   // A thing in the air that nothing holds comes down.
+  // D80: what it stood on was carried or flung away: it drops from that height with a puff,
+  // and a creature says so. Gravity brings it down.
+  World.prototype.fallOffBase = function (e, base) {
+    e.onTop = null;
+    e.y = Math.min(e.y || 0, -this.seatHeight(base));
+    this.puff(e.x, G - 8);
+    if (isCreature(e.def)) { this.bubble(e, "Whoa!", 1.2); e.face = "surprised"; e.blinkUntil = this.time + 0.6; }
+  };
+
   World.prototype.gravity = function (e, dt) {
     if (e.heldBy || e.hover || e.inFlight || e.family === "sky" || e.onTop) return;
     if (e.y < 0) { e.y = Math.min(0, e.y + 420 * this.gravityScale() * dt); }
@@ -1170,6 +1261,7 @@
     var speed = (SPEED[gait] || 120) * (cmd.speed || 1) * (mover.quick || 1) * (mover.slow ? 0.6 : 1) * Math.sqrt(mover.scale);
     var target = cmd.to && cmd.to.target ? this.get(cmd.to.target) : null;
     var prep = cmd.to && cmd.to.prep;
+    var other = cmd.to && cmd.to.other ? this.get(cmd.to.other) : null;
     if (gait === "spin" && !target) {
       var spins = this.again(mover, "spin");
       if (spins >= 10) { this.endStreak(mover, "spin"); return this.drillTask(mover); }
@@ -1192,6 +1284,7 @@
       else if (isCreature(mover.def) && mover === e && !mover.heldBy) return this.wishForWaterTask(mover);
     }
     if (!target && cmd.to && cmd.to.here) goalX = W / 2;
+    if (!target && cmd.to && cmd.to.side) goalX = this.sideSpot(mover, cmd.to.side);   // D80
     if (!target && goalX === null) {
       if (dir === "away") goalX = mover.x > W / 2 ? W - 40 : 40;
       else if (dir === "back") goalX = mover.x - mover.facing * 160;
@@ -1235,10 +1328,10 @@
           if (fixedSide === null) {
             fixedSide = target.x >= mover.x ? 1 : -1;
             // stand on the side with room on the stage
-            var tryX = self.standingX(mover, target, prep, fixedSide);
+            var tryX = self.standingX(mover, target, prep, fixedSide, other);
             if (tryX < 30 || tryX > W - 30) fixedSide = -fixedSide;
           }
-          tx = self.standingX(mover, target, prep, fixedSide);
+          tx = self.standingX(mover, target, prep, fixedSide, other);
           task.goalX = tx;
         } else tx = goalX;
         // room beside the target when others already stand there
@@ -1275,7 +1368,7 @@
         if (Math.abs(dx) < 3) {
           mover.x = tx;
           mover.inFlight = false;
-          var onto = prep === "on" || prep === "onto" || prep === "upon" || prep === "on top of" || gait === "climb";
+          var onto = prep === "on" || prep === "onto" || prep === "upon" || prep === "on top of" || prep === "up" || gait === "climb";
           if (target && onto && target.family !== "sky" && target.onTop !== mover.id && target.heldBy !== mover.id) {
             if (gait === "climb" && !climbing) { climbing = true; self.setPose(mover, "climb"); mover.inFlight = true; mover.y = 0; return false; }
             mover.onTop = target.id;
@@ -1284,6 +1377,11 @@
           else if (!(prep === "in" || prep === "into")) mover.inside = null;
           if (target && (prep === "behind")) mover.behind = target.id;
           if (target && (prep === "under" || prep === "underneath" || prep === "beneath" || prep === "below") && target.family !== "sky") mover.behind = target.id;
+          // D80: a flyer over a thing hovers above it
+          if (target && (prep === "over" || prep === "above") && target.family !== "sky" && flies) {
+            mover.y = -(self.height(target) + 30); mover.hover = true; mover.inFlight = false;
+            self.setPose(mover, "fly"); return true;
+          }
           if (target && (prep === "over" || prep === "above") && target.family !== "sky" && !flies) {
             // jump over: land on the far side
             var farX = clampX(target.x + fixedSide * (self.halfWidth(target) + self.halfWidth(mover) + 6));
@@ -1381,6 +1479,13 @@
         var side = t.x >= c.e.x ? 1 : -1;
         c.landX = clampX(t.x + side * (c.self.halfWidth(t) + c.self.halfWidth(c.e) + 6));
         c.height = c.self.height(t) + 30;
+      } else if (t && (c.cmd.prep === "out of" || c.cmd.prep === "off")) {
+        // D80: "jumps out of the box", "jumps off the table": up and over the side, down beside it
+        var outSide = c.e.facing >= 0 ? 1 : -1;
+        if (t.x + outSide * 200 > W - 40 || t.x + outSide * 200 < 40) outSide = -outSide;
+        c.landX = clampX(t.x + outSide * (c.self.halfWidth(t) + c.self.halfWidth(c.e) + 6));
+        c.height = c.self.seatHeight(t) + 30;
+        c.e.inside = null; c.e.behind = null;
       } else if (t && (c.cmd.prep === "on" || c.cmd.prep === "onto" || c.cmd.prep === "into" || c.cmd.prep === "in")) {
         c.landX = t.x; c.height = c.self.seatHeight(t) + 40; c.landOn = t;
         if (c.cmd.prep === "into" || c.cmd.prep === "in") { c.landIn = t; c.landOn = null; }
@@ -1579,6 +1684,8 @@
       if (t && t !== c.e && c.self.surprises() && isCreature(t.def) && !t.heldBy && t.onTop !== c.e.id && c.self.halfWidth(t) < c.self.halfWidth(c.e) * 0.6) {
         c.scoot = t; c.self.setPose(c.e, "sit"); return;
       }
+      // D80: "sits under the tree", "sits behind the box": not on top of it
+      if (t && SETTLE_UNDER[c.cmd.prep] && c.self.settleAt(c.e, t, c.cmd.prep)) { c.self.setPose(c.e, "sit"); return; }
       if (t && t !== c.e && (c.cmd.prep === "on" || c.cmd.prep === "onto" || c.cmd.prep === "in" || c.cmd.prep === "upon" || t.def.sittable || t.family === "prop" || t.family === "scenery" || t.family === "vehicle" || t.family === "quadruped") && t.family !== "sky" && t.onTop !== c.e.id && t.heldBy !== c.e.id) {
         c.e.onTop = t.id; c.e.x = t.x;
         // something far too wide for a little chair: it will not hold
@@ -1615,9 +1722,13 @@
       return el > 0.4;
     }
   };
-  EFFECTS.stand = { begin: function (c) { c.e.onTop = c.e.riding ? c.e.onTop : null; c.e.riding = null; c.self.setPose(c.e, "stand"); }, update: function (c, el) { return el > 0.3; } };
-  EFFECTS["lie down"] = stayPose("lieDown", 0.6);
-  EFFECTS.kneel = stayPose("kneel", 0.6);
+  // D80: "The cat stands on the box.": it stays up there; "stands under the tree": under it
+  EFFECTS.stand = { begin: function (c) {
+    if (!c.e.riding && c.cmd.prep && c.self.settleAt(c.e, c.target, c.cmd.prep)) { c.self.setPose(c.e, "stand"); return; }
+    c.e.onTop = c.e.riding ? c.e.onTop : null; c.e.riding = null; c.self.setPose(c.e, "stand");
+  }, update: function (c, el) { return el > 0.3; } };
+  EFFECTS["lie down"] = settling(stayPose("lieDown", 0.6));
+  EFFECTS.kneel = settling(stayPose("kneel", 0.6));
   EFFECTS.bow = simplePose("bow", 1.1);
   EFFECTS.turn = { begin: function (c) { c.e.facing = c.cmd.dir === "left" ? -1 : c.cmd.dir === "right" ? 1 : -c.e.facing; }, update: function (c, el) { return el > 0.3; } };
   EFFECTS["turn around"] = EFFECTS.turn;
@@ -1672,6 +1783,7 @@
   };
   EFFECTS.sleep = {
     begin: function (c) {
+      if (c.cmd.prep) c.self.settleAt(c.e, c.target, c.cmd.prep);   // D80: "sleeps in the box"
       c.self.setPose(c.e, "sleep"); c.e.face = "neutral";
       var naps = c.self.again(c.e, "sleep");
       if (naps >= 2 && naps < 10) { var zs = ""; for (var i = 0; i < naps; i++) zs += "z"; c.self.bubble(c.e, zs, 1.6, "thought"); }
@@ -3098,6 +3210,9 @@
   // "The builder places the block on the stone block.": fetch the block (or
   // what is held), carry it to the base, and set it on the top of the pile;
   // blocks stacked on blocks grow into a tower
+  // D80: where "put" sets a thing other than on top: in a container, under or behind, beside
+  var PUT_BESIDE = { "in": 1, into: 1, inside: 1, under: 1, underneath: 1, beneath: 1, below: 1, behind: 1,
+                     "next to": 1, beside: 1, by: 1, near: 1, "left of": 1, "right of": 1, "in front of": 1 };
   EFFECTS.place = {
     begin: function (c) {
       var e = c.e, self = c.self, t = c.target;
@@ -3132,8 +3247,15 @@
       if (!c.did) {
         c.did = true;
         self.release(e); thing.heldBy = null; e.held = null;
-        thing.y = 0; thing.inside = null;
-        if (c.onto && c.onto.alive && c.onto !== thing) {
+        thing.y = 0; thing.inside = null; thing.behind = null;
+        var putPrep = c.cmd.prep;
+        if (c.onto && c.onto.alive && c.onto !== thing && PUT_BESIDE[putPrep]) {
+          // D80: "puts the ball in the box", "under the table", "next to the tree"
+          thing.onTop = null;
+          if ((putPrep === "in" || putPrep === "into" || putPrep === "inside") && c.onto.def.container) { thing.inside = c.onto.id; thing.x = c.onto.x; }
+          else if (putPrep === "under" || putPrep === "underneath" || putPrep === "beneath" || putPrep === "below" || putPrep === "behind") { thing.behind = c.onto.id; thing.x = c.onto.x; }
+          else thing.x = clampX(self.standingX(thing, c.onto, putPrep, e.x < c.onto.x ? 1 : -1));
+        } else if (c.onto && c.onto.alive && c.onto !== thing) {
           var top = self.topOfStack(c.onto);
           if (top === thing) top = c.onto;
           thing.onTop = top.id; thing.x = top.x; thing.facing = top.facing;
@@ -4635,7 +4757,9 @@
     if (goesThere && !NO_APPROACH[effectName] && this.needsApproach(e, target) && !(target.heldBy === e.id) && !e.riding) {
       var p = cmd.prep;
       if (p === "on" || p === "onto" || p === "over" || p === "into" || p === "in" || p === "across" || p === "through") p = "to";
-      approach = this.makeMove(e, { gait: cmd.speed > 1.5 ? "run" : "walk", to: { target: target.id, prep: p || "to" }, speed: cmd.speed });
+      var to = { target: target.id, prep: p || "to" };
+      if (p === "between" && other) to.other = other.id; // D80: midway between the two
+      approach = this.makeMove(e, { gait: cmd.speed > 1.5 ? "run" : "walk", to: to, speed: cmd.speed });
     }
     var phase = approach ? "approach" : "act";
     var t0 = null;
@@ -5184,6 +5308,8 @@
       if (e.onTop) {
         var base = self.get(e.onTop);
         if (!base || base.heldBy === e.id || base.onTop === e.id) { e.onTop = null; e.riding = null; }
+        // D80: a stack falls when what is under it is picked up, thrown or kicked away
+        else if (!e.riding && !isCreature(base.def) && base.family !== "vehicle" && ((base.heldBy && base.heldBy !== e.id) || base.inFlight)) self.fallOffBase(e, base);
         else { e.x = base.x + (e.sway || 0) * 0.3; e.facing = MOVE_POSES[base.pose] ? base.facing : e.facing; }
       }
       if (e.inside) { var box = self.get(e.inside); if (box) e.x = box.x; }

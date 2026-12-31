@@ -152,6 +152,8 @@ push, pull, open, close, lift, dig, plant, water, build, break, fix, paint,
 wash, cut
   - pick up X: X attaches to the hand; carry moves with it; put down /
     drop releases (drop bounces)
+  - put X on/in/under/next to Y (D80): fetch X and set it there; things put
+    on things stack, and fall off when the one under them is carried away
   - give X to Y: X moves from hand to hand
   - throw X at/to Y: arc, Y catches if told to, else it lands
   - kick X: X flies off in an arc
@@ -335,7 +337,7 @@ with black wheels" splits by part the same way as clothes.
 
 ------------------------------------------------------------------------
 
-## 4. ADVERBS (46)
+## 4. ADVERBS (48)
 
 ### Manner (16) - change speed, posture and face during an action
 quickly, fast, slowly, quietly, loudly, happily, sadly, angrily, carefully,
@@ -344,7 +346,8 @@ politely (a little bow first)
 
 ### Direction and place (14) - tell a move where to go without a noun
 up, down, left, right, away, back, forward, backward, here, there, home,
-around, inside, outside
+around, inside, outside, on the left, on the right (D80: a side of the
+stage, "The dog is on the left.", "The cat runs to the right.")
 
 ### Time and order (14) - sequence the story
 again, now, then, suddenly (a jump cut and a sting), first, next, finally,
@@ -378,6 +381,12 @@ geometry (must be close enough, nothing in the way, the box must have room).
 to, at, by, in, into, on, onto, out of, off, under, over, behind,
 in front of, next to, beside, between, through, across, around, up, down,
 with, toward, away from, near, far from, past, along
+
+D80 adds longer place phrases made of these words: on top of, at the top
+of (on), at the bottom of (beside it, on the ground), on the left of, to
+the left of, on the right of, to the right of (left of, right of), and
+"the roof" or "the roof of the school" (on the house or the school).
+"between the boy and the girl" is one spot midway.
 
 ------------------------------------------------------------------------
 

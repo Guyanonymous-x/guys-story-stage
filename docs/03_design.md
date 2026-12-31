@@ -66,6 +66,30 @@ the sentence (a second place in one sentence plays at its end):
   - the moon only with on, onto, to and into ("looks at the moon" is the sky)
   - a place word before a thing is not a place ("the beach ball")
 
+Where things are (D80) adds these fields:
+
+    spawn  { id, kind, at: { target, prep: "on", other? } }   (starts there: no walk over)
+    spawn  { id, kind, at: { side: "left" } }                 (a side of the stage)
+    move   { id, to: { side: "right" } }                      ("runs to the right")
+    move   { id, to: { target, prep: "between", other } }     (midway between the two)
+    act    { id, verb: "stand", target, prep: "between", other }
+
+at is where a thing that is new in this sentence starts: "A cat sits on
+the table.", "There is a bird on the roof.", "A ball is between the boy and
+the girl." The world places it once the target (and other) exist: on top
+(on a stack of things, top first), inside a container, under or behind,
+hovering over (a flyer), beside, on a side of the thing, or between two.
+side is left or right: 120 from that edge, and 70 further in for each
+thing already there. Place words the parser makes from longer phrases:
+"on top of", "at the top of" -> on; "at the bottom of" -> bottom of (beside
+it, on the ground); "on/to the left of" -> left of, and right of; "on the
+left" with no "of" is the side of the stage; "the roof" is the newest
+roofed thing (a house if there is none), "the roof of the school" is the
+school. Gapping: "Put the cup on the table, then the hat on the cup." reads
+the second part with the verb of the first. A thing that stands on another
+falls off when that one is picked up, thrown or kicked; a base that moves by
+itself (or a vehicle) carries it along.
+
 Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.
 

@@ -106,6 +106,8 @@
 
   act("pick up", "1", "pick up", OBJECT);
   act("put down", "1", "put down");
+  // D80: "puts the cup on the table": fetch it and set it there (stacks on a thing)
+  act("put", "1", "place", OBJECT);
   act("hold", "K", "hold", OBJECT);
   act("put on", "K", "put on", OBJECT);
   act("take off", "K", "take off", OBJECT);
@@ -310,7 +312,7 @@
   forms("glow", ["lit"]);
   forms("drop", ["lost"]);
   forms("build", ["made"]);
-  forms("put down", ["put"]);
+  forms("put", ["puts", "putting"]);
   forms("call", ["rang"]);
   forms("rise", ["rose", "risen", "rising"]);
   forms("set", ["setting"]);
