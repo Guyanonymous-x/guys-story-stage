@@ -497,6 +497,13 @@
     var spec = L.pronouns[word] || {};
     var all = this.known();
     var out = [];
+    if (spec.thing && !spec.plural) {
+      var doers = this.currentSubjects || [];
+      var others = all.filter(function (e) { return !e.person && doers.indexOf(e.id) < 0; });
+      var plain = others.filter(function (e) { return !creatureLike(e); })[0];
+      if (plain) return [plain];
+      if (others.length) return [others[0]];
+    }
     if (spec.me || word === "i" || word === "me") {
       var me = all.filter(function (e) { return e.isMe; })[0];
       return me ? [me] : "me";
@@ -774,11 +781,35 @@
     }
     if (startsNP(this.at())) {
       var o = this.parseNP("outer");
-      if (o) vp.object = o;
+      if (o) { vp.object = o; vp.objects = this.moreNPs(); }
     }
     // "paints the fence red", "makes the dog big"
     this.collectAdjectives(vp);
     return this.finishVP(vp);
+  };
+
+  // "the apple and orange", "the girl and the boy": more things joined to a
+  // noun phrase with "and". A thing followed by a verb starts a new clause
+  // instead ("... the apple and the dog runs"), so it is left alone.
+  Parser.prototype.moreNPs = function (inSubject) {
+    var more = [];
+    for (;;) {
+      var joiner = this.at();
+      if (!joiner || !startsNP(this.at(this.p + 1))) break;
+      var byComma = isComma(joiner);
+      if (!byComma && !(joiner.word === "and" && has(joiner, "conj"))) break;
+      var save = this.p;
+      this.p++;
+      var np = this.parseNP("outer");
+      if (!np) { this.p = save; break; }
+      var next = this.at();
+      // a comma only joins a list that goes on: "the boy, the girl and the dog"
+      if (byComma && !(next && (isComma(next) || (next.word === "and" && has(next, "conj"))) && startsNP(this.at(this.p + 1)))) { this.p = save; break; }
+      // a thing followed by its own verb is a new clause, not one more thing
+      if (!inSubject && (has(next, "verb") || has(next, "neg"))) { this.p = save; break; }
+      more.push(np);
+    }
+    return more;
   };
 
   Parser.prototype.finishVP = function (vp) {
@@ -788,7 +819,7 @@
       this.p++;
       if (!has(t, "prep")) { vp.advs.push(t.word); continue; }
       var o2 = this.parseNP("outer");
-      if (o2) vp.pps.push({ prep: t.word, np: o2 });
+      if (o2) vp.pps.push({ prep: t.word, np: o2, more: this.moreNPs() });
       else {
         // a bare direction: "goes up", "falls down", "runs away"
         if (L.adverbs[t.word] && L.adverbs[t.word].dir) { vp.advs.push(t.word); continue; }
@@ -809,15 +840,8 @@
     var subj = this.parseNP("outer");
     if (!subj) return subjects;
     subjects.push(subj);
-    // "the boy and the dog ...": a group subject
-    while (this.at() && this.at().word === "and" && startsNP(this.at(this.p + 1))) {
-      var save = this.p;
-      this.p++;
-      var more = this.parseNP("outer");
-      if (!more) { this.p = save; break; }
-      subjects.push(more);
-    }
-    return subjects;
+    // "the boy and the dog ...", "the boy, the girl and the dog ...": a group subject
+    return subjects.concat(this.moreNPs(true));
   };
 
   // subject? verb-phrase (joiner subject? verb-phrase)*
@@ -827,7 +851,8 @@
     for (;;) {
       var vp = this.parseVP();
       if (!vp) break;
-      clauses.push({ subjects: subjects, vp: vp, join: join });
+      clauses.push({ subjects: subjects, vp: vp, join: join, word: join ? this.joinWord : null });
+      this.joinWord = null;
       if (isComma(this.at()) && has(this.at(this.p + 1), "conj")) this.p++;
       var t = this.at();
       // "When the dog barks, the cat jumps.": a comma and a new subject carry on
@@ -835,13 +860,17 @@
         var saveC = this.p;
         this.p++;
         var moreC = this.parseSubjects();
-        if (moreC.length && (has(this.at(), "verb") || has(this.at(), "neg"))) { subjects = moreC; join = "then"; continue; }
+        if (moreC.length && (has(this.at(), "verb") || has(this.at(), "neg"))) { subjects = moreC; join = "then"; this.joinWord = ","; continue; }
         this.p = saveC;
       }
       if (!t || !has(t, "conj")) break;
       var save = this.p;
       join = JOIN[t.word] || "then";
+      this.joinWord = t.word;
       this.p++;
+      // "and then the girl kicks it", "and, then": the second joiner says the same
+      if (isComma(this.at()) && has(this.at(this.p + 1), "conj")) this.p++;
+      if (this.at() && has(this.at(), "conj") && (this.at().word === "then" || this.at().word === "and")) { join = "then"; this.p++; }
       if (startsNP(this.at())) {
         var save2 = this.p;
         var more = this.parseSubjects();
@@ -928,10 +957,12 @@
 
   Parser.prototype.destinationFrom = function (vp) {
     var dest = null;
+    var self = this;
     for (var i = 0; i < vp.pps.length; i++) {
       var pp = vp.pps[i];
       if (pp.prep === TOGETHER_PREP) continue;
       var ids = this.resolveNP(pp.np);
+      (pp.more || []).forEach(function (np) { ids = ids.concat(self.resolveNP(np)); });
       if (!dest && destinationPreps[pp.prep] && ids.length) dest = { target: ids[0], prep: pp.prep, all: ids };
     }
     return dest;
@@ -941,7 +972,8 @@
     var out = [];
     var self = this;
     vp.pps.forEach(function (pp) {
-      if (pp.prep === TOGETHER_PREP) self.resolveNP(pp.np).forEach(function (id) { out.push(id); });
+      if (pp.prep !== TOGETHER_PREP) return;
+      [pp.np].concat(pp.more || []).forEach(function (np) { self.resolveNP(np).forEach(function (id) { out.push(id); }); });
     });
     return out;
   };
@@ -993,8 +1025,12 @@
     // weather: "It rains." "It gets dark." "The sun shines."
     var sceneOnly = def.kind === "scene" && clause.subjects.length === 1 && clause.subjects[0].pronoun === "it";
     if (!sceneOnly) clause.subjects.forEach(function (np) { subjIds = subjIds.concat(self.resolveNP(np)); });
+    this.currentSubjects = subjIds;
     var objIds = vp.object ? this.resolveNP(vp.object) : [];
+    (vp.objects || []).forEach(function (np) { objIds = objIds.concat(self.resolveNP(np)); });
     var dest = this.destinationFrom(vp);
+    clause.actorIds = subjIds.slice();
+    clause.targetIds = objIds.concat(dest ? dest.all : []);
     var companions = this.companionsFrom(vp);
     var manner = this.mannerFrom(vp);
     if (this.partial) return null;
@@ -1075,6 +1111,10 @@
         if (compIds.length) cmd.with = compIds.slice();
         items.push(cmd);
         if (objIds.length > 1) objIds.slice(1).forEach(function (oid) { items.push(actCommand(id, oid, other, prep)); });
+        // "throws the ball at the girl and the boy", "says hello to the girl and the dog": once to each
+        if (dest && dest.all.length > 1) dest.all.slice(1).forEach(function (did) {
+          items.push(other ? actCommand(id, target, did, prep) : actCommand(id, did, null, prep));
+        });
       } else if (def.kind === "be") {
         // "gets mad at the boy", "is angry with the dog": a feeling aimed at someone is shown to them,
         // not a walk over to them (D46)
@@ -1112,10 +1152,25 @@
     }
     var block = items.length > 1 ? { type: "parallel", items: items } : items[0];
     var out = [block];
+    // "walks to the tree and the house": one place after the other
+    if (def.kind === "move" && dest && dest.all.length > 1 && !vp.negated) {
+      dest.all.slice(1).forEach(function (did) {
+        var legs = subjIds.concat(compIds).map(function (id) { var leg = moveCommand(id); leg.to = { target: did, prep: dest.prep }; return leg; });
+        out.push(legs.length > 1 ? { type: "parallel", items: legs } : legs[0]);
+      });
+    }
     for (var r = 0; r < manner.repeat; r++) out.push(JSON.parse(JSON.stringify(block)));
     return out;
   };
 
+  function shares(listA, listB) { return (listA || []).some(function (id) { return (listB || []).indexOf(id) >= 0; }); }
+  // the second clause is a reaction when its actors were acted on in the
+  // first (or act back on the first's actors) and nobody acts in both
+  function reacts(prev, next) {
+    if (!prev || !prev.actorIds || !next.actorIds) return false;
+    if (shares(prev.actorIds, next.actorIds)) return false;
+    return shares(prev.targetIds, next.actorIds) || shares(next.targetIds, prev.actorIds);
+  }
   function firstCommand(block) { return block.type === "parallel" ? block.items[0] : block; }
   function asItems(block) { return block.type === "parallel" ? block.items : [block]; }
 
@@ -1130,6 +1185,9 @@
       var out = self.emitClause(c);
       if (!out) return;
       var join = i === 0 ? null : (c.join || "then");
+      // "The girl chases the boy and the boy runs away.": the one acted on
+      // reacts at the same time, so "and" plays both together
+      if (join === "then" && c.word === "and" && reacts(sentence.clauses[i - 1], c)) join = "parallel";
       if (!join || !lastLen) { blocks = blocks.concat(out); lastLen = out.length; return; }
       var prevBlocks = blocks.splice(blocks.length - lastLen, lastLen);
       if (join === "parallel") {

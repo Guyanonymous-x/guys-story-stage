@@ -268,6 +268,19 @@ bottom of each day. Nothing here is undone without a newer entry.
   regardless of the switch. Built that way by the voice session in
   release 1.1.0; Dave confirmed it when asked after the release.
 
+- D50. Chaining with "and" (2026-12-30: "And add functionality to chaing
+  two sentences together or objects together with and. The boy ate the
+  apple and orange. The boy ate the apple and he threw the orange at the
+  girl.", "And if something like... The girl chased the boy and the boy
+  ran away. it would do both at the same time.", "basically expanding the
+  grammar and combinations that are understood."). "and" and commas join
+  things as well as sentences: a deed with two things after it is done to
+  both at once, once to each listener or target after a preposition, one
+  place after the other for a walk. Two sentences joined with "and" where
+  the second is the answer to the first (one's doer is the other's target)
+  play at the same time; unrelated ones still take turns. Treated as a
+  wider grammar with a test for each shape, not three one-off fixes.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

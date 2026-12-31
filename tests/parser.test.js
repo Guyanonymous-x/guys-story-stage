@@ -283,3 +283,110 @@ test("becomes sad, gets very big, turns red: changes, while gets the rock still 
   var r4 = parse("The boy gets the rock.", c);
   assert.strictEqual(r4.actions[0].verb, "pick up");
 });
+
+// "and" chains things and sentences (D50)
+
+function flat(r) {
+  var out = [];
+  r.actions.forEach(function (a) { if (a.type === "parallel") out = out.concat(a.items); else out.push(a); });
+  return out;
+}
+
+test("and between two things: the boy ate the apple and orange eats both at once (D50)", function () {
+  var r = parse("The boy ate the apple and orange.");
+  assert.deepStrictEqual(kinds(r), ["boy", "apple", "orange"]);
+  assert.strictEqual(r.actions.length, 1);
+  assert.strictEqual(r.actions[0].type, "parallel");
+  var targets = r.actions[0].items.map(function (i) { return i.target; });
+  assert.deepStrictEqual(targets, [spawnsOf(r)[1].id, spawnsOf(r)[2].id]);
+});
+
+test("a comma list of things: the apple, the orange and the banana (D50)", function () {
+  var r = parse("The boy eats the apple, the orange and the banana.");
+  assert.deepStrictEqual(kinds(r), ["boy", "apple", "orange", "banana"]);
+  assert.strictEqual(flat(r).filter(function (a) { return a.verb === "eat"; }).length, 3);
+});
+
+test("a comma list of doers: the boy, the girl and the dog dance together (D50)", function () {
+  var r = parse("The boy, the girl and the dog dance.");
+  assert.deepStrictEqual(kinds(r), ["boy", "girl", "dog"]);
+  assert.strictEqual(r.actions[0].type, "parallel");
+  assert.strictEqual(r.actions[0].items.length, 3);
+});
+
+test("and the dog runs is a new sentence, not one more thing eaten (D50)", function () {
+  var r = parse("The boy eats the apple and the dog runs.");
+  assert.strictEqual(r.actions.length, 2);
+  assert.strictEqual(r.actions[0].verb, "eat");
+  assert.strictEqual(r.actions[1].gait, "run");
+});
+
+test("throws the ball at the girl and the dog: once at each (D50)", function () {
+  var r = parse("The boy throws the ball at the girl and the dog.");
+  assert.deepStrictEqual(kinds(r), ["boy", "ball", "girl", "dog"]);
+  var throws = flat(r).filter(function (a) { return a.verb === "throw"; });
+  assert.strictEqual(throws.length, 2);
+  assert.deepStrictEqual(throws.map(function (a) { return a.other; }), [spawnsOf(r)[2].id, spawnsOf(r)[3].id]);
+});
+
+test("says hello to the girl and the dog: once to each (D50)", function () {
+  var r = parse("The boy says hello to the girl and the dog.");
+  var says = flat(r).filter(function (a) { return a.verb === "say"; });
+  assert.strictEqual(says.length, 2);
+  assert.notStrictEqual(says[0].target, says[1].target);
+});
+
+test("walks to the tree and the house: one place after the other (D50)", function () {
+  var r = parse("The boy walks to the tree and the house.");
+  assert.strictEqual(r.actions.length, 2);
+  assert.strictEqual(r.actions[0].to.target, spawnsOf(r)[1].id);
+  assert.strictEqual(r.actions[1].to.target, spawnsOf(r)[2].id);
+});
+
+test("the girl chased the boy and the boy ran away: both at the same time (D50)", function () {
+  var r = parse("The girl chased the boy and the boy ran away.");
+  assert.strictEqual(r.actions.length, 1);
+  assert.strictEqual(r.actions[0].type, "parallel");
+  assert.strictEqual(r.actions[0].items[0].verb, "chase");
+  assert.strictEqual(r.actions[0].items[1].to.dir, "away");
+});
+
+test("the boy hugs the girl and the girl smiles: a deed and its answer play together (D50)", function () {
+  var r = parse("The boy hugs the girl and the girl smiles.");
+  assert.strictEqual(r.actions.length, 1);
+  assert.strictEqual(r.actions[0].type, "parallel");
+});
+
+test("unrelated sentences joined with and still take turns (D50)", function () {
+  var r = parse("The boy eats the apple and he throws the orange at the girl.");
+  assert.strictEqual(r.actions.length, 2);
+  assert.strictEqual(r.actions[0].verb, "eat");
+  assert.strictEqual(r.actions[1].verb, "throw");
+});
+
+test("and then: the boy kicks the ball and then the girl kicks it (D50)", function () {
+  var r = parse("The boy kicks the ball and then the girl kicks it.");
+  assert.deepStrictEqual(r.unknown, []);
+  assert.strictEqual(r.actions.length, 2);
+  assert.strictEqual(r.actions[1].verb, "kick");
+  assert.strictEqual(r.actions[1].target, spawnsOf(r)[1].id);
+  var r2 = parse("The boy runs and then jumps.");
+  assert.strictEqual(r2.actions.length, 2);
+  assert.strictEqual(r2.actions[1].verb, "jump");
+});
+
+test("it is the thing, never the one doing the deed: the dog catches the ball (D50)", function () {
+  var r = parse("The boy throws the ball and the dog catches it.");
+  var catches = flat(r).filter(function (a) { return a.verb === "catch"; })[0];
+  assert.strictEqual(catches.id, spawnsOf(r)[2].id);
+  assert.strictEqual(catches.target, spawnsOf(r)[1].id);
+  var r2 = parse("The ball rolls and the dog chases it.");
+  var chase = flat(r2).filter(function (a) { return a.verb === "chase"; })[0];
+  assert.strictEqual(chase.target, spawnsOf(r2)[0].id);
+});
+
+test("wearing a red hat and blue shoes is still one outfit, not two deeds (D50)", function () {
+  var r = parse("The girl is wearing a red hat and blue shoes.");
+  assert.deepStrictEqual(r.unknown, []);
+  assert.ok(r.actions.every(function (a) { return a.type !== "parallel"; }));
+});

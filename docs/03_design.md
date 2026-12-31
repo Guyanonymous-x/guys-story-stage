@@ -82,6 +82,20 @@ a second producer of the same commands.
 - Compound sentences with and, then, but, so, because, while, until,
   when, if. "and" between two subjects makes a group; between two verbs
   makes a sequence.
+- "and" and commas chain things as well as sentences (D50). Between two
+  things after a verb ("ate the apple and orange", "the apple, the orange
+  and the banana") the deed is done to each at once; after a preposition
+  ("throws the ball at the girl and the dog", "says hello to the girl and
+  the dog") it is done once to each; after a movement ("walks to the tree
+  and the house") the places come one after the other. Comma lists work
+  for doers too ("the boy, the girl and the dog dance"). "and then" is
+  one joiner. A thing followed by its own verb starts a new sentence.
+- Two sentences joined with "and" where the second answers the first
+  (the doer of one is the target of the other: "the girl chased the boy
+  and the boy ran away", "the boy hugs the girl and the girl smiles")
+  play at the same time; other pairs take turns.
+- "it" is the thing, never the one doing the deed: in "the dog chases it"
+  it is whatever else is on stage, a plain thing before a creature.
 - Imperatives are allowed ("Run, dog!") and address the last named actor.
 - Pronouns resolve to the most recent matching entity in the given-list
   (gender, number, person or animal or thing). "It" never resolves to a

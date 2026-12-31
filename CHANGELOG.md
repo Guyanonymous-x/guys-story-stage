@@ -6,6 +6,22 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Chaining with "and" and commas. "The boy ate the apple and
+  orange." eats both at once; "the apple, the orange and the banana" and
+  "the boy, the girl and the dog" are lists; "throws the ball at the girl
+  and the dog" and "says hello to the girl and the dog" happen once to
+  each; "walks to the tree and the house" goes to one place after the
+  other; "and then" works as one joiner. Two sentences joined with "and"
+  where the second answers the first ("The girl chased the boy and the boy
+  ran away.") now play at the same time instead of one after the other;
+  unrelated pairs still take turns. "it" no longer points at the one doing
+  the deed ("the dog catches it" is the ball). Decision D50, thirteen new
+  parser tests, grammar note in docs/03 section 3. (Dave: "And add
+  functionality to chaing two sentences together or objects together with
+  and.", "The girl chased the boy and the boy ran away. it would do both at
+  the same time.", "basically expanding the grammar and combinations that
+  are understood.")
+
 - 2026-12-31: Decision D49 logged in docs/05: character voices follow the
   "Read the story aloud" switch; word click and long press read regardless.
 
