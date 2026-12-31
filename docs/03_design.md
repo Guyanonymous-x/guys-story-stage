@@ -45,7 +45,11 @@ a second producer of the same commands.
    family, optional text to speech reading each finished sentence.
 8. Story: the list of sentences and the commands they produced, saved as
    one JSON file; replay runs the commands again. Export to video, GIF
-   and a picture book come from replay.
+   and a picture book come from replay. Print (header button) puts the
+   stage picture as it is at that moment and the story's lines on one
+   sheet, with a line for the child's name; the picture is the canvas's
+   PNG, the lines shrink in steps as the story gets longer (22 pt up to
+   six lines, 18 to twelve, 14 to twenty, then 11).
 9. Settings for parents and teachers: strict grammar on or off, the OUCH
    rule, word wall by grade, open layer on or off (later).
 

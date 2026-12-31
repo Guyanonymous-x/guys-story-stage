@@ -30,6 +30,7 @@ require(path.join(__dirname, "fakeCanvas.js"));
   "ui/speech.js",
   "ui/sound.js",
   "ui/exporter.js",
+  "ui/printer.js",
   "ui/modes.js",
   "ui/start.js"
 ].forEach(function (file) {

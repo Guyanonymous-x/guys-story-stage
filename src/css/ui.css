@@ -146,7 +146,28 @@ body.highContrast select:focus-visible { outline: 4px solid #b30000; }
   body.printingWall #printWall { display: block !important; position: static; left: auto; top: auto; }
 }
 
-/* printing: the story, large */
+/* printing the story and the stage picture: one sheet, built by printer.js */
+#printStory { display: none; }
+#printStory, #printStory * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+#printStory .printStoryPage { color: #111111; font-family: "Century Gothic", "Trebuchet MS", Verdana, "Segoe UI", Arial, sans-serif;
+  padding: 0.5in; }
+#printStory .printStoryTitle { display: flex; align-items: baseline; justify-content: space-between; gap: 0.3in; margin: 0 0 0.15in 0; }
+#printStory .printStoryTitle h1 { font-size: 24pt; margin: 0; color: #1c4f7a; }
+#printStory .printStoryTitle p { font-size: 14pt; margin: 0; }
+#printStory .printStoryName { display: inline-block; width: 2.6in; border-bottom: 1.5px solid #111111; vertical-align: baseline; }
+#printStory .printStoryPicture { display: block; width: 100%; height: auto; border: 2px solid #c9c2b4; border-radius: 0.12in;
+  break-inside: avoid; page-break-inside: avoid; }
+#printStory .printStoryLines { margin: 0.2in 0 0 0; padding-left: 0.4in; line-height: 1.5; }
+#printStory .printStoryLines li { padding: 0.02in 0; break-inside: avoid; page-break-inside: avoid; }
+#printStory .printStoryEmpty { font-size: 16pt; margin: 0.3in 0; }
+#printStory .printStoryFoot { font-size: 9pt; color: #555555; margin: 0.3in 0 0 0; text-align: right; }
+@media print {
+  body.printingStory > *:not(#printStory) { display: none !important; }
+  body.printingStory { background: #ffffff; margin: 0; padding: 0; }
+  body.printingStory #printStory { display: block !important; }
+}
+
+/* printing: the story, large (Ctrl+P with no Print button) */
 @media print {
   header .tools, canvas, .wall, .uiBar, .uiDialog, .uiBackdrop, .inputRow, .hint, #nameRow,
   #storyList li button.small { display: none !important; }

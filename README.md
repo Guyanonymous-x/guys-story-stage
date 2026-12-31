@@ -38,8 +38,9 @@ public settings. Version 1.1.0, released 2026-12-31. See CHANGELOG.md.
 - Three ways to play: write your own, take turns with the computer, or
   watch a story the computer makes. Edit or delete any line and the
   story replays. Play the whole story again. Save it as a picture, a
-  GIF, a video or a picture book PDF. Read it aloud. Print the word bank
-  on two letter sheets or one tabloid sheet.
+  GIF, a video or a picture book PDF. Read it aloud. Print the story
+  with the stage picture on one sheet, with a line for the child's name.
+  Print the word bank on two letter sheets or one tabloid sheet.
 - Settings for parents and teachers: strict mode (only the words on the
   wall), grade band, read-aloud, microphone, sounds, big text, high
   contrast, and whether the cartoon gulp is allowed.

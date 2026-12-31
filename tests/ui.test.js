@@ -211,3 +211,32 @@ test("the word bank prints as posters: two letter sheets or one tabloid sheet", 
   assert.strictEqual(wall.pageStyle("letter"), "@page { size: 11in 8.5in; margin: 0; }");
   assert.strictEqual(wall.pageStyle("tabloid"), "@page { size: 17in 11in; margin: 0; }");
 });
+
+test("printing the story puts the stage picture and every line on one sheet", function () {
+  var printer = SM.ui.printer;
+  var lines = ["The boy walks.", "The dog <barks> & \"runs\".", "The cat sleeps."];
+  var html = printer.printHtml("data:image/png;base64,AAAA", lines, "My story");
+  assert.strictEqual((html.match(/class="printStoryPage"/g) || []).length, 1, "one sheet");
+  assert.ok(html.indexOf("<img class=\"printStoryPicture\" src=\"data:image/png;base64,AAAA\"") > 0, "the stage picture");
+  assert.strictEqual((html.match(/<li>/g) || []).length, 3, "every line printed once");
+  assert.ok(html.indexOf("<li>The dog &lt;barks&gt; &amp; &quot;runs&quot;.</li>") > 0, "lines are escaped");
+  assert.ok(html.indexOf("font-size:22pt") > 0, "a short story prints in big letters");
+  assert.ok(html.indexOf("printStoryName") > 0, "a line for the child's name");
+  // the letters shrink in steps as the story grows
+  assert.strictEqual(printer.fontPt(6), 22);
+  assert.strictEqual(printer.fontPt(7), 18);
+  assert.strictEqual(printer.fontPt(12), 18);
+  assert.strictEqual(printer.fontPt(13), 14);
+  assert.strictEqual(printer.fontPt(20), 14);
+  assert.strictEqual(printer.fontPt(21), 11);
+  var long = [];
+  for (var i = 0; i < 15; i++) long.push("Line " + i + ".");
+  assert.ok(printer.printHtml("", long, "My story").indexOf("font-size:14pt") > 0, "fifteen lines print smaller");
+  // no picture, no story: still a sheet with a note
+  var empty = printer.printHtml("", [], "My story");
+  assert.ok(empty.indexOf("<img") < 0, "no picture when there is none");
+  assert.ok(empty.indexOf("No story yet") > 0, "a note instead of lines");
+  var css = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "css", "ui.css"), "utf8");
+  assert.ok(css.indexOf("body.printingStory > *:not(#printStory) { display: none !important; }") > 0, "only the sheet is on the paper");
+  assert.ok(css.indexOf("body.printingStory #printStory { display: block !important; }") > 0, "the sheet shows on paper");
+});

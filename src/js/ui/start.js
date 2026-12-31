@@ -4,7 +4,7 @@
   var SM = globalThis.SM = globalThis.SM || {};
   SM.ui = SM.ui || {};
 
-  var ORDER = ["settings", "wall", "speech", "sound", "modes", "exporter"];
+  var ORDER = ["settings", "wall", "speech", "sound", "modes", "exporter", "printer"];
   var live = null;
   var started = false;
 

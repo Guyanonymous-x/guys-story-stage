@@ -6,6 +6,14 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Print button in the header: one sheet with the stage
+  picture as it is at that moment, the story under it in big letters
+  (smaller in steps as the story gets longer) and a line for the child's
+  name; a story with no lines yet prints the picture with a note. New
+  page piece src/js/ui/printer.js, styles in ui.css, tests in
+  tests/ui.test.js (D56). (Dave: "we also need a way for kids to print
+  their story and the scene on the stage.")
+
 - 2026-12-30: Surprises, part three: keep-doing-it rewards (docs/10 group
   15, D53) and towers (D54). The same shape as eating: a character that
   does the same thing in sentence after sentence builds toward a pay-off
