@@ -6,6 +6,32 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Surprises, things kids try first (group 2 of the candidate
+  list, all 16, behind the Surprises switch): the dog that jumps on the
+  bed bounces three times and gets a pillow on its head; the cat that
+  climbs the tree looks down, says "Meow?" and slides back down the
+  trunk; a ball thrown to a dog comes back and is dropped at the
+  thrower's feet with "Again!"; a horse (any four-legged mount) rears
+  with its sound before it goes and kicks up dust as it runs; the dragon
+  gets three fiery hiccups after a meal; the robot dances like a robot,
+  snapping from side to side with sparks, then spins right round; a
+  person who hugs the frog turns it into a prince, who bows and says
+  thank you; anything too tall to hide under a thing squeezes itself
+  small to fit and grows back when it comes out; a hug for someone sad
+  is a slow rock that lifts the face by steps, with one heart; a chased
+  creature that reaches the edge stops, the chaser skids past, and the
+  chase runs the other way ("My turn!"); the ladder a climber reaches the
+  top of wobbles, tips slowly over and sets the climber down with "Oof!";
+  a painted animal shakes and the painter's shirt gets the paint ("Hey!");
+  a four-legged digger goes right down into its hole and comes up wearing
+  a hat it found; a ball thrown or kicked into water splashes in and a
+  frog comes up holding it over its head; fire breathed on someone makes
+  them hot (red glow, steam, "Hot! Hot! Hot!"), run about and dive into
+  the nearest water, or cool where they stand; a big beast (bear, horse,
+  dragon) sitting on a chair cracks it over ("CRACK!" then "Oops.") and
+  ends up sitting on the floor. A near miss with a thrown thing gets a
+  "Bonk." Tests in tests/twists.test.js. (Dave's pick: "Kids try first
+  (group 2)".)
 - 2026-12-30: Words in play: Settings gets a "Words in play..." button
   that opens a checklist of every word the stage understands right now,
   the core words by wall group (Things, Doing, Looks, Feelings, How,

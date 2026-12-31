@@ -212,7 +212,14 @@ same idea gives every quadruped its colour, pattern and ears.
   habit that fits it (tail-chasing, washing, a fly to flick or catch,
   preening, peeking, dreaming, snoring). A habit is a task flagged habit,
   never counted as busy, cancelled by the next command. The sleeping
-  cat's one open eye is a per-frame rule, not a task.
+  cat's one open eye is a per-frame rule, not a task. Twists on the
+  things kids try first (candidate list group 2) hang off the ordinary
+  effects: a check at the end or start of jump, climb, ride, sit, hide,
+  throw, dig, paint, eat, roar (breathe fire), hug, dance and the chase
+  follow rule pushes a follow-on task (World.bedBounceTask, catTreeTask,
+  fetchTask, hiccupTask, frogPrinceTask, turnTablesTask, ladderTipTask,
+  hotTask, frogFromPond) built with World.timedTask(entity, fn). The
+  ordinary effect stays exactly as it was with Surprises off.
 - Weather and time change the backdrop and add particles; wind blows hats
   off; rain makes puddles; night makes the stars come out.
 

@@ -59,6 +59,18 @@ The ordinary sentences a child aged 5 to 10 types early and expects to look
 good. Each says what the stage does today and one twist to make it better than
 the generic animation. These are the first rewards, so they matter most.
 
+Built 2026-12-30 (CHANGELOG, tests/twists.test.js), all 16, with these
+narrowings for now: kissing stays out of the vocabulary (D22), so the
+princess hugs the frog and the hug does the magic; the squeezed hider
+stays small under the bed with no toes poking out, and grows back when
+it comes out; the painter's whole shirt takes the paint rather than
+spots; the digging dog comes up in a hat, not boots, since four-legged
+figures draw no shoes; the robot spins whole rather than head only; the
+chair tips over cracked rather than breaking into pieces, since nothing
+draws a broken chair; the dragon hiccups after any meal, not only cake;
+the fetched ball is dropped at the thrower's feet rather than put in
+the hand.
+
 - "The dog jumps on the bed." Today: a jump arc, lands standing on the bed.
   Twist (funny): the bed is springy: the dog bounces three times, smaller each
   time, and the pillow flies off and lands on its head. Needs: repeat bounce,

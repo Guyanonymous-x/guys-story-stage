@@ -626,8 +626,14 @@
       gr.addColorStop(0, "rgba(255,235,120,0.55)"); gr.addColorStop(1, "rgba(255,235,120,0)");
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, -world.height(e) / 2, world.height(e) * 0.8, 0, Math.PI * 2); ctx.fill();
     }
+    if (e.state && e.state.hot) {
+      // hot from dragon fire: a red glow
+      var hg = ctx.createRadialGradient(0, -world.height(e) / 2, 4, 0, -world.height(e) / 2, world.height(e) * 0.8);
+      hg.addColorStop(0, "rgba(255,90,40,0.5)"); hg.addColorStop(1, "rgba(255,90,40,0)");
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, -world.height(e) / 2, world.height(e) * 0.8, 0, Math.PI * 2); ctx.fill();
+    }
     if (e.sway) ctx.translate(e.sway * e.facing, 0);
-    if (e.spin && (e.pose === "roll" || e.pose === "spin")) {
+    if (e.spin && (e.pose === "roll" || e.pose === "spin" || e.tipping)) {
       var cy = -world.height(e) / 2 + (e.y || 0);
       ctx.translate(0, cy); ctx.rotate(e.spin * Math.PI / 180 * e.facing); ctx.translate(0, -cy);
     }

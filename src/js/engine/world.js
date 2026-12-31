@@ -1009,7 +1009,12 @@
           var topY = -(self.seatHeight(target));
           mover.y = Math.max(topY, mover.y - speed * 1.2 * dt);
           mover.phase += dt * 6;
-          if (mover.y <= topY + 0.5) { mover.y = 0; mover.onTop = target.id; self.setPose(mover, "stand"); mover.inFlight = false; return true; }
+          if (mover.y <= topY + 0.5) {
+            mover.y = 0; mover.onTop = target.id; self.setPose(mover, "stand"); mover.inFlight = false;
+            if (self.surprises() && CATS[mover.kind] && target.kind === "tree") self.running.push(self.catTreeTask(mover, target));
+            else if (self.surprises() && target.kind === "ladder" && isCreature(mover.def)) self.running.push(self.ladderTipTask(mover, target));
+            return true;
+          }
           return false;
         }
         if (Math.abs(dx) < 3) {
@@ -1135,7 +1140,10 @@
       c.e.y = -4 * c.height * k * (1 - k);
       if (k >= 1) {
         c.e.y = 0; c.e.inFlight = false;
-        if (c.landOn && c.landOn.alive) c.e.onTop = c.landOn.id;
+        if (c.landOn && c.landOn.alive) {
+          c.e.onTop = c.landOn.id;
+          if (c.landOn.kind === "bed" && isCreature(c.e.def) && c.self.surprises()) { c.self.running.push(c.self.bedBounceTask(c.e, c.landOn)); return true; }
+        }
         if (c.landIn && c.landIn.alive) {
           if (c.landIn.def.water) { c.self.setPose(c.e, c.self.canSwim(c.e) ? "swim" : "stand"); c.e.state.wet = true; c.self.spray("drop", c.e.x, G - 10, 8, 40, 60); return true; }
           if (c.landIn.def.container) c.e.inside = c.landIn.id;
@@ -1210,6 +1218,16 @@
       if (c.done) return true;
       c.e.facing = c.mount.e.facing;
       if (c.e.pose !== "ride") c.self.setPose(c.e, "ride");
+      var mount = c.mount.e;
+      if (c.self.surprises() && mount.family === "quadruped") {
+        if (el < 0.5) {
+          // the horse rears up before it goes
+          if (mount.pose !== "jump") c.self.setPose(mount, "jump");
+          if (!c.reared) { c.reared = true; c.self.bubble(mount, mount.def.sound ? mount.def.sound + "!" : "Whoa!", 1.0, "big"); }
+          return false;
+        }
+        if (Math.floor(el / 0.3) !== Math.floor((el - dt) / 0.3)) c.self.puff(mount.x - mount.facing * c.self.halfWidth(mount) * 0.6, G - 6);
+      }
       return c.mount.update(dt);
     }
   };
@@ -1285,10 +1303,25 @@
       var t = c.target;
       if (t && t !== c.e && (c.cmd.prep === "on" || c.cmd.prep === "onto" || c.cmd.prep === "in" || c.cmd.prep === "upon" || t.def.sittable || t.family === "prop" || t.family === "scenery" || t.family === "vehicle" || t.family === "quadruped") && t.family !== "sky" && t.onTop !== c.e.id && t.heldBy !== c.e.id) {
         c.e.onTop = t.id; c.e.x = t.x;
+        // something far too wide for a little chair: it will not hold
+        if (c.self.surprises() && t.def.sittable && t.family === "prop" && c.e.family === "quadruped" && (c.e.def.size || 1) * c.e.scale >= 1.4) c.crack = t;
       }
       c.self.setPose(c.e, "sit");
     },
-    update: function (c, el) { return el > 0.4; }
+    update: function (c, el) {
+      if (c.crack) {
+        var t = c.crack, e = c.e, self = c.self;
+        if (el > 0.4 && !c.cracked) {
+          c.cracked = true;
+          t.state.broken = true; self.setPose(t, "lieDown"); t.x = clampX(t.x + e.facing * (self.halfWidth(e) + self.halfWidth(t)));
+          e.onTop = null; e.y = 0; e.face = "surprised";
+          self.puff(e.x, G - 10); self.sting("thud"); self.bubble(e, "CRACK!", 0.9, "big");
+        }
+        if (el > 1.3 && !c.oops) { c.oops = true; e.face = "silly"; self.bubble(e, "Oops.", 1.2); }
+        return el > 2.2;
+      }
+      return el > 0.4;
+    }
   };
   EFFECTS.stand = { begin: function (c) { c.e.onTop = c.e.riding ? c.e.onTop : null; c.e.riding = null; c.self.setPose(c.e, "stand"); }, update: function (c, el) { return el > 0.3; } };
   EFFECTS["lie down"] = stayPose("lieDown", 0.6);
@@ -1326,11 +1359,24 @@
       var t = c.target || c.self.nearest(c.e, function (o) { return o.family === "scenery" || o.def.container || o.family === "vehicle" || (o.family === "prop" && c.self.height(o) > c.self.height(c.e) * 0.5); });
       if (t && t !== c.e) {
         if ((c.cmd.prep === "in" || c.cmd.prep === "into" || c.cmd.prep === "inside") && t.def.container) { c.e.inside = t.id; c.e.x = t.x; }
+        else if (c.self.surprises() && c.cmd.prep === "under" && isCreature(c.e.def) && c.self.height(c.e) > c.self.height(t) * 1.2) {
+          // far too big to fit under there: it squeezes itself down until it does, and grows back when it comes out
+          c.squeeze = t; c.e.x = t.x; c.scale0 = c.e.scale; c.e.squeezedFrom = c.e.scale;
+          c.fit = c.e.scale * c.self.height(t) / c.self.height(c.e) * 0.9;
+        }
         else { c.e.behind = t.id; c.e.x = t.x + (c.cmd.prep === "under" ? 0 : -t.facing * c.self.halfWidth(t) * 0.5); }
       }
       c.self.setPose(c.e, "hide");
     },
-    update: function (c, el) { return el > 0.6; }
+    update: function (c, el) {
+      if (c.squeeze) {
+        var k = Math.min(1, el / 1.2);
+        c.e.scale = lerp(c.scale0, c.fit, k);
+        if (k >= 1 && !c.e.behind && c.squeeze.alive) { c.e.behind = c.squeeze.id; c.self.puff(c.e.x, G - 10); c.self.bubble(c.e, "eep", 1.0, "small"); }
+        return el > 1.8;
+      }
+      return el > 0.6;
+    }
   };
   EFFECTS.sleep = {
     begin: function (c) {
@@ -1491,14 +1537,26 @@
           if (thing.heldBy === c.e.id) { c.e.held = null; thing.heldBy = null; thing.overhead = false; }
           var flings = self.again(c.e, "fling " + thing.id);
           var landX = to ? clampX(to.x - (to.x >= c.e.x ? 1 : -1) * (self.halfWidth(to) + self.halfWidth(thing) + 4)) : clampX(c.e.x + c.e.facing * 220 * (1 + 0.15 * (flings - 1)));
+          if (to && to.def.water) landX = to.x;
           var y0 = thing.heldY !== undefined ? thing.heldY - G : -20;
           thing.heldY = undefined; thing.y = y0; thing.onTop = null;
           if (flings >= 10) { self.endStreak(c.e, "fling " + thing.id); self.running.push(self.satelliteTask(thing, c.e)); }
           else
           { var caught = to && isCreature(to.def) && !HURT_VERBS[c.cmd.verb];
           self.running.push(self.arcTask(thing, landX, 0, 0.7, height, function () {
-            if (caught && to.alive && thing.alive && self.random() < 0.7) { self.attach(to, thing); to.face = "happy"; self.setPose(to, "wave"); to.catchUntil = self.time + 0.6; }
-            else { self.puff(thing.x, G - 8); if (thing.kind === "ball") self.running.push(self.arcTask(thing, clampX(thing.x + c.e.facing * 40), 0, 0.4, 20, null)); }
+            if (to && to.def.water && to.alive) {
+              // into the pond: a splash, and a frog comes up with it
+              thing.state.wet = true; self.spray("drop", thing.x, G - 10, 10, 40, 70);
+              if (self.surprises() && L.nouns.frog) self.frogFromPond(to, thing);
+            }
+            else if (caught && to.alive && thing.alive && self.random() < 0.7) {
+              self.attach(to, thing); to.face = "happy"; self.setPose(to, "wave"); to.catchUntil = self.time + 0.6;
+              if (self.surprises() && to.family === "quadruped" && thing.kind === "ball" && c.e.alive) self.running.push(self.fetchTask(to, thing, c.e));
+            }
+            else {
+              self.puff(thing.x, G - 8); if (thing.kind === "ball") self.running.push(self.arcTask(thing, clampX(thing.x + c.e.facing * 40), 0, 0.4, 20, null));
+              if (self.surprises() && to && to.alive && isCreature(to.def) && !HURT_VERBS[c.cmd.verb] && Math.abs(thing.x - to.x) < self.halfWidth(to) + 24) { to.face = "silly"; to.blinkUntil = self.time + 0.6; self.bubble(to, "Bonk.", 1.0, "small"); }
+            }
             if (to && isCreature(to.def) && HURT_VERBS[c.cmd.verb]) { self.bubble(to, pick(HURT_LINES, self.random), 1.8); to.blinkUntil = self.time + 1.0; to.face = "surprised"; }
           })); }
         }
@@ -1602,6 +1660,20 @@
         // dig up X: it comes out of the ground
         c.up = true; c.target.x = c.spot; c.target.y = 0; c.target.state.planted = false; c.target.hidden = false; c.self.puff(c.spot, G - 10);
       }
+      if (c.e.family === "quadruped" && !c.target && c.self.surprises()) {
+        // a dog digs with its whole self: down it goes, and up it comes wearing a hat it found down there
+        if (el > 0.5 && el < 1.3) { c.e.sunk = Math.min(0.8, (el - 0.5) / 0.8 * 0.8); if (Math.floor(el * 10) !== Math.floor((el - 1 / 60) * 10)) c.self.spray("dirt", c.e.x, G - 4, 3, c.self.halfWidth(c.e), 50); }
+        else if (el >= 1.3 && el < 1.7) { c.e.sunk = 0.8 * (1 - (el - 1.3) / 0.4); }
+        else if (el >= 1.7 && !c.found) {
+          c.found = true; c.e.sunk = 0; c.self.puff(c.e.x, G - 10); c.e.face = "happy";
+          if (L.nouns.hat && !(c.e.specs.hat && c.e.specs.hat.present)) {
+            var hat = c.self.spawn({ type: "spawn", id: "hat_" + (c.self.order++), kind: "hat", parts: {}, scale: 1 });
+            if (hat) { hat.x = c.e.x; c.self.putOn(c.e, hat); c.self.bubble(c.e, "Look!", 1.2); }
+          }
+        }
+        if (el > 2.4) { c.e.sunk = 0; c.self.setPose(c.e, "stand"); return true; }
+        return false;
+      }
       if (el > 1.6) { c.self.setPose(c.e, "stand"); return true; }
       return false;
     }
@@ -1673,8 +1745,22 @@
       t.specs[part] = { colour: colour, shade: c.cmd.shade, painted: true };
       c.self.recolour(t);
       c.self.spray("paint", t.x, G - c.self.height(t) * 0.6, 8, c.self.halfWidth(t) * 1.5, 20);
+      if (c.self.surprises() && d.animal && c.e.def.person) { c.shake = t; c.colour = colour; c.shade = c.cmd.shade; }
     },
-    update: function (c, el) { if (el > 1.3) { c.self.setPose(c.e, "stand"); return true; } return false; }
+    update: function (c, el) {
+      if (c.shake && c.shake.alive) {
+        // a wet painted animal does what animals do: shakes, and the painter wears the paint too
+        if (el > 0.7 && !c.shook) {
+          c.shook = true; c.shakeT = el;
+          c.self.spray("paint", c.e.x, G - c.self.height(c.e) * 0.6, 10, c.self.halfWidth(c.e) * 2, 30);
+          c.e.specs.shirt = { colour: c.colour, shade: c.shade, painted: true }; c.self.recolour(c.e);
+          c.e.face = "surprised"; c.self.bubble(c.e, "Hey!", 1.2);
+        }
+        if (c.shook) { var sk = el - c.shakeT; c.shake.sway = sk < 0.5 ? Math.sin(sk * 40) * 5 : 0; }
+      }
+      if (el > 1.3) { if (c.shake) c.shake.sway = 0; c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
   };
   EFFECTS.wash = {
     begin: function (c) {
@@ -1740,6 +1826,7 @@
           self.setPose(e, "stand");
           e.face = c.protectedOne ? "sad" : "happy";
           if (c.fedAgain) self.fedAgain(e);
+          if (self.surprises() && e.kind === "dragon" && kind === "eat" && !c.protectedOne) self.running.push(self.hiccupTask(e));
           return true;
         }
         return false;
@@ -1844,6 +1931,21 @@
     };
   }
   Object.keys(SOUND_VERBS).forEach(function (v) { EFFECTS[v] = soundEffect(SOUND_VERBS[v]); });
+  // "The dragon breathes fire on the knight.": the knight gets hot, runs about
+  // steaming, and dives into the nearest water, or cools off where it stands.
+  (function () {
+    var roar = EFFECTS.roar;
+    EFFECTS.roar = {
+      begin: function (c) {
+        roar.begin(c);
+        if (c.cmd.verb === "breathe fire" && c.target && c.target !== c.e && isCreature(c.target.def) && c.self.surprises()) {
+          c.self.spray("spark", c.e.x + c.e.facing * c.self.halfWidth(c.e), G - c.self.height(c.e) * 0.8, 8, 20, 30);
+          c.self.running.push(c.self.hotTask(c.target));
+        }
+      },
+      update: roar.update
+    };
+  })();
 
   // ---------- with others ----------
 
@@ -1857,7 +1959,8 @@
         if (Math.abs(t.x - e.x) < 2) t.facing = -e.facing;
         self.setPose(t, "hug");
       }
-      t.face = "happy";
+      c.comfort = self.surprises() && t.face === "sad";
+      t.face = c.comfort ? "sad" : "happy";
       var hugs = self.again(e, "hug " + t.id);
       if (hugs >= 3) { e.face = hugs >= 5 ? "silly" : "surprised"; t.face = e.face; }
       if (hugs >= 10) { self.endStreak(e, "hug " + t.id); c.floatAway = true; }
@@ -1866,9 +1969,19 @@
     },
     update: function (c, el) {
       if (c.done) return true;
-      if (el > 1.4) {
+      if (c.comfort) {
+        // comforting someone sad takes a little longer: a slow rock, and the sad face lifts by steps
+        c.e.sway = Math.sin(el * 3) * 4;
+        if (el > 0.6 && c.target.face === "sad") c.target.face = "neutral";
+        if (el > 1.3 && c.target.face === "neutral") c.target.face = "happy";
+      }
+      if (el > (c.comfort ? 2.2 : 1.4)) {
+        c.e.sway = 0;
         if (c.floatAway && c.target.alive) { c.self.running.push(c.self.floatTask(c.e, c.target)); return true; }
-        c.self.setPose(c.e, "stand"); c.e.face = "happy"; if (c.target.alive && c.target.pose === "hug") c.self.setPose(c.target, "stand"); return true;
+        c.self.setPose(c.e, "stand"); c.e.face = "happy"; if (c.target.alive && c.target.pose === "hug") c.self.setPose(c.target, "stand");
+        if (c.comfort && c.target.alive) c.self.spray("heart", (c.e.x + c.target.x) / 2, G - c.self.height(c.e), 1, 4, 12);
+        if (c.self.surprises() && c.target.alive && c.target.kind === "frog" && c.e.def.person && L.nouns.prince) c.self.running.push(c.self.frogPrinceTask(c.e, c.target));
+        return true;
       }
       return false;
     }
@@ -2213,8 +2326,23 @@
   };
   EFFECTS.wiggle = simplePose("dance", 1.2);
   EFFECTS.dance = {
-    begin: function (c) { c.self.setPose(c.e, "dance"); if (c.target && c.target !== c.e) { c.e.facing = c.target.x >= c.e.x ? 1 : -1; } },
-    update: function (c, el) { if (el > 2.0) { c.self.setPose(c.e, "stand"); return true; } return false; }
+    begin: function (c) { c.self.setPose(c.e, "dance"); if (c.target && c.target !== c.e) { c.e.facing = c.target.x >= c.e.x ? 1 : -1; } c.robot = c.self.surprises() && c.e.kind === "robot"; },
+    update: function (c, el) {
+      if (c.robot) {
+        // the robot dances like a robot: snaps from side to side with sparks, and spins right round at the end
+        if (el < 1.7) {
+          var step = Math.floor(el / 0.25);
+          c.e.sway = (step % 2 ? 1 : -1) * 12 * c.e.scale;
+          if (step !== c.lastStep) { c.lastStep = step; c.self.spray("spark", c.e.x, G - c.self.height(c.e) * 0.9, 3, 20, 30); if (step % 2) c.self.sting("step"); }
+        } else {
+          c.e.sway = 0;
+          if (c.e.pose !== "spin") { c.self.setPose(c.e, "spin"); c.e.spin = 0; }
+          c.e.spin = Math.min(360, (el - 1.7) / 0.3 * 360);
+        }
+      }
+      if (el > 2.0) { c.e.sway = 0; c.e.spin = 0; c.self.setPose(c.e, "stand"); return true; }
+      return false;
+    }
   };
   EFFECTS.stopped = {
     begin: function () { },
@@ -2514,6 +2642,7 @@
         e.wide = lerp(e.wide || 1, e.wideTo, Math.min(1, dt * 4));
         if (Math.abs(e.wide - e.wideTo) < 0.005) { e.wide = e.wideTo; e.wideTo = undefined; }
       }
+      if (e.squeezedFrom !== undefined && !e.behind && e.pose !== "hide") { self.growTo(e, e.squeezedFrom, true); e.squeezedFrom = undefined; }
       if (e.fallUntil && self.time > e.fallUntil) { e.fallUntil = 0; if (e.pose === "fall") self.setPose(e, "stand"); }
       if (e.bowUntil && self.time > e.bowUntil) { e.bowUntil = 0; if (e.pose === "bow") self.setPose(e, "stand"); }
       if (e.catchUntil && self.time > e.catchUntil) { e.catchUntil = 0; if (e.pose === "wave") self.setPose(e, "stand"); }
@@ -2579,7 +2708,10 @@
       if (!chaser) { e.fleeing = null; return; }
       var away = e.x >= chaser.x ? 1 : -1;
       var nx = e.x + away * 200 * dt;
-      if (nx < 40 || nx > W - 40) { nx = clampX(nx); }
+      if (nx < 40 || nx > W - 40) {
+        nx = clampX(nx);
+        if (this.surprises() && chaser.chasing && chaser.following === e.id && !e.turned) { e.x = nx; this.running.push(this.turnTablesTask(e, chaser)); return; }
+      }
       else { if (e.pose !== "run") this.setPose(e, "run"); e.facing = away; e.phase += dt * 9; }
       e.x = nx;
       if (SIT_POSES[e.pose]) this.setPose(e, "run");
@@ -2602,6 +2734,229 @@
         if (e.chasing && leader.fleeing === e.id) { leader.fleeing = null; e.following = null; e.chasing = false; this.setPose(leader, "stand"); leader.face = "surprised"; this.bubble(e, "Got you!", 1.2); }
       }
     }
+  };
+
+  // ---------- surprises: twists on the things kids try first (D53, group 2) ----------
+
+  // a task that runs fn(el, dt) every frame until it returns true
+  World.prototype.timedTask = function (e, fn) {
+    var self = this, t0 = this.time;
+    return { e: e, keepOnRemove: true, update: function (dt) { return fn(self.time - t0, dt); } };
+  };
+
+  // The dog jumps on the bed: three bounces, then a pillow lands on its head.
+  World.prototype.bedBounceTask = function (e, bed) {
+    var self = this, heights = [36, 20, 10], hop = 0, hopT = 0, settled = false;
+    e.inFlight = true; self.setPose(e, "jump");
+    return this.timedTask(e, function (el) {
+      if (!e.alive) return true;
+      if (hop < heights.length) {
+        var k = (el - hopT) / 0.32;
+        if (k >= 1) { hop++; hopT = el; k = 0; self.sting("boing"); }
+        var hgt = hop < heights.length ? heights[hop] * e.scale : 0;
+        e.y = -4 * hgt * k * (1 - k);
+        return false;
+      }
+      if (!settled) {
+        settled = true; e.y = 0; e.inFlight = false; self.setPose(e, "sit");
+        var pillow = self.nearest(e, function (o) { return o.kind === "pillow" && !o.heldBy; });
+        if (!pillow && L.nouns.pillow) {
+          pillow = self.spawn({ type: "spawn", id: "pillow_" + (self.order++), kind: "pillow", parts: {}, scale: 1 });
+          if (pillow) pillow.x = clampX(bed.x - e.facing * 90);
+        }
+        if (!pillow) return true;
+        var top = -(self.seatHeight(bed) + self.height(e)) + 10;
+        self.running.push(self.arcTask(pillow, e.x, top, 0.5, 40, function () {
+          if (!e.alive || !pillow.alive) { pillow.y = 0; return; }
+          self.attach(e, pillow); pillow.overhead = true; e.face = "silly"; self.bubble(e, "Oof.", 1.2);
+        }));
+        return false;
+      }
+      return el > hopT + 1.4;
+    });
+  };
+
+  // The cat climbs the tree: it gets to the top, finds it is high up there, and slides back down the trunk.
+  World.prototype.catTreeTask = function (cat, tree) {
+    var self = this, top = -self.seatHeight(tree), said = false;
+    return this.timedTask(cat, function (el) {
+      if (!cat.alive || !tree.alive) return true;
+      if (el < 0.6) { if (!said) { said = true; cat.face = "scared"; self.bubble(cat, "Meow?", 1.2, "small"); } return false; }
+      if (el < 1.4) {
+        var k = (el - 0.6) / 0.8;
+        cat.onTop = null; cat.inFlight = true; cat.x = tree.x;
+        if (cat.pose !== "climb") self.setPose(cat, "climb");
+        cat.y = top * (1 - k);
+        if (Math.floor(el * 10) !== Math.floor((el - 1 / 60) * 10)) self.spray("dirt", tree.x, G + cat.y - 6, 2, 10, 10);
+        return false;
+      }
+      cat.y = 0; cat.inFlight = false; cat.x = clampX(tree.x + cat.facing * (self.halfWidth(tree) * 0.5 + self.halfWidth(cat)));
+      self.setPose(cat, "stand"); cat.face = "neutral"; self.puff(cat.x, G - 8);
+      return true;
+    });
+  };
+
+  // Throw the ball to the dog: it runs the ball back and drops it at the thrower's feet.
+  World.prototype.fetchTask = function (dog, ball, thrower) {
+    var self = this, run = null, doneAt = -1;
+    return this.timedTask(dog, function (el, dt) {
+      if (!dog.alive || !thrower.alive) return true;
+      if (el < 0.7) return false;
+      if (doneAt < 0) {
+        if (!run) run = self.makeMove(dog, { type: "move", id: dog.id, gait: "run", to: { target: thrower.id, prep: "to" }, speed: 1 });
+        if (!run.update(dt)) return false;
+        doneAt = el;
+        if (ball.alive && ball.heldBy === dog.id) { self.release(ball); ball.x = clampX(thrower.x + (dog.x >= thrower.x ? 1 : -1) * (self.halfWidth(thrower) + self.halfWidth(ball) + 2)); ball.y = 0; }
+        dog.face = "happy"; self.setPose(dog, "sit"); self.bubble(dog, "Again!", 1.4);
+        return false;
+      }
+      return el > doneAt + 1.2;
+    });
+  };
+
+  // The dragon eats something: three little fiery hiccups.
+  World.prototype.hiccupTask = function (e) {
+    var self = this, hics = 0, hicAt = -1;
+    e.inFlight = true;
+    return this.timedTask(e, function (el) {
+      if (!e.alive) return true;
+      if (hics < 3 && el > 0.8 + hics * 0.9) {
+        hics++; hicAt = el;
+        e.face = "surprised"; self.bubble(e, "Hic!", 0.7, "small");
+        var mx = e.x + e.facing * self.halfWidth(e), my = G - self.height(e) * 0.8;
+        self.spray("ring", mx, my, 3, 10, 50); self.spray("spark", mx, my, 4, 10, 40);
+        e.y = -10 * e.scale;
+      }
+      if (hicAt >= 0 && el - hicAt > 0.15) { e.y = 0; hicAt = -1; }
+      if (el > 3.6) { e.y = 0; e.inFlight = false; e.face = "happy"; return true; }
+      return false;
+    });
+  };
+
+  // A person hugs the frog: it turns into a prince, who bows his thanks.
+  World.prototype.frogPrinceTask = function (hugger, frog) {
+    var self = this, turned = false, bowed = false;
+    return this.timedTask(frog, function (el) {
+      if (!frog.alive) return true;
+      if (el < 0.4) return false;
+      if (!turned) {
+        turned = true;
+        self.hearts(frog.x, G - self.height(frog) - 10, 4);
+        EFFECTS["turn into"].begin({ e: frog, self: self, cmd: { kind: "prince" }, target: null });
+        frog.facing = hugger.x >= frog.x ? 1 : -1;
+        if (hugger.alive) { hugger.face = "surprised"; hugger.facing = frog.x >= hugger.x ? 1 : -1; }
+        return false;
+      }
+      if (el > 0.9 && !bowed) { bowed = true; self.setPose(frog, "bow"); frog.bowUntil = self.time + 1.1; self.bubble(frog, "Thank you!", 1.4); }
+      return el > 2.2;
+    });
+  };
+
+  // The ball lands in the pond: a frog comes up holding it over its head.
+  World.prototype.frogFromPond = function (pond, thing) {
+    var frog = this.spawn({ type: "spawn", id: "frog_" + (this.order++), kind: "frog", parts: {}, scale: 1 });
+    if (!frog) return null;
+    frog.x = pond.x; frog.y = 0; frog.state.wet = true; frog.facing = thing.x >= pond.x ? -1 : 1;
+    if (thing.alive) { this.attach(frog, thing); thing.overhead = true; }
+    this.bubble(frog, "Ribbit.", 1.4);
+    return frog;
+  };
+
+  // Hot from dragon fire: a run about, steaming, then a dive into the nearest water, or a cool-down where it stands.
+  World.prototype.hotTask = function (t) {
+    var self = this, x0 = t.x, water = null, dived = false, said = false;
+    t.state.hot = true; t.face = "scared";
+    return this.timedTask(t, function (el, dt) {
+      if (!t.alive) return true;
+      if (el < 0.3) return false;
+      if (!said) { said = true; self.bubble(t, "Hot! Hot! Hot!", 1.4, "big"); }
+      if (el < 1.5) {
+        if (t.pose !== "run") self.setPose(t, "run");
+        var ph = (el - 0.3) * 6;
+        t.facing = Math.cos(ph) >= 0 ? 1 : -1; t.x = clampX(x0 + Math.sin(ph) * 50); t.phase += dt * 9;
+        if (Math.floor(el / 0.15) !== Math.floor((el - dt) / 0.15)) self.spray("steam", t.x, G - self.height(t), 2, self.halfWidth(t), 40);
+        return false;
+      }
+      if (!dived) {
+        dived = true;
+        water = self.nearest(t, function (o) { return !!o.def.water; });
+        if (water) {
+          self.setPose(t, "jump");
+          self.running.push(self.arcTask(t, water.x, 0, 0.6, 60 + self.height(t) * 0.3, function () {
+            t.state.hot = false; t.state.wet = true; self.spray("drop", t.x, G - 10, 12, 50, 70); self.spray("steam", t.x, G - self.height(t) * 0.5, 6, 30, 30);
+            self.setPose(t, self.canSwim(t) ? "swim" : "stand"); t.face = "happy"; self.bubble(t, "Ahh.", 1.2, "small");
+          }));
+        } else self.setPose(t, "stand");
+        return false;
+      }
+      if (!water) { if (el > 2.6) { t.state.hot = false; t.face = "neutral"; self.spray("steam", t.x, G - self.height(t), 4, 20, 30); return true; } return false; }
+      return el > 2.6 && !t.inFlight;
+    });
+  };
+
+  // Chased into a corner, the chased one stops, the chaser skids past, and the roles swap.
+  World.prototype.turnTablesTask = function (runner, chaser) {
+    var self = this, swapped = false;
+    runner.turned = true; chaser.turned = true;
+    runner.fleeing = null; chaser.following = null; chaser.chasing = false;
+    self.setPose(runner, "stop"); runner.face = "scared"; runner.facing = chaser.x >= runner.x ? 1 : -1; runner.stopUntil = self.time + 0.5;
+    return this.timedTask(runner, function (el, dt) {
+      function finish() {
+        chaser.fleeing = null; runner.following = null; runner.chasing = false; runner.turned = false; chaser.turned = false;
+        if (runner.alive) { self.setPose(runner, "stand"); runner.face = "neutral"; }
+        if (chaser.alive) { self.setPose(chaser, "stand"); chaser.face = "neutral"; }
+        return true;
+      }
+      if (!runner.alive || !chaser.alive) return finish();
+      if (el < 0.5) {
+        // the chaser cannot stop in time and skids past
+        if (chaser.pose !== "run") self.setPose(chaser, "run");
+        chaser.x = clampX(chaser.x + chaser.facing * 160 * dt * (1 - el / 0.5));
+        if (Math.floor(el * 10) !== Math.floor((el - dt) * 10)) self.puff(chaser.x - chaser.facing * self.halfWidth(chaser) * 0.5, G - 6);
+        return false;
+      }
+      if (!swapped) {
+        swapped = true;
+        runner.face = "happy"; self.bubble(runner, "My turn!", 1.2);
+        chaser.face = "scared"; chaser.fleeing = runner.id; chaser.facing = chaser.x >= runner.x ? 1 : -1;
+        runner.following = chaser.id; runner.chasing = true;
+        return false;
+      }
+      if (!chaser.fleeing || el > 3.5) return finish();
+      return false;
+    });
+  };
+
+  // The boy climbs the ladder: it wobbles, tips slowly over, and sets him down on the ground.
+  World.prototype.ladderTipTask = function (climber, ladder) {
+    var self = this, hgt = self.seatHeight(ladder), dir = climber.facing || 1, x0 = ladder.x, said = false, landed = false;
+    climber.inFlight = true;
+    return this.timedTask(climber, function (el) {
+      if (!climber.alive || !ladder.alive) { climber.inFlight = false; climber.sway = 0; ladder.sway = 0; ladder.tipping = false; return true; }
+      if (el < 0.7) {
+        if (!said) { said = true; climber.face = "scared"; self.bubble(climber, "Whoa!", 1.2); }
+        climber.sway = Math.sin(el * 14) * 6 * (el / 0.7); ladder.sway = climber.sway * 0.5;
+        return false;
+      }
+      if (el < 1.6) {
+        var k = (el - 0.7) / 0.9, a = k * k * Math.PI * 0.45;
+        climber.sway = 0; ladder.sway = 0; climber.onTop = null;
+        ladder.tipping = true; ladder.inFlight = true; ladder.spin = a * 180 / Math.PI * dir;
+        ladder.x = x0 + dir * Math.sin(a) * hgt / 2; ladder.y = hgt / 2 * (1 - Math.cos(a));
+        climber.x = clampX(x0 + dir * Math.sin(a) * hgt); climber.y = -Math.cos(a) * hgt;
+        if (climber.pose !== "climb") self.setPose(climber, "climb");
+        return false;
+      }
+      if (!landed) {
+        landed = true;
+        ladder.tipping = false; ladder.inFlight = false; ladder.spin = 0; ladder.y = 0; ladder.x = clampX(x0 + dir * hgt / 2); ladder.facing = -dir; self.setPose(ladder, "lieDown");
+        climber.y = 0; climber.inFlight = false; climber.x = clampX(x0 + dir * (hgt + self.halfWidth(climber)));
+        self.setPose(climber, "sit"); climber.face = "silly"; self.puff(climber.x, G - 10); self.sting("thud"); self.bubble(climber, "Oof!", 1.2);
+        return false;
+      }
+      if (el > 2.6) { self.setPose(climber, "stand"); climber.face = "neutral"; return true; }
+      return false;
+    });
   };
 
   SM.World = World;
