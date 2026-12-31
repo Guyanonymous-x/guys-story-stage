@@ -15,6 +15,7 @@ require(path.join(__dirname, "fakeCanvas.js"));
   "data/packs/fantasy.js",
   "data/packs/adventure.js",
   "data/packs/building.js",
+  "data/packs/friends.js",
   "parser/lexicon.js",
   "parser/parser.js",
   "stage/rigs.js",

@@ -300,10 +300,122 @@ everything, the crowns the cheat code hands out, the glitch that shows a
 name backwards, the trader's TRADE? and the final boss's FINAL ROUND, the
 coder's HELLO WORLD, and the monster in a box.
 
+## Pack 5. Friends, family and school (78 nouns, 35 verbs, 46 synonyms)
+
+The getting-along pack: the people a child meets every day, the things in
+a schoolbag and a classroom, the places of home and school, and the doing
+words of friendship: making friends, taking turns, being kind, saying
+sorry, cheering someone up, lining up and raising a hand. Simple words at
+K and 1, the longer ones at 2.
+
+Friends and classmates: best friend (BEST FRIENDS), new kid (UM, HI),
+classmate (PRESENT), teammate and team captain (GO TEAM, HUDDLE UP), pen
+pal (DEAR FRIEND), bully (GIVE ME THAT; starts grumpy, and a hug or a kind
+word turns it round with "Sorry."), toddler (MINE!; its own word now, with
+the pack off it is a baby). A team, a class and a family arrive as a
+group: the one named and two teammates, three classmates or two kids who
+walk with it.
+
+Family: twin and twins (JINX; the twins come as a pair with the same
+colouring and finish each other's sentences), big sister (FOLLOW ME),
+little brother (WAIT FOR ME), cousin, aunt (LOOK HOW BIG YOU ARE), uncle
+(PULL MY FINGER), neighbour (HOWDY NEIGHBOUR), babysitter (BEDTIME).
+
+Grown-ups at school: coach (HUSTLE; its own word now, a teacher with the
+pack off), principal (only ever says "Ahem."), librarian (SHH), bus driver
+(ALL ABOARD), lunch lady (NEXT; arrives holding the mystery meat), crossing
+guard (STOP), janitor (WET FLOOR), substitute teacher (GOOD MORNING CLASS;
+gets every name wrong, and the dog is always "Dave").
+
+The class pet: stick insect, drawn as a worm and invisible until someone
+finds it ("Found it!").
+
+Things: lunchbox, lunch, juice box, pencil case, crayons, glue, scissors,
+ruler, notebook, homework, report card, gold star (glows), friendship
+bracelet, invitation, card (given to someone, it is thanked for), board
+game, dice, jump rope, chalk, school bus (its own yellow bus with a stop
+sign; rideable), desk, whiteboard, blackboard, locker, globe (spins),
+bookshelf, photo, note (its own word now; with the pack off a note is a
+letter), secret, team flag, medal, mystery meat (steaming, grey, and
+nobody will eat it: "Ew. No thanks."). Desk, library, classroom, note,
+coach and toddler were synonyms before; the pack makes them words of
+their own and gives them back when it is turned off.
+
+Places: classroom, gym, library, cafeteria, hallway, office, bus stop,
+bedroom, living room, kitchen, treehouse, front porch, neighbourhood,
+clubhouse, bake sale, sleepover, birthday party. The rooms and buildings
+are containers (walk into the library); the bus stop and the front porch
+can be sat on.
+
+Doing words (35): make friends, team up, work together (all three link the
+two as buddies: hearts, "Friends!", and the buddy walks a step behind when
+the friend walks); take turns (the held thing goes back and forth, "Your
+turn!", "My turn!"); be kind (is kind to, is nice to); say sorry
+(apologize, apologise); make up (forgive, compromise); cheer up (comfort,
+console); cheer for (cheer on, root for); include; invite; tell a secret
+(psst psst psst and "..." from the listener); keep a secret (zip it: lips
+zipped shut for four seconds, "My lips are sealed."); promise (pinky
+promise, cross my heart); keep a promise (proud, hearts, a chime); break
+a promise (a cracked heart over the head, a raspberry); argue (have a
+fight, fall out, disagree, squabble, bicker, quarrel: "Did not!", "Did
+too!", the other is sad under a cloud and the buddies part); leave out
+(exclude, ignore: "You can't play." and the sad cloud); feel left out
+(feel lonely, has no friends: a walk to the edge, a sit down under the
+cloud, "Nobody picked me."); vote (take a vote: every hand up, "The class
+voted yes!"); agree; line up (get in line, queue up: everyone in a row,
+shortest first); raise a hand (put up a hand: "Ooh! Me! Me!"); ring the
+bell (RING RING with a bell sting, and everyone on stage walks to the
+classroom or school if there is one); ride the bus (take the bus, get on
+the bus: a school bus appears if there is none, drives off and back,
+"We're here!"); pass a note (the note sails over; a teacher, substitute
+or principal nearby says "I saw that."); do homework (study: sit, "Hmm...
+2 + 2 is 4!", "Done!" and proud); get a gold star (get a sticker, get a
+medal: DING and a star over the head); play fair (play by the rules:
+"Fair and square!" and smiles all round); cheat (the others frown, BOO,
+and two seconds later "Sorry. I'll play fair."); clap (applaud: CLAP
+CLAP); yay (yippee, woohoo: a jump); hooray (hurray, hurrah, hip hip
+hooray: confetti); boo; shh (shush, hush). The cheer words are said as
+themselves whichever way they come: "The boy shouts hooray." and "The
+girl says yay." give HOORAY! and YAY!, not the actor's roar.
+
+Sad cloud: teasing, arguing and leaving out put a small grey cloud with
+two drops over the head and a sad face. A hug, kindness, cheering up,
+including, saying sorry or making up clears it.
+
+Synonyms (46): bff, best buddy, best mate (best friend); new girl, new
+boy (new kid); student, pupil (classmate); meanie (bully); squad (team);
+gym teacher, PE teacher (coach); head teacher, headmaster, headmistress
+(principal); custodian, caretaker (janitor); substitute, supply teacher
+(substitute teacher); class pet (stick insect); lollipop lady (crossing
+guard); dinner lady (lunch lady); neighbor (neighbour); auntie (aunt);
+sitter (babysitter); big brother, older brother (brother); little
+sister, baby sister (sister); stepmom, stepmother, foster mom (mom);
+stepdad, stepfather, foster dad (dad); grandparent (grandma); teenager,
+teen (kid); crowd, audience (class); lunch box (lunchbox); skipping rope
+(jump rope); sticker (gold star); worksheet, assignment (homework);
+bookcase, shelf (bookshelf); chalkboard (blackboard); smartboard,
+bulletin board (whiteboard); yellow bus (school bus); field trip, school
+trip (school bus); gymnasium, sports hall, assembly (gym); lunchroom,
+dining hall (cafeteria); hall, corridor (hallway); principal's office
+(office); lounge, front room, family room (living room); tree house,
+tree fort (treehouse); porch, front steps, doorstep (front porch);
+neighborhood, our street (neighbourhood); club house, secret clubhouse
+(clubhouse); cake stall (bake sale); pyjama party, pajama party, slumber
+party (sleepover); party, birthday, tea party (birthday party); recess
+(playground); welcome (greet); introduce (meet); say thank you, say
+thanks (thank); psst (whisper); make fun of, tell on (tease).
+
+Humour in this pack: the principal's "Ahem." to everything, the
+substitute teacher who calls the dog "Dave" ("I'm not Dave!"), the lunch
+lady's mystery meat that nobody will eat, the twins who finish each
+other's sentences, the class pet nobody can see until it is found, the
+toddler's "MINE!" as it grabs the nearest thing, the uncle's PULL MY
+FINGER, and the cheat's BOO from the whole class.
+
 ## Packs still to build
 
-Numbers 5 to 15 in docs/04 (friends and school, superheroes, dinosaurs,
-sports, mystery, science, space, scary, crafting, vehicles, our planet).
+Numbers 6 to 15 in docs/04 (superheroes, dinosaurs, sports, mystery,
+science, space, scary, crafting, vehicles, our planet).
 Each follows the same shape: one file in src/js/data/packs/, sprites in
 draw_packs.js where the core rigs do not fit, a test file, and a line in
 this document.

@@ -9,7 +9,8 @@ any change here.
 
 Every sentence below is one a child can type as it stands, with words the
 app knows today (the core list, or the Animals and creatures, Fantasy and
-magic, Adventure and survival and Building and game worlds packs). Most of the surprises sit behind the Surprises switch in
+magic, Adventure and survival, Building and game worlds and Friends,
+family and school packs). Most of the surprises sit behind the Surprises switch in
 Settings, which is on unless a grown-up turns it off; the few that do not are
 marked "always on". Where a sentence needs something on the stage first, the
 set-up sentence is given in brackets.
@@ -184,6 +185,66 @@ thing. Each shape below is understood.
   off on one (which appears if there is none); "opens the portal" lights
   the Fantasy portal and comes out the other side; "crafts a sword" makes
   one; "The trader trades with the player." swaps what they hold.
+- The boy makes friends with the girl. -- (Friends pack.) Side by side,
+  hearts and sparks, "Friends!", and they are buddies: when one walks the
+  other walks a step behind, until they argue. "team up" and "work
+  together" do the same with "Team!" and "Together!".
+- The boy argues with the girl. -- (Friends pack.) "Did not!", "Did too!",
+  "Did NOT!"; the girl is sad under a small grey cloud and the buddies
+  part. Teasing or leaving someone out brings the same cloud.
+- The boy says sorry to the girl. -- (Friends pack.) A bow, "Sorry.",
+  "That's OK!", a hug, and the cloud is gone. "makes up with" says "Let's
+  make up. Sorry." and "Friends again!", and the two are buddies once more.
+- The girl is kind to the bully. -- (Friends pack.) The bully arrives
+  grumpy; a kind word or a hug turns it round: "Sorry. Thanks." and a
+  smile. "cheers up" lifts a cloud with YAY!; "includes the new kid" calls
+  "Come play with us!" and the new kid walks over.
+- The new kid feels left out. -- (Friends pack.) A walk to the edge of the
+  stage, a sit down under the cloud, "Nobody picked me." (Someone can
+  include or cheer up the new kid next.)
+- The boy and the girl take turns. -- (Friends pack.) Whatever one of them
+  holds goes back and forth: "Your turn!", "My turn!".
+- The boy tells a secret to the girl. -- (Friends pack.) "psst psst psst",
+  then "..." and "Ooh!" from the girl. "The girl keeps the secret." zips
+  her lips shut for four seconds: "My lips are sealed."
+- The boy promises the girl. -- (Friends pack.) Pinkies out, "I promise."
+  "keeps his promise" is proud with hearts and a chime; "breaks his
+  promise" puts a cracked heart over his head and a friend looks sad.
+- The class votes. -- (Friends pack.) Every hand on the stage goes up, then
+  "The class voted yes!". "The kids line up." puts everyone in a row,
+  shortest first: "A neat line!". "raises his hand" is "Ooh! Me! Me!".
+- The teacher rings the bell. -- (Friends pack.) RING RING with a bell
+  sting, and everyone walks to the classroom or school if there is one;
+  with none they just look up startled.
+- The boy rides the bus. -- (Friends pack.) A school bus appears if there is
+  none, the boy climbs in, it drives off VROOM and comes back: "We're
+  here!".
+- The boy passes a note to the girl. -- (Friends pack.) A folded note
+  sails over; "...", "Hee hee." A teacher, substitute teacher or
+  principal nearby turns, frowns and says "I saw that." (the principal
+  says "Ahem.").
+- The girl does her homework. -- (Friends pack.) Sits down, "Hmm...",
+  "2 + 2 is 4!", "Done!" and proud. "gets a gold star" is DING with a star
+  over the head for a moment.
+- The boy cheats. -- (Friends pack.) "Hee hee, I peeked.", the others
+  frown and BOO, and two seconds later "Sorry. I'll play fair." "plays
+  fair" is "Fair and square!" and smiles all round.
+- The boy shouts hooray. -- (Friends pack.) HOORAY! with confetti, not the
+  actor's roar; "says yay" jumps with YAY!, "claps" is CLAP CLAP, "boos"
+  BOO, "says shh" a small SHH. A bare "Yay!" or "Hooray!" works too.
+- The substitute teacher says hello to the dog. -- (Friends pack.) "Hello,
+  Dave." "I'm not Dave!" The substitute gets every name wrong.
+- The twins say we love chocolate cake. -- (Friends pack.) The twins arrive
+  as a pair with the same colouring; one says "we love..." and the other
+  "...chocolate cake".
+- The boy eats the mystery meat. -- (Friends pack.) The lunch lady arrives
+  holding it; "Ew. No thanks." Nobody eats it.
+- The girl finds the class pet. -- (Friends pack.) The stick insect cannot
+  be seen until it is found: a puff, "Found it!", and there it is.
+- The toddler is here. -- (Friends pack.) After a moment the toddler grabs
+  the nearest small thing: "MINE!". "The team is here." (or the class, or
+  the family) brings the group: two teammates, three classmates or two
+  kids who walk with the one named.
 
 ## 4. Things kids try first, with a twist (Surprises)
 

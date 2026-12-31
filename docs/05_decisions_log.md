@@ -441,6 +441,30 @@ bottom of each day. Nothing here is undone without a newer entry.
   pack's teleport uses the same flash. A word that is both a thing and a
   doing word (mine) is listed once in the checklist.
 
+- D67. Word pack 5, Friends, family and school (2026-12-31: "Add the remaining
+  word packs and related animations/illustrations/sounds/behaviours"). The
+  fifth pack is the getting-along one: best friends, new kids, classmates,
+  teams and classes that arrive as a group, twins, big sisters and little
+  brothers, aunts and uncles, the principal, the librarian, the lunch lady
+  and the substitute teacher; lunchboxes, gold stars, notes, the school
+  bus; classrooms, the gym, the library, treehouses, sleepovers and
+  birthday parties. 78 nouns, 35 verbs and 46 synonyms, every noun drawn,
+  never redefining a core word (desk, library, classroom, note, coach and
+  toddler were synonyms and become words of their own while the pack is
+  on). Two who make friends, team up or work together are buddies: the
+  buddy walks a step behind when the friend walks, until they argue.
+  Teasing, arguing and leaving out bring a small grey sad cloud over the
+  head; a hug, kindness, cheering up, including, sorry or making up clears
+  it. The rest stays small and in the command shape: taking turns, telling
+  and keeping secrets (zipped lips), promises kept and broken (a cracked
+  heart), the vote with every hand up, lining up by height, the bell that
+  sends everyone to the classroom, the bus that drives off and back, the
+  passed note a teacher sees, homework, the gold star DING, the cheat's
+  BOO and sorry, and cheers said as themselves. The humour: the principal
+  only says "Ahem.", the substitute teacher calls the dog "Dave", nobody
+  eats the mystery meat, the twins finish each other's sentences, the
+  class pet cannot be seen until it is found, and the toddler says "MINE!".
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,

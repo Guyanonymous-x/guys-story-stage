@@ -68,7 +68,7 @@ the helpers in pack.js), its own parts and props, and where needed its
 own rigs and sprites, loaded on top of the core. A pack never changes a
 core word; it can add synonyms to core words. The lexicon loader merges
 packs in order, so a classroom can turn packs on and off. Packs 1 and 2
-are built (2026-12-30) and packs 3 and 4 (2026-12-31);
+are built (2026-12-30) and packs 3, 4 and 5 (2026-12-31);
 docs/09_vocabulary_packs.md lists their words.
 
 Order of building, set from the children's interests research in

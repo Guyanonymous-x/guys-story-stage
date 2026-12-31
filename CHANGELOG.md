@@ -6,6 +6,50 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Word pack 5, Friends, family and school (D67, 2026-12-31). 78 nouns, 35 verbs and 46
+  synonyms on top of the core: best friend, new kid, classmate, teammate, team captain,
+  pen pal, bully, toddler, team, class, family, twin, twins, big sister, little brother,
+  cousin, aunt, uncle, neighbour, babysitter, coach, principal, librarian, bus driver,
+  lunch lady, crossing guard, janitor, substitute teacher, stick insect; lunchbox, lunch,
+  juice box, pencil case, crayons, glue, scissors, ruler, notebook, homework, report
+  card, gold star, friendship bracelet, invitation, card, board game, dice, jump rope,
+  chalk, school bus, desk, whiteboard, blackboard, locker, globe, bookshelf, photo, note,
+  secret, team flag, medal, mystery meat; classroom, gym, library, cafeteria, hallway,
+  office, bus stop, bedroom, living room, kitchen, treehouse, front porch,
+  neighbourhood, clubhouse, bake sale, sleepover, birthday party; make friends, team
+  up, work together, take turns, be kind, say sorry, make up, cheer up, cheer for,
+  include, invite, tell a secret, keep a secret, promise, keep a promise, break a
+  promise, argue, leave out, feel left out, vote, agree, line up, raise a hand, ring the
+  bell, ride the bus, pass a note, do homework, get a gold star, play fair, cheat, clap,
+  yay, hooray, boo, shh. New sprites for every thing and place in draw_packs.js (a
+  yellow school bus with a stop sign, boards, lockers, a spinning globe, steaming
+  mystery meat, classrooms, a gym, a library, a treehouse, a birthday party with
+  balloons and bunting), a bell sting, a zipped mouth, and a sad cloud, a gold star
+  and a cracked heart drawn over the head in the renderer. What happens: two who make
+  friends, team up or work together become buddies (hearts, "Friends!") and the buddy
+  walks a step behind when the friend walks; arguing ("Did not!", "Did too!"), teasing
+  and leaving out make the other sad under a grey cloud and part the buddies; a hug,
+  kindness, cheering up, including, saying sorry or making up ("Friends again!") clears
+  it; feeling left out walks to the edge and sits down ("Nobody picked me."); taking
+  turns passes the held thing back and forth; a secret is told with psst and kept with
+  zipped lips; promises are made with "I promise.", kept with a chime and broken with a
+  cracked heart; a vote puts every hand up ("The class voted yes!"); lining up puts
+  everyone in a row shortest first; the bell rings RING RING and everyone walks to the
+  classroom or school; riding the bus brings a school bus if there is none, drives off
+  and back ("We're here!"); a passed note sails to the reader and a teacher, substitute
+  or principal nearby says "I saw that."; homework is done sitting down ("2 + 2 is 4!");
+  a gold star DINGs over the head; cheating gets a BOO from the others and "Sorry. I'll
+  play fair."; clap, yay, hooray (confetti), boo and shh say their own word, also when
+  typed as "The boy shouts hooray."; a card given is thanked for. The humour: the
+  principal only says "Ahem.", the substitute teacher gets every name wrong and the
+  dog is "Dave" ("I'm not Dave!"), the lunch lady arrives with mystery meat nobody will
+  eat ("Ew. No thanks."), the twins come as a pair and finish each other's sentences,
+  the class pet stick insect cannot be seen until someone finds it, the toddler grabs
+  the nearest thing with "MINE!", a team, a class and a family arrive as a group, and
+  the bully starts grumpy and turns kind when hugged or treated kindly. A sentence with
+  two subjects ("The boy and the girl take turns.") plays the effect once between them.
+  Desk, library, classroom, note, coach and toddler are words of their own while the
+  pack is on and synonyms again when it is off. tests/friends.test.js.
 - Word pack 4, Building and game worlds (D66, 2026-12-31). 75 nouns, 34 verbs and 46
   synonyms on top of the core, generic game words only (no trademark or named
   character): player, gamer, builder, miner, villager, trader, avatar, noob, pro, boss,

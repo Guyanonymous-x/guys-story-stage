@@ -105,7 +105,9 @@
     hiss: function () { tone(2400, 0, 0.7, "sawtooth", 0.08, 3200); tone(1800, 0.05, 0.6, "square", 0.05, 2600); },
     boom: function () { tone(70, 0, 0.7, "sawtooth", 0.7, 25); tone(220, 0, 0.25, "square", 0.3, 40); tone(900, 0, 0.12, "square", 0.2, 200); },
     ding: function () { tone(880, 0, 0.12, "square", 0.3); tone(1760, 0.12, 0.3, "square", 0.3); },
-    blip: function () { tone(600, 0, 0.06, "square", 0.3); tone(900, 0.07, 0.08, "square", 0.3); }
+    blip: function () { tone(600, 0, 0.06, "square", 0.3); tone(900, 0.07, 0.08, "square", 0.3); },
+    // Friends, family and school (word pack 5): the school bell, two bright clangs
+    bell: function () { tone(1320, 0, 0.35, "triangle", 0.35); tone(1980, 0, 0.2, "sine", 0.15); tone(1320, 0.3, 0.45, "triangle", 0.3); tone(1980, 0.3, 0.25, "sine", 0.12); }
   };
 
   function play(name) { if (on()) stings[name](); }

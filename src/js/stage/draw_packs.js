@@ -1243,4 +1243,395 @@
       p.rect(-15, -54 + i * 9, 10, 3, 0, "#555", true);
     }
   });
+
+  // ---------- Friends, family and school (word pack 5, D67): things ----------
+  var CRAYON = [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE];
+  function tinyStar(p, x, y, r, colour) { p.shape(starPoints(x, y, r, r * 0.45), colour, true); }
+
+  thing("lunchbox", { hw: 22, h: 30, face: [0, -15, 6] }, RED, function (p, s) {
+    p.rect(-22, -26, 44, 26, 4, s.body);
+    p.rect(-22, -26, 44, 7, 3, dark(s.body, 0.2));
+    p.arc(0, -26, 8, PI, TAU, 3, dark(s.body, 0.35));
+    p.rect(-4, -21, 8, 6, 1, SILVER, true);
+    if (s.st.open) { p.rect(-20, -40, 40, 16, 3, light(s.body, 0.15)); p.rect(-14, -22, 12, 8, 1, "#f1d9a4", true); p.disc(6, -18, 5, RED, true); }
+  });
+  thing("juice box", { hw: 11, h: 32, face: [0, -17, 5] }, PURPLE, function (p, s) {
+    p.rect(-11, -30, 22, 30, 2, s.body);
+    p.rect(-7, -22, 14, 12, 2, light(s.body, 0.35), true);
+    p.disc(0, -16, 4.5, RED, true); p.oval(3, -20, 2.5, 1.5, LEAF, true);
+    p.bar(6, -30, 10, -40, 2, WHITE); p.disc(10, -40, 1.6, WHITE, true);
+  });
+  thing("pencil case", { hw: 24, h: 14, face: [0, -7, 5] }, BLUE, function (p, s) {
+    p.rect(-24, -14, 48, 14, 5, s.body);
+    p.bar(-22, -10, 22, -10, 1.6, dark(s.body, 0.3));
+    p.rect(14, -13, 5, 4, 1, SILVER, true);
+    if (s.st.open) for (var i = 0; i < 4; i++) p.bar(-14 + i * 8, -14, -12 + i * 8, -30, 3, CRAYON[i]);
+  });
+  thing("crayons", { hw: 18, h: 30, face: [0, -15, 5] }, YELLOW, function (p, s) {
+    p.rect(-18, -20, 36, 20, 2, s.body);
+    p.rect(-18, -20, 36, 5, 1, GREEN, true);
+    for (var i = 0; i < 6; i++) { var x = -14 + i * 5.6; p.bar(x, -20, x, -29, 3.6, CRAYON[i]); p.shape([x - 1.8, -29, x + 1.8, -29, x, -33], CRAYON[i], true); }
+  });
+  thing("glue", { hw: 9, h: 30, face: [0, -15, 5] }, WHITE, function (p, s) {
+    p.rect(-8, -24, 16, 24, 4, s.body);
+    p.rect(-6, -18, 12, 10, 1, ORANGE, true);
+    p.shape([-5, -24, 5, -24, 3, -30, -3, -30], ORANGE);
+    p.rect(-1.5, -33, 3, 4, 1, ORANGE, true);
+    if (s.st.sticky || (s.e && s.e.state && s.e.state.sticky)) p.disc(0, -1, 3, light(WHITE, 0.1), true);
+  });
+  thing("scissors", { hw: 14, h: 30, face: [0, -16, 5] }, RED, function (p, s) {
+    var o = s.st.open ? 0.5 : 0.18;
+    p.oval(-6, -6, 6, 4.5, s.body); p.oval(6, -6, 6, 4.5, s.body);
+    p.oval(-6, -6, 3, 2, "#f6f6f6", true); p.oval(6, -6, 3, 2, "#f6f6f6", true);
+    p.bar(-4, -10, -4 + sin(o) * 12, -30, 3, SILVER); p.bar(4, -10, 4 - sin(o) * 12, -30, 3, SILVER);
+    p.disc(0, -13, 1.6, BLACK, true);
+  });
+  thing("ruler", { hw: 26, h: 8, face: [0, -4, 3] }, YELLOW, function (p, s) {
+    p.rect(-26, -8, 52, 8, 1, s.body);
+    for (var i = -24; i <= 24; i += 4) p.bar(i, -8, i, i % 12 === 0 ? -3 : -5.5, 1, dark(s.body, 0.5));
+  });
+  thing("notebook", { hw: 16, h: 24, face: [0, -12, 5] }, BLUE, function (p, s) {
+    if (s.st.open) { p.rect(-26, -22, 52, 22, 2, WHITE); p.bar(0, -22, 0, 0, 1.5, dark(s.body, 0.2)); for (var i = 0; i < 4; i++) { p.bar(-22, -17 + i * 5, -4, -17 + i * 5, 1, SKY); p.bar(4, -17 + i * 5, 22, -17 + i * 5, 1, SKY); } return; }
+    p.rect(-16, -24, 32, 24, 2, s.body);
+    for (var j = 0; j < 5; j++) p.disc(-14, -21 + j * 4.5, 1.5, SILVER, true);
+    p.rect(-6, -18, 16, 10, 1, WHITE, true);
+  });
+  thing("homework", { hw: 15, h: 22, face: [0, -11, 5] }, WHITE, function (p, s) {
+    p.rect(-14, -22, 28, 22, 1, s.body);
+    for (var i = 0; i < 4; i++) p.bar(-10, -18 + i * 4.5, 10, -18 + i * 4.5, 1, "#9aa5b1");
+    p.bar(-10, -18, -4, -18, 1.6, BLUE); p.bar(-10, -13.5, 2, -13.5, 1.6, BLUE);
+    p.bar(-20, -6, -14, -2, 3, YELLOW); p.shape([-21, -6, -19, -8, -17, -4, -19, -3], PINK, true);
+  });
+  thing("report card", { hw: 15, h: 22, face: [0, -11, 5] }, CREAM, function (p, s) {
+    p.rect(-14, -22, 28, 22, 2, s.body);
+    p.rect(-14, -22, 28, 5, 1, NAVY, true);
+    for (var i = 0; i < 3; i++) { p.bar(-10, -13 + i * 4.5, 2, -13 + i * 4.5, 1, "#9aa5b1"); p.rect(5, -15 + i * 4.5, 5, 3, 0, i ? GREEN : GOLD, true); }
+    if (s.st.open) tinyStar(p, 16, -20, 5, GOLD);
+  });
+  thing("gold star", { hw: 14, h: 28, face: [0, -14, 5] }, GOLD, function (p, s) {
+    var wob = sin(s.t * 3) * 0.1;
+    p.shape(starPoints(0, -14, 14 + wob * 4, 6.5), s.body);
+    p.shape(starPoints(0, -14, 8, 3.6), light(s.body, 0.3), true);
+    sparkles(p, 0, -14, 20, s.t, WHITE, 3);
+  });
+  thing("friendship bracelet", { hw: 12, h: 16, face: [0, -8, 4] }, PINK, function (p, s) {
+    p.arc(0, -8, 10, 0, TAU, 3.5, s.body);
+    for (var i = 0; i < 8; i++) { var a = i / 8 * TAU; p.disc(cos(a) * 10, -8 + sin(a) * 10, 2, CRAYON[i % 6], true); }
+  });
+  thing("card", { hw: 14, h: 24, face: [0, -12, 5] }, RED, function (p, s) {
+    if (s.st.open) { p.rect(-26, -24, 26, 24, 1, light(s.body, 0.3)); p.rect(0, -24, 26, 24, 1, WHITE); for (var i = 0; i < 3; i++) p.bar(4, -17 + i * 5, 22, -17 + i * 5, 1, "#9aa5b1"); p.shape([-13, -12, -10, -16, -6, -12, -13, -5], RED, true); return; }
+    p.rect(-14, -24, 28, 24, 2, s.body);
+    p.shape([0, -8, -7, -15, -4, -19, 0, -16, 4, -19, 7, -15], light(s.body, 0.4), true);
+    p.rect(-14, -24, 2, 24, 0, dark(s.body, 0.25), true);
+  });
+  thing("board game", { hw: 26, h: 10, face: [0, -5, 4] }, GREEN, function (p, s) {
+    if (s.st.open) {
+      p.rect(-30, -4, 60, 4, 1, dark(s.body, 0.3));
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 8; c++) p.rect(-28 + c * 7, -11 + r * 2.4, 7, 2.4, 0, (r + c) % 2 ? WHITE : s.body, true);
+      p.disc(-20, -13, 2.5, RED, true); p.disc(10, -13, 2.5, BLUE, true); p.rect(22, -17, 5, 5, 1, WHITE); return;
+    }
+    p.rect(-26, -10, 52, 10, 2, s.body);
+    p.rect(-24, -9, 48, 3, 1, light(s.body, 0.3), true);
+    p.disc(-8, -5, 2, RED, true); p.disc(0, -5, 2, YELLOW, true); p.disc(8, -5, 2, BLUE, true);
+  });
+  thing("dice", { hw: 9, h: 18, face: [0, -9, 4] }, WHITE, function (p, s) {
+    p.rect(-9, -18, 18, 18, 3, s.body);
+    [[-4, -14], [4, -14], [0, -9], [-4, -4], [4, -4]].forEach(function (pip) { p.disc(pip[0], pip[1], 1.6, BLACK, true); });
+  });
+  thing("jump rope", { hw: 22, h: 34, face: [0, -17, 5] }, PINK, function (p, s) {
+    var swing = sin(s.t * 6) * 4;
+    p.rect(-22, -34, 6, 16, 2, s.body); p.rect(16, -34, 6, 16, 2, s.body);
+    p.line([-19, -18, -14, -10 + swing, 0, -4 + swing, 14, -10 + swing, 19, -18], 2.2, "#ffffff");
+    p.line([-19, -18, -14, -10 + swing, 0, -4 + swing, 14, -10 + swing, 19, -18], 1, dark(s.body, 0.2));
+  });
+  thing("chalk", { hw: 10, h: 8, face: [0, -4, 3] }, WHITE, function (p, s) {
+    p.rect(-10, -7, 20, 6, 2, s.body);
+    p.rect(-10, -7, 20, 2, 1, light(s.body, 0.1), true);
+    p.disc(-12, -1, 1.5, "#e6e6e6", true);
+  });
+  ride("school bus", { hw: 70, h: 70, face: [50, -30, 8], seat: 68 }, YELLOW, function (p, s) {
+    p.rect(-70, -66, 140, 56, 10, s.body);
+    p.rect(-70, -40, 140, 4, 1, BLACK, true);
+    for (var x = -62; x <= 20; x += 19) win(p, x, -60, 15, 18, s.st.lit);
+    win(p, 44, -60, 22, 18, s.st.lit);
+    if (s.st.open) p.rect(18, -36, 18, 26, 2, "#4a4f57");
+    else { p.rect(18, -36, 18, 26, 2, dark(s.body, 0.12)); p.line([27, -35, 27, -11], 1.2, dark(s.body, 0.4)); }
+    p.rect(-62, -36, 70, 6, 1, BLACK, true);
+    p.rect(-58, -35, 62, 4, 0, dark(s.body, 0.15), true);
+    p.rect(-14, -78, 28, 12, 3, RED); p.rect(-11, -75, 22, 6, 1, WHITE, true);
+    p.rect(64, -24, 6, 8, 2, "#ffe082"); p.rect(-70, -24, 5, 8, 2, "#e0453a");
+    p.disc(-44, -10, 12, BLACK); p.disc(-44, -10, 5, GREY, true);
+    p.disc(44, -10, 12, BLACK); p.disc(44, -10, 5, GREY, true);
+    p.rect(-66, -70, 10, 5, 1, RED, true); p.rect(56, -70, 10, 5, 1, RED, true);
+  });
+  thing("desk", { hw: 34, h: 50, face: [0, -30, 7] }, BROWN, function (p, s) {
+    p.rect(-34, -50, 68, 7, 2, s.body);
+    p.rect(-30, -43, 60, 10, 1, dark(s.body, 0.15));
+    p.bar(-30, -33, -30, 0, 4, dark(s.body, 0.35)); p.bar(30, -33, 30, 0, 4, dark(s.body, 0.35));
+    p.rect(-14, -54, 20, 5, 1, WHITE, true); p.bar(10, -58, 16, -50, 2.4, YELLOW);
+  });
+  function board(p, s, boardColour, markColour) {
+    p.rect(-44, -80, 88, 60, 3, dark(s.body, 0.3));
+    p.rect(-41, -77, 82, 54, 2, boardColour);
+    p.bar(-44, -20, 44, -20, 4, dark(s.body, 0.3));
+    p.bar(-30, -66, -4, -66, 2, markColour); p.bar(-30, -56, 14, -56, 2, markColour);
+    p.bar(-30, -46, 2, -46, 2, markColour);
+    p.disc(26, -62, 9, markColour); p.disc(26, -62, 6.5, boardColour, true);
+    p.rect(-40, -20, 10, 3, 1, WHITE, true); p.rect(-26, -20, 10, 3, 1, RED, true);
+    p.bar(-34, 0, -34, -20, 3, GREY); p.bar(34, 0, 34, -20, 3, GREY);
+  }
+  thing("whiteboard", { hw: 44, h: 80, face: [0, -40, 7] }, WHITE, function (p, s) { board(p, s, "#fbfbfb", BLUE); });
+  thing("blackboard", { hw: 44, h: 80, face: [0, -40, 7] }, "#2f4f3a", function (p, s) { board(p, s, s.body, WHITE); });
+  thing("locker", { hw: 16, h: 72, face: [0, -36, 6] }, BLUE, function (p, s) {
+    p.rect(-16, -72, 32, 72, 2, s.body);
+    if (s.st.open) { p.rect(-13, -69, 26, 66, 1, "#3a3f47"); p.rect(-10, -50, 20, 4, 1, GREY, true); p.rect(-6, -66, 12, 14, 1, RED, true); p.shape([-13, -69, -30, -74, -30, -2, -13, -3], light(s.body, 0.1)); }
+    else { for (var i = 0; i < 3; i++) p.bar(-9, -64 + i * 4, 9, -64 + i * 4, 1.5, dark(s.body, 0.3)); p.rect(-9, -44, 18, 20, 1, dark(s.body, 0.08), true); p.disc(9, -36, 2.5, SILVER, true); }
+  });
+  thing("globe", { hw: 18, h: 44, face: [0, -24, 6] }, BLUE, function (p, s) {
+    p.oval(0, -3, 12, 3, GREY); p.bar(0, -3, 0, -8, 4, GREY);
+    p.arc(0, -24, 20, 0.3 * PI, 1.2 * PI, 2.5, GOLD);
+    p.disc(0, -24, 16, s.body);
+    var spin = s.t * 0.8;
+    p.oval(sin(spin) * 8, -28, 6 + cos(spin) * 2, 5, GREEN, true);
+    p.oval(sin(spin + 2.2) * 8, -18, 5 + cos(spin + 2.2) * 2, 4, GREEN, true);
+    p.disc(0, -41, 2, GOLD, true);
+  });
+  thing("bookshelf", { hw: 34, h: 86, face: [0, -44, 7] }, BROWN, function (p, s) {
+    p.rect(-34, -86, 68, 86, 2, s.body);
+    for (var row = 0; row < 3; row++) {
+      var y = -80 + row * 27;
+      p.rect(-30, y, 60, 22, 1, dark(s.body, 0.35));
+      for (var i = 0; i < 7; i++) p.rect(-28 + i * 8.2, y + 2 + (i % 3), 7, 20 - (i % 3), 1, CRAYON[(i + row) % 6], true);
+    }
+  });
+  thing("photo", { hw: 14, h: 22, face: [0, -11, 4] }, WHITE, function (p, s) {
+    p.rect(-14, -22, 28, 22, 1, s.body);
+    p.rect(-11, -20, 22, 14, 0, SKY, true);
+    p.disc(-5, -13, 3, "#f1c27d", true); p.disc(3, -12, 3, "#8d5524", true);
+    p.rect(-7, -10, 4, 4, 0, RED, true); p.rect(1, -9, 4, 3, 0, BLUE, true);
+  });
+  thing("note", { hw: 10, h: 12, face: [0, -6, 3] }, CREAM, function (p, s) {
+    if (s.st.open) { p.rect(-16, -20, 32, 20, 1, s.body); p.bar(-12, -15, 12, -15, 1, "#9aa5b1"); p.bar(-12, -10, 8, -10, 1, "#9aa5b1"); p.shape([10, -7, 12, -9, 14, -7, 10, -4], RED, true); return; }
+    p.rect(-10, -12, 20, 12, 1, s.body);
+    p.shape([-10, -12, 0, -4, 10, -12], light(s.body, 0.08), true);
+    p.line([-10, -12, 0, -4, 10, -12], 1, "#cfc4a4");
+  });
+  thing("secret", { hw: 14, h: 26, face: [0, -13, 5] }, PURPLE, function (p, s) {
+    var bob = sin(s.t * 2) * 2;
+    p.oval(0, -14 + bob, 13, 11, s.body);
+    p.rect(-6, -28 + bob, 12, 10, 3, light(s.body, 0.2));
+    p.arc(0, -29 + bob, 5, PI, TAU, 2.5, GOLD);
+    p.disc(0, -15 + bob, 3, GOLD, true); p.rect(-1.5, -14 + bob, 3, 5, 1, GOLD, true);
+    sparkles(p, 0, -14, 16, s.t, light(s.body, 0.5), 3);
+  });
+  thing("team flag", { hw: 20, h: 70, face: [0, -35, 6] }, RED, function (p, s) {
+    p.bar(-16, 0, -16, -70, 3, WOOD);
+    var wave = sin(s.t * 5) * 3;
+    p.shape([-15, -68, 22, -58 + wave, -15, -44], s.body);
+    p.shape([-15, -68, 4, -63 + wave * 0.5, -15, -56], light(s.body, 0.35), true);
+    tinyStar(p, -6, -59, 4, WHITE);
+  });
+  thing("medal", { hw: 10, h: 30, face: [0, -10, 5] }, GOLD, function (p, s) {
+    p.shape([-7, -30, 7, -30, 3, -14, -3, -14], RED);
+    p.shape([-7, -30, -4, -30, -1, -16, -3, -14], BLUE, true);
+    p.disc(0, -10, 9, s.body);
+    p.disc(0, -10, 6.5, light(s.body, 0.2), true);
+    tinyStar(p, 0, -10, 4, s.body);
+  });
+  thing("mystery meat", { hw: 16, h: 16, face: [0, -8, 4] }, GREY, function (p, s) {
+    p.oval(0, -2, 16, 4, WHITE);
+    p.oval(0, -8, 12, 7, s.body);
+    p.oval(-3, -11, 5, 3, light(s.body, 0.15), true);
+    p.disc(5, -7, 2, "#7a9a5a", true); p.disc(-6, -5, 1.5, "#8a6a4a", true);
+    steam(p, 0, -18, s.t);
+    p.bar(-20, -1, -24, -14, 2, SILVER); p.oval(-24, -16, 2.5, 3.5, SILVER, true);
+  });
+
+  // ---------- Friends, family and school: places ----------
+  function room(p, s, wallColour, floorColour, hw, h) {
+    p.rect(-hw, -h, hw * 2, h, 2, wallColour);
+    p.rect(-hw, -14, hw * 2, 14, 1, floorColour);
+    p.bar(-hw, -14, hw, -14, 2, dark(floorColour, 0.3));
+  }
+  scenery("classroom", { hw: 84, h: 110, face: [0, -60, 9] }, CREAM, function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || RED, door = s.col.door || BROWN;
+    room(p, s, wall, "#c9a66b", 84, 100);
+    p.rect(-90, -110, 180, 12, 2, roof);
+    p.rect(-70, -88, 56, 30, 2, "#2f4f3a"); p.bar(-64, -78, -40, -78, 1.5, WHITE); p.bar(-64, -70, -30, -70, 1.5, WHITE);
+    p.rect(-74, -58, 64, 4, 1, WOOD);
+    for (var i = 0; i < 3; i++) { var x = 8 + i * 24; p.rect(x, -40, 18, 4, 1, WOOD); p.bar(x + 2, -36, x + 2, -14, 2, dark(WOOD, 0.3)); p.bar(x + 16, -36, x + 16, -14, 2, dark(WOOD, 0.3)); p.rect(x + 4, -46, 8, 5, 1, CRAYON[i], true); }
+    p.disc(60, -88, 7, WHITE); p.arc(60, -88, 7, 0, TAU, 1.5, BLACK); p.bar(60, -88, 60, -93, 1.2, BLACK); p.bar(60, -88, 63, -86, 1.2, BLACK);
+    doorway(p, 72, 20, 40, door, s.st.open);
+  });
+  scenery("gym", { hw: 90, h: 112, face: [0, -56, 9] }, "#d9c7a0", function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || GREY, door = s.col.door || BLUE;
+    room(p, s, wall, "#d8a860", 90, 98);
+    p.shape([-96, -98, 0, -112, 96, -98], roof);
+    p.bar(-60, -14, 60, -14, 2, RED); p.arc(0, -14, 18, PI, TAU, 2, RED);
+    p.bar(-70, -40, -70, -92, 3, SILVER); p.rect(-84, -92, 28, 20, 1, WHITE); p.arc(-70, -70, 7, 0, TAU, 2, ORANGE);
+    for (var i = 0; i < 4; i++) p.bar(60, -30 - i * 14, 84, -30 - i * 14, 3, WOOD);
+    p.bar(60, -14, 60, -84, 3, WOOD); p.bar(84, -14, 84, -84, 3, WOOD);
+    p.disc(20, -22, 7, ORANGE); p.arc(20, -22, 7, 0, TAU, 1, BLACK);
+    doorway(p, 0, 22, 40, door, s.st.open);
+  });
+  scenery("library", { hw: 84, h: 120, face: [0, -62, 9] }, "#b98a5e", function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || GREEN, door = s.col.door || BROWN;
+    room(p, s, wall, "#8a6a4a", 84, 104);
+    p.shape([-90, -104, -70, -120, 70, -120, 90, -104], roof);
+    [-62, -22].forEach(function (x) {
+      for (var row = 0; row < 3; row++) { var y = -94 + row * 26; p.rect(x, y, 34, 22, 1, dark(wall, 0.35)); for (var i = 0; i < 4; i++) p.rect(x + 2 + i * 8, y + 2 + (i % 2) * 2, 7, 20 - (i % 2) * 2, 1, CRAYON[(i + row) % 6], true); }
+    });
+    p.oval(44, -24, 22, 6, dark(WOOD, 0.1)); p.rect(22, -24, 44, 4, 1, WOOD); p.bar(44, -20, 44, -14, 4, WOOD);
+    p.rect(32, -34, 12, 10, 1, RED, true); p.rect(48, -32, 10, 8, 1, BLUE, true);
+    p.rect(46, -92, 26, 16, 2, WHITE); p.bar(50, -84, 68, -84, 1.5, RED);
+    doorway(p, 74, 20, 40, door, s.st.open);
+  });
+  scenery("cafeteria", { hw: 90, h: 110, face: [0, -56, 9] }, WHITE, function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || BLUE, door = s.col.door || GREY;
+    room(p, s, wall, "#cfd8dc", 90, 98);
+    p.rect(-96, -110, 192, 14, 2, roof);
+    p.rect(-84, -50, 60, 36, 2, SILVER); p.rect(-80, -56, 52, 8, 2, dark(SILVER, 0.2));
+    p.oval(-66, -58, 9, 4, GREY); p.oval(-46, -58, 9, 4, "#a0522d"); steam(p, -56, -70, s.t);
+    [10, 58].forEach(function (x) { p.rect(x - 22, -38, 44, 4, 1, WOOD); p.bar(x - 16, -34, x - 16, -14, 2.5, dark(WOOD, 0.3)); p.bar(x + 16, -34, x + 16, -14, 2.5, dark(WOOD, 0.3)); p.rect(x - 26, -26, 10, 3, 1, RED, true); p.rect(x + 16, -26, 10, 3, 1, BLUE, true); p.rect(x - 6, -43, 12, 5, 1, "#f1d9a4", true); });
+    p.rect(30, -92, 36, 20, 2, "#2f4f3a"); p.bar(36, -86, 58, -86, 1.5, WHITE); p.bar(36, -79, 50, -79, 1.5, YELLOW);
+    doorway(p, -40, 20, 40, door, s.st.open);
+  });
+  scenery("hallway", { hw: 90, h: 96, face: [0, -50, 9] }, CREAM, function (p, s) {
+    var wall = s.body;
+    room(p, s, wall, "#b0bec5", 90, 96);
+    p.rect(-90, -60, 180, 3, 0, BLUE, true);
+    for (var i = 0; i < 5; i++) { var x = -80 + i * 24; p.rect(x, -90, 18, 60, 1, i % 2 ? RED : BLUE); p.bar(x + 4, -82, x + 14, -82, 1.2, dark(i % 2 ? RED : BLUE, 0.3)); p.disc(x + 14, -60, 1.6, SILVER, true); }
+    p.rect(50, -92, 36, 26, 2, "#8d6e63"); p.rect(52, -90, 32, 22, 1, "#d7ccc8", true); p.rect(55, -86, 10, 7, 0, YELLOW, true); p.rect(68, -84, 12, 8, 0, PINK, true);
+    p.rect(60, -40, 20, 20, 1, dark(wall, 0.4)); p.rect(62, -38, 16, 16, 1, SKY, true);
+  });
+  scenery("office", { hw: 72, h: 110, face: [0, -58, 9] }, CREAM, function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || NAVY, door = s.col.door || BROWN;
+    room(p, s, wall, "#a1887f", 72, 98);
+    p.rect(-78, -110, 156, 14, 2, roof);
+    p.rect(-66, -104, 60, 10, 2, WHITE); p.bar(-60, -99, -14, -99, 2, NAVY);
+    p.rect(-52, -50, 70, 8, 2, dark(WOOD, 0.2)); p.bar(-46, -42, -46, -14, 4, dark(WOOD, 0.4)); p.bar(12, -42, 12, -14, 4, dark(WOOD, 0.4));
+    p.rect(-40, -58, 14, 8, 1, WHITE, true); p.rect(-10, -60, 16, 10, 2, BLACK); p.rect(-8, -58, 12, 7, 1, SKY, true);
+    p.rect(26, -70, 26, 56, 4, NAVY); p.rect(24, -78, 30, 10, 3, NAVY);
+    p.rect(-66, -88, 24, 30, 1, "#8d6e63"); p.rect(-64, -86, 20, 26, 1, "#d7ccc8", true); p.disc(-54, -78, 4, "#f1c27d", true); p.rect(-60, -72, 12, 8, 1, NAVY, true);
+    doorway(p, 60, 20, 40, door, s.st.open);
+  });
+  scenery("bus stop", { hw: 40, h: 84, face: [0, -44, 7] }, BLUE, function (p, s) {
+    p.rect(-40, -80, 80, 6, 2, dark(s.body, 0.2));
+    p.bar(-36, -74, -36, 0, 3, GREY); p.bar(36, -74, 36, 0, 3, GREY);
+    p.rect(-34, -74, 68, 40, 1, light(SKY, 0.3), true);
+    p.rect(-30, -22, 60, 5, 1, WOOD); p.bar(-24, -17, -24, 0, 3, dark(WOOD, 0.3)); p.bar(24, -17, 24, 0, 3, dark(WOOD, 0.3));
+    p.bar(-48, 0, -48, -60, 3, GREY); p.disc(-48, -66, 9, s.body); p.rect(-54, -70, 12, 3, 1, WHITE, true); p.rect(-54, -65, 12, 3, 1, WHITE, true);
+  });
+  scenery("bedroom", { hw: 80, h: 104, face: [0, -56, 9] }, SKY, function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || NAVY, door = s.col.door || BROWN;
+    room(p, s, wall, "#c9a66b", 80, 92);
+    p.shape([-86, -92, 0, -104, 86, -92], roof);
+    p.rect(-70, -36, 72, 22, 3, WOOD); p.rect(-66, -46, 64, 14, 3, light(RED, 0.2)); p.rect(-62, -52, 20, 10, 3, WHITE); p.bar(-72, -14, -72, -44, 4, dark(WOOD, 0.3)); p.bar(2, -14, 2, -44, 4, dark(WOOD, 0.3));
+    p.rect(20, -42, 30, 28, 1, dark(WOOD, 0.1)); p.rect(22, -40, 26, 10, 1, light(WOOD, 0.1), true); p.rect(22, -28, 26, 10, 1, light(WOOD, 0.1), true);
+    p.disc(62, -40, 6, ORANGE); p.bar(62, -34, 62, -14, 2, GREY);
+    for (var i = 0; i < 5; i++) tinyStar(p, -60 + i * 30, -78 + (i % 2) * 8, 3, YELLOW);
+    doorway(p, 66, 20, 40, door, s.st.open);
+  });
+  scenery("living room", { hw: 84, h: 104, face: [0, -56, 9] }, CREAM, function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || BROWN, door = s.col.door || BROWN;
+    room(p, s, wall, "#a1887f", 84, 92);
+    p.rect(-90, -104, 180, 14, 2, roof);
+    p.rect(-74, -44, 70, 30, 6, BLUE); p.rect(-70, -40, 20, 12, 3, light(BLUE, 0.2)); p.rect(-46, -40, 20, 12, 3, light(BLUE, 0.2)); p.rect(-22, -40, 14, 12, 3, light(BLUE, 0.2));
+    p.rect(-66, -32, 62, 8, 2, dark(BLUE, 0.1)); p.rect(-60, -28, 12, 7, 2, RED, true); p.rect(-40, -28, 12, 7, 2, YELLOW, true);
+    p.rect(10, -52, 40, 28, 2, BLACK); p.rect(13, -49, 34, 22, 1, SKY, true); p.bar(14, -34, 46, -34, 2, GREEN); p.disc(38, -42, 4, YELLOW, true);
+    p.rect(0, -24, 60, 10, 2, WOOD);
+    p.rect(64, -92, 22, 36, 1, dark(wall, 0.4)); p.rect(66, -90, 18, 32, 1, SKY, true); p.bar(75, -90, 75, -58, 1.5, WHITE);
+    p.rect(64, -24, 14, 10, 2, "#8d6e63"); p.rect(66, -22, 10, 6, 1, LEAF, true);
+    doorway(p, 60, 20, 40, door, s.st.open);
+  });
+  scenery("kitchen", { hw: 80, h: 104, face: [0, -56, 9] }, WHITE, function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || GREY, door = s.col.door || BROWN;
+    room(p, s, wall, "#cfd8dc", 80, 92);
+    p.rect(-86, -104, 172, 14, 2, roof);
+    p.rect(-74, -40, 100, 26, 1, "#90a4ae"); p.rect(-74, -44, 100, 6, 1, GREY);
+    p.rect(-64, -74, 80, 20, 1, "#90a4ae"); for (var i = 0; i < 4; i++) p.disc(-54 + i * 20, -64, 1.8, SILVER, true);
+    p.rect(-20, -40, 30, 26, 1, dark(SILVER, 0.1)); p.rect(-16, -36, 22, 14, 1, BLACK, true); p.disc(-12, -47, 5, BLACK, true); p.disc(2, -47, 5, BLACK, true);
+    p.rect(-66, -42, 24, 4, 1, SILVER); p.bar(-54, -46, -54, -52, 2, SILVER);
+    p.rect(40, -84, 32, 70, 3, SILVER); p.bar(42, -56, 70, -56, 2, GREY); p.disc(66, -70, 2, BLACK, true); p.rect(44, -80, 12, 8, 1, PINK, true);
+    p.oval(-50, -46, 8, 3, GREY); steam(p, -50, -60, s.t);
+    doorway(p, 10, 20, 40, door, s.st.open);
+  });
+  scenery("treehouse", { hw: 60, h: 150, face: [0, -90, 9] }, BROWN, function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || GREEN, door = s.col.door || BROWN;
+    p.bar(0, 0, 0, -70, 20, WOOD); p.bar(-10, -60, -30, -90, 8, WOOD); p.bar(10, -60, 30, -90, 8, WOOD);
+    p.disc(-30, -110, 32, LEAF); p.disc(30, -110, 32, LEAF); p.disc(0, -130, 34, light(LEAF, 0.1));
+    p.rect(-40, -108, 80, 40, 3, wall); p.rect(-46, -68, 92, 6, 2, dark(wall, 0.3));
+    p.shape([-46, -108, 0, -124, 46, -108], roof);
+    win(p, -28, -100, 16, 16, s.st.lit); win(p, 12, -100, 16, 16, s.st.lit);
+    doorway(p, 0, 18, 30, door, s.st.open);
+    for (var i = 0; i < 4; i++) p.bar(-6, -12 - i * 14, 6, -12 - i * 14, 3, dark(WOOD, 0.3));
+    p.line([-30, -64, -30, -10], 1.5, "#d9c7a0"); p.rect(-34, -10, 8, 4, 1, WOOD);
+  });
+  scenery("front porch", { hw: 70, h: 100, face: [0, -50, 9] }, CREAM, function (p, s) {
+    var wall = s.body, door = "#2a9d8f";
+    p.rect(-60, -80, 120, 70, 2, wall);
+    p.shape([-70, -80, 0, -100, 70, -80], GREY);
+    p.rect(-70, -14, 140, 14, 1, WOOD); p.rect(-70, -22, 140, 8, 1, light(WOOD, 0.1));
+    p.rect(-76, -8, 152, 8, 1, dark(WOOD, 0.2));
+    p.bar(-62, -22, -62, -80, 4, WHITE); p.bar(62, -22, 62, -80, 4, WHITE);
+    p.rect(-70, -40, 24, 4, 1, WHITE); for (var i = 0; i < 4; i++) p.bar(-66 + i * 6, -40, -66 + i * 6, -22, 2, WHITE);
+    p.rect(46, -40, 24, 4, 1, WHITE); for (var j = 0; j < 4; j++) p.bar(50 + j * 6, -40, 50 + j * 6, -22, 2, WHITE);
+    win(p, -42, -66, 20, 22, s.st.lit); win(p, 22, -66, 20, 22, s.st.lit);
+    doorway(p, 0, 22, 40, door, s.st.open);
+    p.rect(-20, -40, 40, 4, 1, WOOD); p.bar(-16, -36, -16, -22, 3, WOOD); p.bar(16, -36, 16, -22, 3, WOOD); p.rect(-20, -48, 40, 8, 2, dark(WOOD, 0.1));
+    p.disc(-6, -30, 3, RED, true); p.disc(4, -30, 3, YELLOW, true);
+  });
+  scenery("neighbourhood", { hw: 96, h: 80, face: [0, -34, 8] }, "#d9c7a0", function (p, s) {
+    p.oval(0, -4, 96, 10, GRASS);
+    p.bar(-96, -4, 96, -4, 8, "#6d6d6d"); for (var i = -84; i < 90; i += 24) p.bar(i, -4, i + 10, -4, 1.5, YELLOW);
+    [[-70, RED, "#f3e9d2"], [-14, BLUE, "#dfe9f3"], [44, GREEN, "#f8f1e4"]].forEach(function (h, i) {
+      var x = h[0], hh = 40 + i * 4;
+      p.rect(x - 22, -8 - hh, 44, hh, 1, h[2]); p.shape([x - 26, -8 - hh, x, -22 - hh, x + 26, -8 - hh], h[1]);
+      win(p, x - 16, -hh + 2, 10, 10, s.st.lit); p.rect(x + 4, -26, 10, 18, 1, dark(h[1], 0.3));
+    });
+    p.disc(84, -50, 14, LEAF); p.bar(84, -36, 84, -8, 4, WOOD);
+    p.bar(-94, -8, -94, -46, 2.5, GREY); p.disc(-94, -48, 4, YELLOW, true);
+    p.rect(16, -22, 8, 14, 1, BLUE); p.rect(17, -26, 6, 4, 1, dark(BLUE, 0.3), true);
+  });
+  scenery("clubhouse", { hw: 60, h: 100, face: [0, -52, 9] }, "#a0785a", function (p, s) {
+    var wall = s.col.wall || s.body, roof = s.col.roof || RED, door = s.col.door || BROWN;
+    p.rect(-52, -70, 104, 70, 2, wall);
+    for (var i = 0; i < 5; i++) p.bar(-52, -62 + i * 13, 52, -62 + i * 13, 1.2, dark(wall, 0.25));
+    p.shape([-60, -70, -40, -96, 40, -96, 60, -70], roof);
+    p.rect(-26, -92, 52, 14, 2, WHITE); p.bar(-20, -85, -8, -85, 2.5, RED); p.bar(-4, -85, 8, -85, 2.5, RED); p.bar(12, -85, 20, -85, 2.5, RED);
+    p.rect(-44, -58, 22, 14, 1, "#f3d9a4"); p.bar(-40, -52, -26, -52, 1.5, RED); p.bar(-40, -48, -30, -48, 1.5, RED);
+    win(p, 20, -58, 18, 18, s.st.lit);
+    doorway(p, -8, 22, 42, door, s.st.open);
+    p.bar(46, -70, 46, -100, 2.5, GREY); p.shape([47, -100, 62, -96 + sin(s.t * 4) * 2, 47, -90], YELLOW);
+  });
+  scenery("bake sale", { hw: 60, h: 80, face: [0, -40, 8] }, PINK, function (p, s) {
+    p.rect(-60, -44, 120, 8, 2, WOOD); p.bar(-54, -36, -54, 0, 4, dark(WOOD, 0.3)); p.bar(54, -36, 54, 0, 4, dark(WOOD, 0.3));
+    p.rect(-56, -36, 112, 30, 1, s.body); for (var i = 0; i < 6; i++) p.bar(-50 + i * 20, -36, -50 + i * 20, -6, 4, WHITE);
+    p.rect(-58, -80, 116, 16, 3, WHITE); p.bar(-50, -72, -30, -72, 3, s.body); p.bar(-24, -72, 0, -72, 3, s.body); p.bar(8, -72, 30, -72, 3, s.body); p.bar(36, -72, 50, -72, 3, s.body);
+    p.bar(-58, -44, -58, -80, 3, GREY); p.bar(58, -44, 58, -80, 3, GREY);
+    p.rect(-46, -56, 28, 12, 3, "#8d5524"); p.rect(-46, -60, 28, 5, 2, PINK, true); for (var j = 0; j < 3; j++) p.disc(-42 + j * 10, -61, 1.5, RED, true);
+    for (var k = 0; k < 4; k++) { p.disc(-6 + k * 12, -50, 5, "#c68642"); p.disc(-7 + k * 12, -51, 1.2, "#5a3a1a", true); }
+    p.rect(30, -54, 16, 10, 2, "#f1d9a4"); p.disc(38, -56, 6, PINK); p.disc(38, -62, 1.5, RED, true);
+    steam(p, -32, -64, s.t);
+  });
+  scenery("sleepover", { hw: 70, h: 56, face: [-30, -30, 7] }, PURPLE, function (p, s) {
+    p.oval(0, -3, 70, 10, "#8d6e63");
+    [[-44, s.body], [-6, BLUE], [32, PINK]].forEach(function (bag) {
+      p.oval(bag[0], -8, 24, 8, bag[1]); p.rect(bag[0] - 24, -16, 48, 10, 5, bag[1]); p.oval(bag[0] - 28, -14, 8, 5, WHITE);
+    });
+    p.oval(44, -14, 12, 9, YELLOW); p.rect(44, -24, 2, 10, 0, GREY, true); p.disc(45, -27, 4, light(YELLOW, 0.4), true);
+    p.disc(-60, -44, 7, WHITE); p.disc(-60, -44, 4.5, light(SKY, 0.4), true);
+    for (var i = 0; i < 4; i++) tinyStar(p, -40 + i * 24, -40 - (i % 2) * 10, 3, YELLOW);
+    p.rect(8, -30, 10, 6, 1, "#f1d9a4"); p.disc(13, -32, 3, "#c68642", true);
+  });
+  scenery("birthday party", { hw: 70, h: 110, face: [0, -40, 8] }, PINK, function (p, s) {
+    p.rect(-50, -36, 100, 6, 2, WOOD); p.bar(-44, -30, -44, 0, 4, dark(WOOD, 0.3)); p.bar(44, -30, 44, 0, 4, dark(WOOD, 0.3));
+    p.rect(-50, -36, 100, 10, 2, s.body);
+    p.rect(-16, -52, 32, 16, 3, "#f1d9a4"); p.rect(-16, -56, 32, 6, 3, light(s.body, 0.2)); p.rect(-12, -64, 24, 10, 3, "#f1d9a4"); p.rect(-12, -67, 24, 5, 2, light(s.body, 0.2));
+    for (var i = 0; i < 3; i++) { var x = -8 + i * 8; p.bar(x, -67, x, -76, 2, CRAYON[i]); p.disc(x, -78 + sin(s.t * 8 + i) * 0.6, 2.2, YELLOW, true); }
+    [[-64, RED], [-54, BLUE], [58, GREEN], [68, YELLOW]].forEach(function (b, j) { var bob = sin(s.t * 2 + j) * 2; p.line([b[0], -36, b[0] + (j % 2 ? 3 : -3), -70 + bob], 1, GREY); p.oval(b[0] + (j % 2 ? 3 : -3), -84 + bob, 9, 11, b[1]); });
+    p.line([-70, -100, -40, -92, -10, -100, 20, -92, 50, -100, 70, -94], 1.2, GREY);
+    for (var k = 0; k < 7; k++) p.shape([-66 + k * 22, -98 + (k % 2) * 6, -58 + k * 22, -98 + (k % 2) * 6, -62 + k * 22, -88 + (k % 2) * 6], CRAYON[k % 6], true);
+    p.rect(-40, -46, 12, 10, 2, GOLD); p.bar(-34, -46, -34, -36, 2, RED); p.rect(28, -44, 10, 8, 2, BLUE); p.bar(33, -44, 33, -36, 2, YELLOW);
+  });
 })();

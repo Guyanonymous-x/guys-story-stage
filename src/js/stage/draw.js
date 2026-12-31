@@ -93,7 +93,12 @@
     angry: function (ctx, cx, my, r) { ctx.moveTo(cx - r * 0.28, my); ctx.lineTo(cx + r * 0.28, my); },
     silly: function (ctx, cx, my, r) { ctx.arc(cx, my - r * 0.1, r * 0.36, 0.1 * Math.PI, 0.9 * Math.PI); },
     sleepy: function (ctx, cx, my, r) { ctx.arc(cx, my, r * 0.12, 0, Math.PI * 2); },
-    neutral: function (ctx, cx, my, r) { ctx.arc(cx, my - r * 0.05, r * 0.26, 0.25 * Math.PI, 0.75 * Math.PI); }
+    neutral: function (ctx, cx, my, r) { ctx.arc(cx, my - r * 0.05, r * 0.26, 0.25 * Math.PI, 0.75 * Math.PI); },
+    // a kept secret: lips zipped shut, a flat line with little teeth marks (Friends pack, D67)
+    zipped: function (ctx, cx, my, r) {
+      ctx.moveTo(cx - r * 0.3, my); ctx.lineTo(cx + r * 0.3, my);
+      for (var zi = -2; zi <= 2; zi++) { ctx.moveTo(cx + zi * r * 0.12, my - r * 0.06); ctx.lineTo(cx + zi * r * 0.12, my + r * 0.06); }
+    }
   };
 
   // A front-on face (things without a head of their own, and animals seen

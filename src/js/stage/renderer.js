@@ -681,6 +681,31 @@
       ctx.fillStyle = "#f2c233"; ctx.beginPath(); ctx.moveTo(-cw, ctop); ctx.lineTo(-cw, ctop - 14); ctx.lineTo(-cw / 2, ctop - 6); ctx.lineTo(0, ctop - 16); ctx.lineTo(cw / 2, ctop - 6); ctx.lineTo(cw, ctop - 14); ctx.lineTo(cw, ctop); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#e8323c"; ctx.beginPath(); ctx.arc(0, ctop - 5, 2.5, 0, Math.PI * 2); ctx.fill();
     }
+    if (e.sadCloud) {
+      // left out, teased or argued with: a small grey cloud with two drops over the head (Friends pack, D67)
+      var sct = -world.height(e) - 18 + (e.y || 0), scb = Math.sin(time * 2) * 1.5;
+      ctx.fillStyle = "#9aa5b1";
+      ctx.beginPath(); ctx.arc(-9, sct + scb, 7, 0, Math.PI * 2); ctx.arc(0, sct - 5 + scb, 9, 0, Math.PI * 2); ctx.arc(10, sct + scb, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-14, sct + scb, 28, 6);
+      ctx.fillStyle = "#5ad2ff";
+      var sdk = (time * 1.5) % 1;
+      ctx.beginPath(); ctx.arc(-5, sct + 9 + sdk * 10, 1.8, 0, Math.PI * 2); ctx.arc(6, sct + 12 + ((sdk + 0.5) % 1) * 10, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    if (e.starUntil > time) {
+      // a gold star for good work, held over the head for a moment (Friends pack, D67)
+      var stt = -world.height(e) - 16 + (e.y || 0), str = 10 + Math.sin(time * 6) * 1.5;
+      ctx.fillStyle = "#f2c233"; ctx.beginPath();
+      for (var sti = 0; sti < 10; sti++) { var sta = -Math.PI / 2 + sti * Math.PI / 5, srr = sti % 2 ? str * 0.45 : str; ctx.lineTo(Math.cos(sta) * srr, stt + Math.sin(sta) * srr); }
+      ctx.closePath(); ctx.fill();
+    }
+    if (e.crackedUntil > time) {
+      // a broken promise: a cracked red heart over the head (Friends pack, D67)
+      var cht = -world.height(e) - 18 + (e.y || 0);
+      ctx.fillStyle = "#e8323c"; ctx.beginPath();
+      ctx.arc(-5, cht - 3, 6, 0, Math.PI * 2); ctx.arc(5, cht - 3, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-10.5, cht - 1); ctx.lineTo(0, cht + 10); ctx.lineTo(10.5, cht - 1); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, cht - 8); ctx.lineTo(-2, cht - 3); ctx.lineTo(2, cht + 1); ctx.lineTo(-1, cht + 7); ctx.stroke();
+    }
     if (e.sway) ctx.translate(e.sway * e.facing, 0);
     if (e.spin && (e.pose === "roll" || e.pose === "spin" || e.tipping)) {
       var cy = -world.height(e) / 2 + (e.y || 0);
