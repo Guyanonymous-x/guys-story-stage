@@ -696,6 +696,28 @@ bottom of each day. Nothing here is undone without a newer entry.
   does not bark" is not a rule. Tests in tests/standing.test.js,
   sentences in docs/11 section 14.
 
+- D80. Where things are: on top of, between, behind, spawning in place and
+  stacking (approved 2026-12-31 as one of the ten additions, see D73;
+  Dave: "I approve all of these."; then "Do all the roadmap items first";
+  built by Helper A on the branch space, item 5 of D73). Place words: on
+  top of, under, above and over, between X and Y, in, out of, next to,
+  near and far from, in front of, behind, on the left of and on the right
+  of, at the top of and at the bottom of, around, across, up and down,
+  through; "on the left" and "on the right" with no "of" are the sides of
+  the stage; "the roof" is a house's roof. A thing that is new in the
+  sentence starts in its spot ("A cat sits on the table.", "There is a
+  bird on the roof.", "A ball is between the boy and the girl.") instead
+  of walking there. Things stack ("A box is on a box.", "Put the cup on
+  the table, then the hat on the cup.") and fall off when what is under
+  them is picked up, thrown or kicked; a creature can stand, sit, lie or
+  sleep on, in, under or behind a thing; "jumps out of the box" and "jumps
+  off the table" land beside it; "puts the ball in the box", "under the
+  table" or "next to the tree" set it there. The spawn command gains at,
+  and move gains to.side and to.other (docs/03 section 1). D74 places
+  still switch the scene ("on the moon", "in the cave"). Core words, not a
+  pack. Climbing and riding poses are item 9, not this. Tests in
+  tests/space.test.js, sentences in docs/11 section 15.
+
 - D81. Richer movement and doing two things at once (roadmap item 9 of
   D73, built by Helper C on the branch movement). Dave, 2026-12-31: "Do
   all the roadmap items first". "while" and "as" between two deeds of one
@@ -740,3 +762,4 @@ bottom of each day. Nothing here is undone without a newer entry.
   "one"), so "The dog takes the bone." needs a new thing and its picture;
   pets are not owned ("the girl's dog" is any dog). Tests in
   tests/change.test.js, sentences in docs/11 section 17.
+

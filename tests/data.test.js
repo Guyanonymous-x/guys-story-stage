@@ -182,9 +182,9 @@ test("data: every word wall word is known and has one grade", function () {
   });
 });
 
-test("data: forty seven adverbs and the fourteen feelings", function () {
-  // 42 until D76 added soon, once, meanwhile and forever; D81 added sleepily
-  assert.strictEqual(Object.keys(SM.data.adverbs).length, 47);
+test("data: forty nine adverbs and the fourteen feelings", function () {
+  // 42 until D76 added soon, once, meanwhile and forever; D80 added on the left and on the right; D81 added sleepily
+  assert.strictEqual(Object.keys(SM.data.adverbs).length, 49);
   ["happy", "sad", "angry", "mad", "scared", "shy", "sleepy", "tired", "surprised", "excited",
    "silly", "proud", "grumpy", "brave"].forEach(function (word) {
     assert.ok(SM.data.feelings[word], word);

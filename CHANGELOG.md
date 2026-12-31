@@ -6,6 +6,20 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Where things are (D80, 2026-12-31). Place words put things in a spot: on top of,
+  under, over, between X and Y, in, out of, next to, in front of, behind, on the left of
+  and on the right of, at the top of and at the bottom of, and "the roof". "on the left"
+  and "on the right" are the sides of the stage. A thing new in the sentence starts in
+  its spot ("A cat sits on the table.", "There is a bird on the roof.", "A ball is
+  between the boy and the girl.") instead of walking there. Things stack ("A box is on a
+  box.", "Put the cup on the table, then the hat on the cup.", the second part borrowing
+  the verb) and fall off with a puff when what is under them is picked up, thrown or
+  kicked; a box that runs by itself carries its rider. Creatures stand, sit, lie and
+  sleep on, in, under or behind things; "jumps out of the box" and "jumps off the table"
+  land beside it; "puts the ball in the box" sets it inside. The spawn command gains at,
+  move gains to.side and to.other (docs/03 section 1). D74 scene words still switch the
+  scene. Tests in tests/space.test.js; examples in docs/11 section 15.
+
 - Comparing and owning (D82, 2026-12-31). "The cat is bigger than the dog." makes the
   cat bigger than the dog; smaller, taller and shorter than, and "as big as", set the
   size from the other one's real size, and a comparison that is already true changes
