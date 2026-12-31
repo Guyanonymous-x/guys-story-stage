@@ -129,3 +129,36 @@ with the story and can be shared between stories. (Dave, 2026-12-30.)
 - On-demand props in the locked style with a sketch placeholder and a
   cache.
 - Child-safe filter, local model option, teacher lock to the core.
+
+## Phase 7. Richer language (D71, approved 2026-12-31)
+The ten additions Dave approved for understanding more complex sentences
+and showing them on the stage. Each is built on its own branch with tests
+and docs, then merged into main at a clean boundary. Numbers are the order
+they were listed, not the order they are built.
+1. Selection and picking words: all the animals, everyone, the other one,
+   the biggest, the first, the red one, each other (D70, branch
+   additions, Stage 3). Done.
+2. Describing clauses: the dog that is red, the boy who has a hat, the
+   girl holding the kite (who / that / which and -ing describers).
+3. Time, order and repetition: first / next / finally, twice, three
+   times, for a while, until, after that, keeps on (D74, branch timing,
+   Helper C).
+4. Standing rules and conditions: whenever, if, unless, every time the
+   dog barks the cat jumps.
+5. Space in more detail: on top of, between, inside, up the tree, next to
+   on the left, spawning in place, stacking.
+6. Talk between characters: speech styles (shouts, whispers), questions
+   and answers, tells X to do Y, thought bubbles (D73, branch talk,
+   Helper B).
+7. Change, comparison and ownership: grows, shrinks, turns into, bigger
+   than, gives (ownership moves), puts on and takes off.
+8. Places as whole scenes: the beach, the jungle, space, under the sea
+   (backdrop, ground and sky swap, camera, crowds) (D72, branch scenes,
+   Helper A).
+9. Richer movement and doing two things at once: manner adverbs,
+   combined actions (runs and jumps), carrying, riding and climbing
+   poses, simple physics.
+10. Open layer tier 2: a language model to the same command schema,
+    composable sprites, asking the child one plain question.
+Items 2 and 7 touch the same parser code as item 1 and follow it. Items
+4, 5, 9 and 10 are not yet assigned.

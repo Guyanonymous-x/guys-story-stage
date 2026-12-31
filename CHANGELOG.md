@@ -6,6 +6,32 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Picking who does it (D70, 2026-12-31): words that choose from what is already on the
+  stage. Group words sit with the things they stand for on the wall and pick every one
+  of their kind on stage: all the animals, the children (kids), the grown-ups (adults),
+  the people, the pets, the birds, the bugs, the monsters, the toys, the food (snacks,
+  treats), the things (stuff), the vehicles, the plants, the clothes; "every dog" means
+  all the dogs; with nothing that fits, three come on as a group, youngest words first.
+  Everyone / everybody is every creature on stage (three children come on when the
+  stage is empty), everything is every thing, nobody / no one / nothing does nothing
+  without a complaint, someone / somebody / anyone is one creature who is not already
+  doing it, something / anything is one thing. Everyone else, someone else, the others
+  and the rest leave out whoever this sentence and the last sentence named. Both of
+  them is two, all of them is everyone. The other dog and the other one are the one not
+  just named; another one is one more of whatever came last. The biggest / largest /
+  tallest and the smallest / littlest / tiniest go by how big they stand (a horse beats
+  a cat); the first, second ... fifth and the last go by when they came on; the red one
+  and the big ones go by colour and size; the one with the hat and the boy in the red
+  hat go by what they wear. Hug each other / one another makes each one do it to the
+  other. New noun flags child and toy (core and Friends pack), entity order and worn
+  parts in world.alive(), the app passes who the last sentence was about. Tests in
+  tests/selection.test.js (27); docs/02 Small words and Amount, docs/03 section 3,
+  docs/11 section 10, PDF regenerated.
+
+- Roadmap (D71, 2026-12-31): the ten additions Dave approved for understanding more
+  complex sentences, listed in docs/04 "Phase 7. Richer language", with the helper
+  sessions working items 8 (scenes), 6 (talk) and 3 (timing) on their own branches.
+
 - When the packs meet (D69, 2026-12-31): the surprise interactions for packs 3, 4 and 5
   with the core, packs 1 and 2 and each other, the first run of the D68 rule. Always on:
   the vampire and the sun (cape over his head and "The sun, it hurts!" in daylight, fine

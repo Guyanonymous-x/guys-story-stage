@@ -20,6 +20,7 @@
       if (extra.features) nouns[word].features = extra.features;
       if (extra.heightMul) nouns[word].heightMul = extra.heightMul;
       if (extra.plural) nouns[word].plural = extra.plural;
+      if (extra.child) nouns[word].child = true;
       if (extra.wear) Object.keys(extra.wear).forEach(function (part) { defaults[part] = extra.wear[part]; });
     }
   }
@@ -31,20 +32,20 @@
     nouns[word].defaults.dress = dress;
   }
 
-  person("boy", "m", "K", "skin2", "brown", "red", "blue");
-  dressed("girl", "f", "K", "skin2", "brown", "yellow", { wear: { shoes: "red" } });
-  person("baby", "n", "K", "skin1", "blonde", "skyblue", "white", { features: ["baby"], heightMul: 0.55, plural: "babies", wear: { shoes: "white" } });
+  person("boy", "m", "K", "skin2", "brown", "red", "blue", { child: true });
+  dressed("girl", "f", "K", "skin2", "brown", "yellow", { child: true, wear: { shoes: "red" } });
+  person("baby", "n", "K", "skin1", "blonde", "skyblue", "white", { child: true, features: ["baby"], heightMul: 0.55, plural: "babies", wear: { shoes: "white" } });
   // the child: neither boy nor girl, answers to kid or child, "they", and is who "I" and "me" put on the stage
-  person("kid", "n", "K", "skin3", "auburn", "teal", "purple", { heightMul: 0.85, wear: { shoes: "orange" } });
+  person("kid", "n", "K", "skin3", "auburn", "teal", "purple", { child: true, heightMul: 0.85, wear: { shoes: "orange" } });
   person("man", "m", "K", "skin3", "black", "green", "brown", { heightMul: 1.1, plural: "men" });
   dressed("woman", "f", "1", "dark", "black", "purple", { features: ["longHair"], heightMul: 1.05, plural: "women" });
   dressed("mom", "f", "K", "skin3", "black", "teal", { features: ["longHair"], heightMul: 1.05 });
   person("dad", "m", "K", "skin2", "auburn", "blue", "grey", { heightMul: 1.15 });
   dressed("grandma", "f", "1", "skin1", "grey", "pink", { features: ["bun", "greyHair", "glasses"] });
   person("grandpa", "m", "1", "skin4", "grey", "tan", "brown", { features: ["bald", "greyHair", "glasses"], heightMul: 1.05 });
-  person("brother", "m", "1", "dark", "black", "orange", "navy", { heightMul: 0.9 });
-  dressed("sister", "f", "1", "dark", "black", "pink", { features: ["ponytail"], heightMul: 0.85 });
-  person("friend", "n", "K", "skin4", "black", "yellow", "purple", { heightMul: 0.95 });
+  person("brother", "m", "1", "dark", "black", "orange", "navy", { child: true, heightMul: 0.9 });
+  dressed("sister", "f", "1", "dark", "black", "pink", { child: true, features: ["ponytail"], heightMul: 0.85 });
+  person("friend", "n", "K", "skin4", "black", "yellow", "purple", { child: true, heightMul: 0.95 });
   dressed("teacher", "f", "1", "skin4", "black", "green", { features: ["bun", "glasses"], heightMul: 1.05 });
   person("doctor", "f", "1", "skin3", "black", "white", "navy", { features: ["glasses", "ponytail"], heightMul: 1.05 });
   person("nurse", "m", "1", "skin4", "black", "teal", "teal", { features: ["cap"], heightMul: 1.05, wear: { hat: "white" } });
@@ -201,7 +202,7 @@
   food("juice", "K", 0.6, "orange", { drinkable: true, states: ["full"] });
   food("water", "K", 0.6, "skyblue", { drinkable: true, states: ["full", "frozen"] });
 
-  prop("ball", "K", 0.6, "blue", { shape: "ball" });
+  prop("ball", "K", 0.6, "blue", { shape: "ball", toy: true });
   prop("box", "K", 1.0, "tan", { shape: "box", container: true, states: ["open", "broken"], plural: "boxes" });
   prop("bag", "K", 0.7, "brown", { container: true, states: ["open", "full"] });
   prop("book", "K", 0.6, "green", { states: ["open"] });
@@ -212,9 +213,9 @@
   prop("coat", "1", 0.9, "navy", { wearable: true, wearPart: "coat" });
   prop("scarf", "1", 0.7, "red", { wearable: true, wearPart: "scarf", plural: "scarves" });
   prop("umbrella", "1", 1.0, "purple", { states: ["open"] });
-  prop("kite", "1", 0.9, "orange", { flies: true });
-  prop("balloon", "K", 0.8, "red", { floats: true, flies: true });
-  prop("drum", "1", 0.8, "red");
+  prop("kite", "1", 0.9, "orange", { flies: true, toy: true });
+  prop("balloon", "K", 0.8, "red", { floats: true, flies: true, toy: true });
+  prop("drum", "1", 0.8, "red", { toy: true });
   prop("guitar", "2", 1.0, "tan");
   prop("horn", "2", 0.7, "gold", { sound: "TOOT" });
   prop("bell", "1", 0.6, "gold", { sound: "DING" });
@@ -224,11 +225,11 @@
   prop("coin", "1", 0.3, "gold");
   prop("treasure", "2", 1.0, "gold", { container: true, states: ["open"] });
   prop("present", "K", 0.8, "red", { container: true, states: ["open"] });
-  prop("toy", "K", 0.6, "blue");
-  prop("doll", "K", 0.7, "pink");
-  prop("teddy bear", "K", 0.8, "brown");
-  prop("blocks", "K", 0.7, "yellow", { plural: "blocks", states: ["broken"] });
-  prop("puzzle", "1", 0.7, "skyblue", { states: ["broken"] });
+  prop("toy", "K", 0.6, "blue", { toy: true });
+  prop("doll", "K", 0.7, "pink", { toy: true });
+  prop("teddy bear", "K", 0.8, "brown", { toy: true });
+  prop("blocks", "K", 0.7, "yellow", { plural: "blocks", states: ["broken"], toy: true });
+  prop("puzzle", "1", 0.7, "skyblue", { states: ["broken"], toy: true });
   prop("pencil", "K", 0.5, "yellow", { states: ["broken"] });
   prop("paper", "K", 0.6, "white", { states: ["cut", "wet"] });
   prop("letter", "1", 0.5, "cream", { states: ["open"] });

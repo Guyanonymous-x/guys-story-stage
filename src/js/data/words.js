@@ -57,8 +57,50 @@
 
   data.amounts = {
     many: 4, some: 3, few: 2, all: "all", no: 0, more: 1, another: 1, every: "all",
-    both: 2, lots: 5, "lots of": 5
+    both: 2, lots: 5, "lots of": 5, each: "all", "all of": "all", "both of": 2,
+    // "the other dog": one that is not the one just named (D70)
+    other: "other"
   };
+
+  // ---------- picking words (D70) ----------
+
+  // "the biggest dog", "the smallest one": the largest or smallest of them
+  data.superlatives = {
+    biggest: "max", largest: "max", hugest: "max", tallest: "max", longest: "max",
+    smallest: "min", littlest: "min", tiniest: "min", shortest: "min"
+  };
+  // "the first dog", "the last one": by the order they came on the stage
+  data.ordinals = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, last: -1 };
+
+  // ---------- group words (D70) ----------
+
+  // "all the animals", "the children", "every toy", "three animals": a group
+  // word stands for every thing on the stage that passes its test, and
+  // puts a few of them on when there are none. Each word says which area
+  // of the word wall it belongs to.
+  var PLANT_WORDS = table("tree bush flower garden grass log seed vine cactus", 1);
+  var PET_WORDS = table("dog cat rabbit hamster mouse fish bird parrot turtle frog goldfish bunny puppy kitten", 1);
+  var BUG_WORDS = table("bug bee ant spider butterfly ladybug worm beetle fly caterpillar snail moth grasshopper cricket firefly dragonfly mosquito wasp", 1);
+  data.groups = {};
+  function group(words, area, test) {
+    words.split(" ").forEach(function (word) {
+      data.groups[word] = { area: area, test: test, plural: /s$/.test(word) || word === "people" || word === "children" };
+    });
+  }
+  group("people person persons", "People", function (def) { return !!def.person; });
+  group("children kids", "People", function (def) { return !!(def.person && def.child); });
+  group("grown-ups grown-up grownups grownup adults adult", "People", function (def) { return !!(def.person && !def.child); });
+  group("animals animal", "Animals", function (def) { return !!def.animal; });
+  group("pets", "Animals", function (def, kind) { return !!(def.animal && PET_WORDS[kind]); });
+  group("birds", "Animals", function (def) { return def.family === "bird"; });
+  group("bugs bug insects insect", "Animals", function (def, kind) { return !!(def.animal && BUG_WORDS[kind]); });
+  group("monsters", "Monsters and magic", function (def) { return !!def.monster; });
+  group("things thing stuff", "Toys and things", function (def) { return def.family === "prop" || def.family === "vehicle"; });
+  group("toys", "Toys and things", function (def) { return !!def.toy; });
+  group("food foods snacks snack treats treat", "Food and drink", function (def) { return !!(def.edible || def.drinkable); });
+  group("vehicles vehicle", "Vehicles", function (def) { return def.family === "vehicle"; });
+  group("plants plant", "Plants", function (def, kind) { return !!PLANT_WORDS[kind]; });
+  group("clothes clothing", "Clothes", function (def) { return !!def.wearable; });
 
   // ---------- adverbs ----------
 
@@ -97,8 +139,18 @@
     he: { gender: "m" }, him: { gender: "m" }, she: { gender: "f" }, her: { gender: "f" },
     it: { thing: true }, we: { plural: true }, us: { plural: true },
     they: { plural: true }, them: { plural: true },
-    everyone: { all: true }, everybody: { all: true },
-    nobody: { none: true }, someone: { any: true }
+    // whole-stage words (D70): everyone is every creature, everything is
+    // every thing and creature; nobody and nothing pick no one at all
+    everyone: { all: true }, everybody: { all: true }, everything: { every: true },
+    nobody: { none: true }, "no one": { none: true }, nothing: { none: true },
+    someone: { any: true }, somebody: { any: true }, anyone: { any: true }, anybody: { any: true },
+    something: { any: true, thing: true }, anything: { any: true, thing: true },
+    // "the others", "the rest", "everyone else": the ones not just named
+    others: { rest: true }, "the rest": { rest: true },
+    // "both": the last two
+    both: { two: true },
+    // "hug each other": each does it to the other
+    "each other": { reciprocal: true }, "one another": { reciprocal: true }
   };
 
   data.prepositions = table("to at by in into on off under over behind between through " +
@@ -143,7 +195,7 @@
     "boy": "lad,little boy,young man,laddie,schoolboy",
     "girl": "lass,little girl,young woman,lassie,schoolgirl",
     "baby": "infant,toddler,newborn,babies",
-    "kid": "child,children,kiddo,youngster",
+    "kid": "child,kiddo,youngster",
     "man": "mister,gentleman,guy,men",
     "woman": "lady,women,ladies",
     "mom": "mommy,mummy,mum,mama,momma,mother,mam",
@@ -460,13 +512,13 @@
     "is": "am,be,feels,seems",
     "has": "have,own,owns",
     // adjectives
-    "big": "bigger,biggest,fat,great",
+    "big": "bigger,fat,great",
     "huge": "massive,humongous,ginormous,jumbo",
-    "little": "teeny,itty bitty,small little,smaller,smallest",
+    "little": "teeny,itty bitty,small little,smaller",
     "tiny": "teeny tiny,weeny,miniature,itsy bitsy",
-    "tall": "taller,tallest,high",
-    "short": "shorter,shortest,stubby",
-    "long": "longer,longest",
+    "tall": "taller,high",
+    "short": "shorter,stubby",
+    "long": "longer",
     "happy": "cheerful,joyful,pleased,merry,jolly,delighted",
     "sad": "gloomy,upset,miserable,lonely",
     "angry": "cross,furious,annoyed",
@@ -527,9 +579,7 @@
     "inside": "indoors",
     // small words
     "because": "becuase,cause,becos,cuz",
-    "everyone": "every one",
-    "someone": "somebody",
-    "nobody": "no one"
+    "everyone": "every one"
   };
 
   data.synonyms = {};
@@ -547,7 +597,7 @@
     data.compounds.push(phrase.split(" "));
   }
   [data.nouns, data.verbs, data.irregularVerbs, data.synonyms, data.prepositions,
-   data.numbers, data.amounts, data.negations].forEach(function (source) {
+   data.numbers, data.amounts, data.negations, data.pronouns].forEach(function (source) {
     Object.keys(source || {}).forEach(compound);
   });
   compound("on top of");
@@ -569,7 +619,7 @@
     Object.keys(source || {}).forEach(function (word) { give(source[word].grade, word); });
   });
   giveAll("K", "big little red orange yellow green blue purple pink brown black white " +
-    "happy sad mad hot cold wet " +
+    "happy sad mad hot cold wet animals people things everything nothing " +
     "a an the this that my your his her its some one two three four five six seven eight nine ten " +
     "i you he she it we they me and " +
     "to at in on up down with here there not no all");
@@ -577,7 +627,8 @@
   giveAll("1", "tiny huge tall short long grey gold tan teal lime silver " +
     "angry scared sleepy tired silly surprised " +
     "dry dirty clean old young fast slow full " +
-    "these those their our him them us another many " +
+    "these those their our him them us another many other both " +
+    "children kids toys food birds pets monsters first last biggest smallest else " +
     "into by under over behind off near from around after before " +
     "but or so when if then again now home away back too very " +
     "don't eleven twelve");
@@ -612,15 +663,18 @@
   var looks = unique([].concat(
     "big little tiny huge giant tall short long".split(" "), data.colourWords,
     Object.keys(data.shades), Object.keys(data.patterns),
-    Object.keys(data.states), ["large", "small", "wee", "mini", "enormous", "gigantic"]));
+    Object.keys(data.states), ["large", "small", "wee", "mini", "enormous", "gigantic"],
+    Object.keys(data.superlatives)));
   var how = Object.keys(data.adverbs);
   var where = Object.keys(data.prepositions).concat(["on top of"]);
   var small = unique([].concat(
     Object.keys(data.determiners), Object.keys(data.pronouns), Object.keys(data.conjunctions),
-    Object.keys(data.numbers), Object.keys(data.amounts), Object.keys(data.negations), beVerbs));
+    Object.keys(data.numbers), Object.keys(data.amounts), Object.keys(data.negations), beVerbs,
+    Object.keys(data.ordinals), ["else"]));
 
   data.wall = {
-    Things: Object.keys(data.nouns || {}),
+    // the group words (animals, children, toys) sit with the things they stand for
+    Things: Object.keys(data.nouns || {}).concat(Object.keys(data.groups)),
     Doing: doing,
     Looks: looks,
     Feelings: feelingWords,

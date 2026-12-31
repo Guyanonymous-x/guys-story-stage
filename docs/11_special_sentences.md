@@ -505,8 +505,62 @@ Friends, family and school meet the rest:
   lunch lady, if she is there: "Finally! Someone likes it." Everyone else
   still says "Ew. No thanks."
 
+## 10. Picking who does it (always on)
+
+Words that choose from what is already on the stage (D70). None of these
+is a surprise; they are how the language reaches the things a child has
+already put there.
+
+Group words:
+
+- All the animals run. -- Every animal on the stage runs; the boy stays
+  put. With no animal there, three come on as a group (dog, cat, cow)
+  and run.
+- The children dance. -- Every child on the stage dances: boys, girls,
+  kids, babies, brothers, sisters, friends, best friends, classmates,
+  twins. Mom, dad and the teacher stand still. The grown-ups dance. --
+  the other way round.
+- Every toy falls. -- All the toys fall over; with none there, a ball, a
+  balloon and a toy come on and fall.
+- The pets sleep. The birds fly. The bugs crawl. The monsters roar. The
+  food is red. The vehicles move. The plants grow. -- Likewise, each
+  for its own kind.
+- The cat chases all the dogs. -- A group word works as the object too.
+- No animals. -- They leave.
+
+Everyone and nobody:
+
+- Everyone jumps. -- Every creature on the stage jumps. On an empty stage
+  a boy, a girl and a baby come on to do it.
+- Everything falls. -- Every thing and every creature falls.
+- Nobody runs. No one jumps. Nothing moves. -- Nothing happens, and the
+  stage does not complain.
+- Someone waves. Something falls. -- One creature waves; one thing falls.
+  The dog chases someone. -- someone other than the dog.
+- The dog jumps. Everyone else dances. -- Everyone but the dog. The
+  others sit. The rest dance. -- Whoever the last sentence left out.
+- Both of them dance. All of them jump. -- Two of the latest group; every
+  creature.
+- The boy and the girl hug each other. -- Each hugs the other. Hugging
+  each other with only one there asks you to name two.
+
+Picking one:
+
+- A big dog and a little dog. The biggest dog jumps. The smallest one
+  sleeps. -- By how big they stand; a horse counts as bigger than a cat
+  for "the biggest animal". With no dog there, the biggest dog comes on
+  big.
+- The other dog runs. The other one runs. -- The dog not just named.
+  Another one jumps. -- One more of whatever came last.
+- The first dog waves. The second dog waves. The last one sits. -- By
+  when they came on.
+- A red dog and a blue dog. The red one jumps. The blue one runs. -- By
+  colour. The green one jumps. -- "Which one? Say what it is."
+- A boy in a red hat and a boy in a blue hat. The boy in the red hat
+  waves. The one with the blue hat jumps. -- By what they wear.
+
 ## Switching surprises off
 
 Settings has a Surprises checkbox. With it off, sections 4 to 9 give the
-plain animation only; sections 1 to 3 always work, and so do the vampire's
-rules and the swimmers' pond rule in section 9.
+plain animation only; sections 1 to 3 and 10 always work, and so do the
+vampire's rules and the swimmers' pond rule in section 9.

@@ -251,9 +251,22 @@ dirty, clean, broken, old (grey hair, slower), young, loud, quiet
 ### Speed and manner as adjectives (4)
 fast, slow, strong (can lift anything), invisible (outline only)
 
-### Amount (6)
-many, some, all, no, more, another
+### Amount (12)
+many, some, all, no, more, another, both, lots of, each, every, other,
+all of / both of
   - many dogs: a group of 3 to 5; all the dogs: the whole group
+  - every dog = all the dogs; the other dog = the dog not just named;
+    both of them = two; all of them = everyone (D70)
+
+### Picking words (D70)
+biggest (largest, hugest), tallest, longest, smallest (littlest,
+tiniest), shortest; first, second, third, fourth, fifth, last; one, ones
+  - the biggest dog, the smallest one: by how big they stand on the
+    stage, so a horse is bigger than a cat
+  - the first dog, the last one: by when they came on
+  - the red one, the big ones, the one with the hat, the boy in the red
+    hat: by colour, size and what they wear
+  - another one: one more of whatever came last
 
 ### Shade modifiers (6) - go in front of a colour and shift it
 light, dark, pale, bright, deep, dull
@@ -328,9 +341,26 @@ with, toward, away from, near, far from, past, along
 
 Articles and determiners: a, an, the, this, that, these, those, my, your,
 his, her, its, their, our
-Pronouns: I, you, he, she, it, we, they, me, him, them, everyone, nobody
+Pronouns: I, you, he, she, it, we, they, me, him, them, everyone,
+everybody, everything, nobody, no one, nothing, someone, somebody,
+anyone, anybody, something, anything, others, the rest, both,
+each other, one another, else (D70)
   - pronouns point at the most recent matching actor (she = last girl,
     woman or female animal named; they = the last group)
+  - everyone and everybody: every creature on stage (an empty stage gets
+    three children); everything: every thing; nobody, no one and
+    nothing: nothing happens, no complaint; someone, somebody, anyone:
+    one creature who is not already doing it; something, anything: one
+    thing; everyone else, someone else, the others, the rest: not the
+    ones this sentence or the last one named; hug each other: each one
+    hugs the other
+Group words (on the wall with the things they stand for): people
+(person), children (kids), grown-ups (adults), animals, pets, birds,
+bugs (insects), monsters, things (stuff), toys, food (snacks, treats),
+vehicles, plants, clothes
+  - all the animals, the children, every toy: every one of that kind on
+    the stage; with none there, three come on as a group, youngest words
+    first. No animals: they go.
 Numbers: one, two, three, four, five, six, seven, eight, nine, ten
 Conjunctions and story words: and, then, but, or, so, because, while,
 until, when, if (if the dog barks, the cat runs: a rule that waits)

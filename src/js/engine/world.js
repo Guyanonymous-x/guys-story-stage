@@ -105,13 +105,20 @@
 
   // most recently touched first; the shape the parser expects
   World.prototype.alive = function () {
+    var self = this;
     return this.entities.filter(function (e) { return e.alive; })
       .sort(function (a, b) { return b.lastTouched - a.lastTouched; })
       .map(function (e) {
         var words = {};
-        Object.keys(e.specs).forEach(function (p) { if (e.specs[p].colour) words[p] = e.specs[p].colour; });
+        var has = [];
+        Object.keys(e.specs).forEach(function (p) {
+          if (e.specs[p].colour) words[p] = e.specs[p].colour;
+          if (e.specs[p].present) has.push(p);
+        });
+        // order: when it came on the stage, for "the first dog" and "the last one" (D70)
         return { id: e.id, kind: e.kind, gender: e.def.gender, person: !!e.def.person, animal: !!e.def.animal,
-                 monster: !!e.def.monster, scale: e.scale, group: e.group, isMe: !!e.isMe, colourWords: words };
+                 monster: !!e.def.monster, scale: e.scale, group: e.group, isMe: !!e.isMe, colourWords: words,
+                 has: has, order: self.entities.indexOf(e) };
       });
   };
 

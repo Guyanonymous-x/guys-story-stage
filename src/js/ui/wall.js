@@ -142,6 +142,8 @@
   function areaOf(groupName, word) {
     var L = SM.lexicon, data = L.data || {};
     if (groupName === "Things") {
+      // a group word (animals, children, toys) sits with the things it stands for (D70)
+      if (data.groups && data.groups[word]) return data.groups[word].area;
       var d = L.nouns[word] || {};
       if (d.monster) return "Monsters and magic";
       if (d.person) return "People";

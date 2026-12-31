@@ -110,8 +110,7 @@
         var pl = L.nouns[kind].plural;
         if (pl) pluralIndex[pl] = kind;
       });
-      if (!pluralIndex.children && L.nouns.kid) pluralIndex.children = "kid";
-      if (!pluralIndex.people && L.nouns.man) pluralIndex.people = "man";
+      // children and people are group words (D70), not plurals of kid and man
       if (!pluralIndex.mice && L.nouns.mouse) pluralIndex.mice = "mouse";
       if (!pluralIndex.feet && L.nouns.foot) pluralIndex.feet = "foot";
     }
@@ -245,12 +244,15 @@
   function isDegree(tok) { return !!tok && !!(L.adverbs[tok.word] && L.adverbs[tok.word].degree); }
   function isAdjective(tok) {
     return has(tok, "shade") || has(tok, "colour") || has(tok, "size") || has(tok, "feeling") ||
-           has(tok, "pattern") || has(tok, "state") || has(tok, "manner") || (has(tok, "adverb") && isDegree(tok));
+           has(tok, "pattern") || has(tok, "state") || has(tok, "manner") || has(tok, "superlative") ||
+           (has(tok, "adverb") && isDegree(tok));
   }
   function startsNP(tok) {
     return has(tok, "det") || has(tok, "number") || has(tok, "amount") || isAdjective(tok) ||
-           has(tok, "noun") || has(tok, "pronoun") || has(tok, "name");
+           has(tok, "noun") || has(tok, "group") || has(tok, "pronoun") || has(tok, "name");
   }
+  // "the one", "the red ones": a head that means whatever fits (D70)
+  function isOneHead(tok) { return !!tok && (tok.word === "one" || tok.word === "ones") && !tok.quote; }
   function isComma(tok) { return has(tok, "punct") && tok.word === ","; }
   function creatureKind(kind) { var d = L.nouns[kind]; return !!(d && (d.person || d.animal || d.monster)); }
   // "sun" for the sun and the sky words drawn as it, "moon" for the moon and the night, else null
@@ -263,7 +265,7 @@
     if (look === "moon" || e.kind === "night") return "moon";
     return null;
   }
-  function nounFollows(tok) { return !!tok && (has(tok, "noun") || has(tok, "part") || isAdjective(tok)); }
+  function nounFollows(tok) { return !!tok && (has(tok, "noun") || has(tok, "group") || has(tok, "part") || isAdjective(tok)); }
   // words the fuzzer must leave alone (kiss is out on purpose: D22)
   var NO_FUZZ = { kiss: 1, kisses: 1, kissed: 1, kissing: 1 };
   var GARMENT_STYLES = { shorts: "shorts", skirt: "skirt", jeans: "jeans", "t-shirt": "tshirt", top: "tshirt", cap: "cap", boots: "boots", boot: "boots", socks: "socks", jacket: "jacket" };
@@ -320,6 +322,7 @@
       adjs.push({ type: "size", value: v });
     }
     else if (has(t, "feeling")) adjs.push({ type: "feeling", value: L.feelings[t.word] });
+    else if (has(t, "superlative")) adjs.push({ type: "super", value: L.superlatives[t.word] });
     else if (has(t, "pattern")) adjs.push({ type: "pattern", value: L.patterns[t.word] });
     else if (has(t, "state")) adjs.push({ type: "state", value: L.states[t.word] });
     else if (has(t, "manner")) adjs.push({ type: "state", value: L.manners[t.word] });
@@ -336,20 +339,38 @@
       // "her" is a determiner when a noun phrase follows it: "her red hat"
       var next = this.at(this.p + 1);
       var isDetToo = has(t, "det") && next && startsNP(next) && !has(next, "pronoun") && !has(next, "det");
-      if (!isDetToo) { np.pronoun = t.word; this.p++; np.end = this.p; return np; }
+      if (!isDetToo) return this.finishPronoun(np, t);
     }
-    if (has(t, "det")) { np.det = L.determiners[t.word]; this.p++; }
+    if (has(t, "det")) {
+      np.det = L.determiners[t.word];
+      // "every dog": a determiner that is also an amount means all of them (D70)
+      if (has(t, "amount") && L.amounts[t.word] === "all") { np.amount = "all"; np.plural = true; }
+      this.p++;
+    }
     t = this.at();
+    // "the others", "the rest": a pronoun after the (D70)
+    if (mode === "outer" && np.det && t && has(t, "pronoun") && (L.pronouns[t.word] || {}).rest) return this.finishPronoun(np, t);
     if (t && has(t, "amount")) {
       var am = L.amounts[t.word];
       np.amount = am;
       if (typeof am === "number") { np.count = am; np.plural = am !== 1; if (am === 0) np.amount = "none"; }
       else if (am === "all") np.plural = true;
+      else if (am === "other") { np.other = true; np.amount = null; }
       if (!np.det) np.det = t.word === "another" ? "indef" : "def";
       this.p++;
-      if (this.at() && has(this.at(), "det")) this.p++;   // all the dogs
+      if (this.at() && has(this.at(), "det") && !isOneHead(this.at())) this.p++;   // all the dogs, but not "the other one"
+      // "all of them", "both of them": the amount sits on a pronoun (D70)
+      if (mode === "outer" && this.at() && has(this.at(), "pronoun") && !startsNP(this.at(this.p + 1))) return this.finishPronoun(np, this.at());
     }
     t = this.at();
+    // "the first dog", "the last one": by the order they came on (D70)
+    if (np.det && t && has(t, "ordinal") && (nounFollows(this.at(this.p + 1)) || isOneHead(this.at(this.p + 1)))) {
+      np.pick = L.ordinals[t.word];
+      this.p++;
+      t = this.at();
+    }
+    // "the one", "the other one": whatever fits, before the number one is read as a count (D70)
+    if (mode === "outer" && (np.det || np.other) && isOneHead(t) && !nounFollows(this.at(this.p + 1))) return this.finishOneHead(np, t);
     if (t && has(t, "number")) {
       np.count = t.number !== undefined ? t.number : L.numbers[t.word];
       np.plural = np.count !== 1;
@@ -394,6 +415,14 @@
         var owned = this.parseNP("part");
         if (owned && owned.head) this.attachPart(np, owned);
       }
+    } else if (t && has(t, "group") && mode === "outer") {
+      // "the animals", "all the children", "every toy": a group word (D70)
+      np.group = t.word;
+      if (L.groups[t.word].plural || t.plural) { np.plural = true; if (np.count === 1) np.count = 3; }
+      this.p++;
+    } else if (mode === "outer" && isOneHead(t) && (np.det || np.other || np.adjs.length || np.pick !== undefined)) {
+      // "the red one", "the big ones" (D70)
+      return this.finishOneHead(np, t);
     } else {
       this.p = save;
       return null;
@@ -416,6 +445,34 @@
       else { this.p = save2; break; }
     }
     this.applyOuterAdjectives(np);
+    np.end = this.p;
+    return np;
+  };
+
+  // a pronoun phrase, with "else" after it: "everyone else", "someone else" (D70)
+  Parser.prototype.finishPronoun = function (np, t) {
+    np.pronoun = t.word;
+    this.p++;
+    var next = this.at();
+    if (next && has(next, "else")) { np.exclude = true; this.p++; }
+    np.end = this.p;
+    return np;
+  };
+
+  // "the one", "the red ones", "the one with the hat": no kind of its own (D70)
+  Parser.prototype.finishOneHead = function (np, t) {
+    np.anyKind = true;
+    if (t.word === "ones") { np.plural = true; if (np.count === 1) np.count = 3; }
+    if (!np.det) np.det = "def";
+    this.p++;
+    // "the one with the hat", "the one in the red shirt"
+    while ((t = this.at()) && L.partPrepositions[t.word]) {
+      var save = this.p;
+      this.p++;
+      var inner = this.parseNP("part");
+      if (inner && inner.head) this.attachPart(np, inner);
+      else { this.p = save; break; }
+    }
     np.end = this.p;
     return np;
   };
@@ -486,10 +543,23 @@
     var all = this.known();
     var sizeAdj = np.adjs.filter(function (a) { return a.type === "size"; })[0];
     var colourAdj = np.adjs.filter(function (a) { return a.type === "colour"; })[0];
+    // "the boy with the hat", "the boy in the red hat": the one who has it, when more than one could (D70)
+    var wanted = Object.keys(np.parts).filter(function (part) { return np.parts[part].present && !np.parts[part].colour; });
+    var coloured = Object.keys(np.parts).filter(function (part) { return np.parts[part].colour; });
     var best = null;
     for (var i = 0; i < all.length; i++) {
       var e = all[i];
       if (e.kind !== np.kind) continue;
+      if (coloured.length && e.colourWords) {
+        if (coloured.every(function (part) { return e.colourWords[part] === np.parts[part].colour; })) return e;
+        if (!best) best = e;
+        continue;
+      }
+      if (wanted.length && e.has) {
+        if (wanted.every(function (part) { return e.has.indexOf(part) >= 0; })) return e;
+        if (!best) best = e;
+        continue;
+      }
       if (sizeAdj) {
         var big = sizeAdj.value > 1;
         if ((big && e.scale > SCALE_UP_MIN) || (!big && e.scale < SCALE_DOWN_MAX)) return e;
@@ -511,10 +581,51 @@
     return this.known().filter(function (e) { return e.kind === kind; });
   };
 
-  Parser.prototype.findPronoun = function (word) {
+  // the ones a selecting word leaves out: whoever this sentence has named so far,
+  // and whoever the last sentence was about (D70)
+  Parser.prototype.excluded = function () {
+    var out = (this.currentSubjects || []).slice();
+    this.local.forEach(function (e) { if (out.indexOf(e.id) < 0) out.push(e.id); });
+    (this.ctx.recent || []).forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
+    return out;
+  };
+
+  Parser.prototype.findPronoun = function (word, np) {
     var spec = L.pronouns[word] || {};
     var all = this.known();
     var out = [];
+    var self = this;
+    // "all of them", "all of us": everyone (D70)
+    if (np && np.amount === "all" && spec.plural) spec = { all: true };
+    // "everyone else", "someone else": not the ones just named (D70)
+    if (np && np.exclude) {
+      var left = this.excluded();
+      all = all.filter(function (e) { return left.indexOf(e.id) < 0; });
+    }
+    if (spec.none) return [];
+    if (spec.every) return all.length ? all.slice() : "spawnAll";
+    if (spec.all) {
+      var creatures = all.filter(function (e) { return creatureLike(e); });
+      return creatures.length ? creatures : "spawnAll";
+    }
+    if (spec.rest) {
+      var skip = this.excluded();
+      var rest = all.filter(function (e) { return skip.indexOf(e.id) < 0; });
+      var restCreatures = rest.filter(function (e) { return creatureLike(e); });
+      if (restCreatures.length) return restCreatures;
+      return rest.length ? rest : null;
+    }
+    if (spec.two) {
+      var grouped = all.filter(function (e) { return e.group; })[0];
+      if (grouped) return all.filter(function (e) { return e.group === grouped.group; }).slice(0, 2);
+      var pair = all.filter(function (e) { return creatureLike(e); }).slice(0, 2);
+      return pair.length === 2 ? pair : null;
+    }
+    if (spec.any) {
+      var doers = this.currentSubjects || [];
+      var pool = all.filter(function (e) { return doers.indexOf(e.id) < 0 && (spec.thing ? !creatureLike(e) : creatureLike(e)); });
+      return pool.length ? [pool[0]] : null;
+    }
     if (spec.thing && !spec.plural) {
       var doers = this.currentSubjects || [];
       var others = all.filter(function (e) { return !e.person && doers.indexOf(e.id) < 0; });
@@ -553,8 +664,6 @@
         if (out.length === 2) return out;
         continue;
       }
-      if (spec.all) return all.filter(function (x) { return creatureLike(x); });
-      if (spec.nobody) return [];
       if (spec.gender === "m" && e.gender === "m") return [e];
       if (spec.gender === "f" && e.gender === "f") return [e];
       if (spec.thing && !e.person) return [e];
@@ -585,13 +694,19 @@
       return np.resolved;
     }
     if (np.pronoun) {
-      var found = this.findPronoun(np.pronoun);
+      // "hug each other": settled per doer in emitClause, nothing to find here (D70)
+      if ((L.pronouns[np.pronoun] || {}).reciprocal) { np.reciprocal = true; np.resolved = []; return np.resolved; }
+      var found = this.findPronoun(np.pronoun, np);
       if (found === "me") found = [this.spawnMe()];
+      // "Everyone dances." on an empty stage: three children come on to do it (D70)
+      if (found === "spawnAll") found = this.spawnChildren();
       if (!found) {
         if (!this.partial) this.notes.push("I don't know who '" + np.pronoun + "' is yet.");
         np.resolved = [];
         return np.resolved;
       }
+      // "both of them", "two of them": only that many (D70)
+      if (typeof np.amount === "number" && np.amount > 0 && found.length > np.count) found = found.slice(0, np.count);
       found.forEach(function (e) { if (e === "me") e = self.spawnMe(); self.touch(e); ids.push(e.id); });
       np.resolved = ids;
       return ids;
@@ -604,6 +719,8 @@
       if (owner) this.touch(owner);
       return np.resolved;
     }
+    // group words, "the other one", "the red one", "the biggest dog", "the first one" (D70)
+    if (np.anyKind || np.group || np.other || np.pick !== undefined || hasSuper(np)) return this.resolveSelection(np);
     if (np.amount === "none") {
       this.allOfKind(np.kind).forEach(function (e) { self.spawns.push({ type: "remove", id: e.id, how: "gone" }); });
       np.resolved = [];
@@ -669,6 +786,142 @@
     Object.keys(np.parts).forEach(function (p) { if (np.parts[p].colour) out[p] = np.parts[p].colour; });
     return out;
   }
+
+  // ---------- picking what is already there (D70) ----------
+
+  function hasSuper(np) { return np.adjs.some(function (a) { return a.type === "super"; }); }
+  // how big a thing stands on the stage, for biggest and smallest
+  function sizeOf(e) {
+    var def = L.nouns[e.kind] || {};
+    return (e.scale || 1) * (def.heightMul || def.size || 1);
+  }
+  function orderOf(e) { return e.order === undefined ? Infinity : e.order; }
+
+  // the things on the stage a selecting phrase can mean, most recent first
+  Parser.prototype.candidatesFor = function (np) {
+    var spec = np.group ? L.groups[np.group] : null;
+    var out = this.known().filter(function (e) {
+      var def = L.nouns[e.kind] || {};
+      if (np.kind && e.kind !== np.kind) return false;
+      if (spec && !spec.test(def, e.kind)) return false;
+      return true;
+    });
+    if (np.other) {
+      var skip = this.excluded();
+      out = out.filter(function (e) { return skip.indexOf(e.id) < 0; });
+    }
+    // describing words narrow it down: "the red one", "the big animals", "the one with the hat"
+    var colour = np.adjs.filter(function (a) { return a.type === "colour"; })[0];
+    if (colour) {
+      out = out.filter(function (e) {
+        var bp = bodyPartOf(L.nouns[e.kind]);
+        return e.colourWords && e.colourWords[bp] === colour.value;
+      });
+    }
+    var size = np.adjs.filter(function (a) { return a.type === "size"; })[0];
+    if (size) {
+      var big = size.value > 1;
+      var fit = out.filter(function (e) { return big ? e.scale > SCALE_UP_MIN : e.scale < SCALE_DOWN_MAX; });
+      if (fit.length || np.anyKind) out = fit;
+    }
+    Object.keys(np.parts).forEach(function (part) {
+      if (!np.parts[part].present) return;
+      var wearing = out.filter(function (e) { return e.has && e.has.indexOf(part) >= 0; });
+      if (wearing.length || np.anyKind) out = wearing;
+    });
+    return out;
+  };
+
+  // the biggest, the smallest, the first, the last of a list, or null when the phrase does not pick one
+  Parser.prototype.pickFrom = function (list, np) {
+    var sup = np.adjs.filter(function (a) { return a.type === "super"; })[0];
+    if (sup && list.length) {
+      var sorted = list.slice().sort(function (left, right) { return sizeOf(left) - sizeOf(right); });
+      return sup.value === "max" ? sorted[sorted.length - 1] : sorted[0];
+    }
+    if (np.pick !== undefined && list.length) {
+      var byOrder = list.slice().sort(function (left, right) { return orderOf(left) - orderOf(right); });
+      if (np.pick === -1) return byOrder[byOrder.length - 1];
+      return byOrder[np.pick - 1] || null;
+    }
+    return null;
+  };
+
+  Parser.prototype.resolveSelection = function (np) {
+    var self = this;
+    var ids = [];
+    var cands = this.candidatesFor(np);
+    // "No animals.": they go
+    if (np.amount === "none") {
+      cands.forEach(function (e) { self.spawns.push({ type: "remove", id: e.id, how: "gone" }); });
+      np.resolved = [];
+      return np.resolved;
+    }
+    var picked = this.pickFrom(cands, np);
+    if (picked) {
+      this.touch(picked);
+      np.resolved = [picked.id];
+      return np.resolved;
+    }
+    var wantAll = np.amount === "all" || (np.plural && np.det !== "indef");
+    if (cands.length && np.det !== "indef" && (np.pick === undefined || np.anyKind)) {
+      var chosen = wantAll ? cands : cands.slice(0, np.count);
+      chosen.forEach(function (e) { self.touch(e); ids.push(e.id); });
+      np.resolved = ids;
+      return ids;
+    }
+    // "another one": one more of whatever came last
+    var latest = this.known()[0];
+    if (np.anyKind && !(np.det === "indef" && latest)) {
+      if (!this.partial) this.notes.push("Which one? Say what it is.");
+      np.resolved = [];
+      return np.resolved;
+    }
+    // nothing fits: a few come on, as "all the dogs" does on an empty stage
+    var kinds = np.group ? L.groupKinds(np.group) : (np.kind ? [np.kind] : (np.anyKind ? [latest.kind] : []));
+    if (!kinds.length) { np.resolved = []; return np.resolved; }
+    var count = np.plural ? Math.max(np.count, wantAll ? 3 : 1) : 1;
+    var group = count > 1 ? "g" + np.index : undefined;
+    var sup = np.adjs.filter(function (a) { return a.type === "super"; })[0];
+    var savedKind = np.kind, savedScale = np.scale;
+    if (sup) np.scale *= sup.value === "max" ? 1.5 : 0.6;
+    for (var j = 0; j < count; j++) {
+      var kind = kinds[j % kinds.length];
+      var def = L.nouns[kind];
+      var pid = this.ctx.provisional && this.ctx.provisional[np.index + ":" + j];
+      var pe = pid ? this.entityById(pid) : null;
+      var id = pe && pe.kind === kind ? pid : (this.ctx.nextId ? this.ctx.nextId(kind) : kind + "_" + np.index + "_" + j);
+      this.provisional[np.index + ":" + j] = id;
+      np.kind = kind;
+      this.spawns.push(this.spawnCommand(id, np, group));
+      if (!pe) {
+        this.local.unshift({ id: id, kind: kind, gender: def.gender, person: !!def.person, monster: !!def.monster,
+                             animal: !!def.animal, scale: np.scale, group: group, colourWords: colourWordsOf(np) });
+      } else this.touch(pe);
+      ids.push(id);
+    }
+    np.kind = savedKind; np.scale = savedScale;
+    np.resolved = ids;
+    this.spawnCarried(np, ids);
+    return ids;
+  };
+
+  // "Everyone dances." with nobody there: three children come on
+  Parser.prototype.spawnChildren = function () {
+    var kinds = L.groupKinds("children").slice(0, 3);
+    if (!kinds.length) kinds = ["boy", "girl", "kid"].filter(function (kind) { return !!L.nouns[kind]; });
+    if (!kinds.length) return null;
+    var self = this;
+    var group = "g" + (this.npCount++);
+    return kinds.map(function (kind) {
+      var def = L.nouns[kind];
+      var id = self.ctx.nextId ? self.ctx.nextId(kind) : kind + "_all";
+      self.spawns.push({ type: "spawn", id: id, kind: kind, parts: {}, scale: 1, group: group });
+      var fake = { id: id, kind: kind, gender: def.gender, person: !!def.person, animal: !!def.animal, monster: !!def.monster, scale: 1, group: group };
+      self.local.unshift(fake);
+      return fake;
+    });
+  };
 
   // "a girl with a kite": the kite appears in her hand
   Parser.prototype.spawnCarried = function (np, ids) {
@@ -1061,11 +1314,14 @@
     if (def.skyVerb && !sceneOnly && !this.allSky(subjIds) && L.verbs[def.fallback]) {
       vp.verb = def.fallback; def = vp.def = L.verbs[def.fallback];
     }
-    var objIds = vp.object ? this.resolveNP(vp.object) : [];
+    // "hug each other": each doer does it to the other one (D70)
+    var reciprocal = !!(vp.object && vp.object.pronoun && (L.pronouns[vp.object.pronoun] || {}).reciprocal);
+    var objIds = vp.object && !reciprocal ? this.resolveNP(vp.object) : [];
     (vp.objects || []).forEach(function (np) { objIds = objIds.concat(self.resolveNP(np)); });
     var dest = this.destinationFrom(vp);
     clause.actorIds = subjIds.slice();
-    clause.targetIds = objIds.concat(dest ? dest.all : []);
+    clause.targetIds = objIds.concat(dest ? dest.all : []).concat(reciprocal ? subjIds : []);
+    function otherOf(id) { return subjIds.filter(function (x) { return x !== id; })[0] || null; }
     var companions = this.companionsFrom(vp);
     var manner = this.mannerFrom(vp);
     if (this.partial) return null;
@@ -1080,11 +1336,16 @@
       return [scene];
     }
     if (!subjIds.length) return null;
+    if (reciprocal && subjIds.length < 2) {
+      this.notes.push("Each other needs two. Name who.");
+      return null;
+    }
     var items = [];
     var compIds = companions.filter(function (id) { return subjIds.indexOf(id) < 0; });
     function moveCommand(id) {
       var to;
       if (dest) to = { target: dest.target, prep: dest.prep };
+      else if (reciprocal) to = { target: otherOf(id), prep: "to" };
       else if (objIds.length) to = { target: objIds[0], prep: "to" };
       else if (manner.home) to = { home: true };
       else if (manner.here) to = { here: true };
@@ -1128,7 +1389,7 @@
       if (def.kind === "move") {
         items.push(moveCommand(id));
       } else if (def.kind === "act") {
-        var target = objIds[0] || null;
+        var target = reciprocal ? otherOf(id) : (objIds[0] || null);
         var other = null, prep = null;
         if (dest) {
           if (!target) { target = dest.target; prep = dest.prep; }
