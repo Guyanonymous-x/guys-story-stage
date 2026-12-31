@@ -66,6 +66,15 @@ the sentence (a second place in one sentence plays at its end):
   - the moon only with on, onto, to and into ("looks at the moon" is the sky)
   - a place word before a thing is not a place ("the beach ball")
 
+Deeds (D78). Besides its commands the parser returns deeds: one
+{ id, kind, verb, target, targetKind } for each doer of each clause it
+played (not for a negated one or for is and has). The app keeps the last
+20 and passes them back as ctx.deeds, so "the dog that barked" and "the
+cat that the dog chased" can pick the one who did it or had it done to
+them. A new story or an edited line starts the list again. world.alive()
+gives each entity face, holds (the kind it holds), heldBy and heldByKind
+as well as colourWords, has and order.
+
 Everything in version 1 is written against this. The open layer, later, is
 a second producer of the same commands.
 
@@ -160,6 +169,16 @@ a second producer of the same commands.
   settled per doer when the clause is emitted. With nothing that fits, a
   group word brings three of its kinds on as a group, youngest words
   first, and everyone on an empty stage brings three children.
+- Describing clauses (D78): after a noun phrase, that / which / who + is
+  and adjectives, + is in or is wearing a part, + has, holds or carries a
+  part or thing, + a verb (a deed), or + a noun phrase and a verb (done to
+  it); also a bare -ing verb before the main verb, and holding or carrying.
+  Commas around it read the same. With the (not a or an) the noun phrase
+  is picked by candidatesFor narrowed by the clause (face, strict size,
+  coloured parts, what it holds, the deeds); with nobody fitting, a deed
+  asks which one and anything else spawns a fitting one. The listener of
+  ask and tell is read without a clause, so "asks the boy who is there" is
+  a question.
 
 ### Sentences
 - Subject verb (object) (preposition phrase)* (adverb)* .

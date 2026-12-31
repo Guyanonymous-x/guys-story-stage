@@ -26,6 +26,8 @@
 
   // who the last sentence was about, for "everyone else" and "the others" (D72)
   var recentIds = [];
+  var deeds = [];   // the last 20 deeds, for "the dog that barked" (D78)
+  function noteDeeds(res) { deeds = deeds.concat(res.deeds || []).slice(-20); }
   function idsIn(list, out) {
     (list || []).forEach(function (cmd) {
       if (!cmd || typeof cmd !== "object") return;
@@ -44,6 +46,7 @@
       names: names,
       strict: strictWords,
       recent: recentIds,
+      deeds: deeds,
       nextId: function (kind) { return kind + "_" + (++idCounter); }
     };
   }
@@ -115,10 +118,12 @@
     world.onSentence = function (i) { currentSentence = i; renderStory(); };
     provisional = {};
     idCounter = 0;
+    deeds = [];
     story = [];
     var lastRes = null;
     texts.forEach(function (t) {
       var res = SM.parser.parse(t, parserContext(), {});
+      noteDeeds(res);
       res.spawns.forEach(function (c) { world.apply(c); });
       world.enqueue(res.actions);
       for (var i = 0; i < 60 * 40 && world.busy(); i++) world.update(1 / 60);
@@ -162,6 +167,7 @@
     var res = SM.parser.parse(text, parserContext(), {});
     applySpawns(res);
     recentIds = idsIn(res.actions, idsIn(res.spawns, []));
+    noteDeeds(res);
     var index = story.length;
     world.enqueue([{ type: "mark", sentence: index }].concat(res.actions));
     (res.names || []).forEach(function (n) { names[n.name] = n.id; names[n.name.toLowerCase()] = n.id; });
@@ -212,6 +218,7 @@
 
   function newStory() {
     story = [];
+    deeds = [];
     currentSentence = -1;
     editing = -1;
     world.reset(true);

@@ -743,7 +743,7 @@
   var small = unique([].concat(
     Object.keys(data.determiners), Object.keys(data.pronouns), Object.keys(data.conjunctions),
     Object.keys(data.numbers), Object.keys(data.amounts), Object.keys(data.negations), beVerbs,
-    Object.keys(data.ordinals), ["else"]));
+    Object.keys(data.ordinals), ["else", "who", "which"]));
 
   data.wall = {
     // the group words (animals, children, toys) sit with the things they stand for
