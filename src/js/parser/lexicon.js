@@ -226,4 +226,151 @@
       Small: ["a", "an", "the", "he", "she", "it", "they", "and", "then", "in", "with"]
     }
   };
+
+  // ---------- word packs ----------
+  // A pack (SM.data.packs[name]) is its own set of nouns, verbs, irregular
+  // verb forms and synonyms, loaded on top of the core. A pack never changes
+  // a core word (or a word of a pack loaded before it); it can add synonyms
+  // to core words. Every table above is changed in place, so the parser,
+  // the wall and the world see the words at once, and a pack comes out
+  // again as cleanly as it went in.
+  var packData = data.packs || (data.packs = {});
+  var loaded = {};
+  var loadOrder = [];
+
+  function wordClass(word, cls) { return index[word] && index[word].classes.indexOf(cls) >= 0; }
+
+  function pushWord(list, word) {
+    if (list && list.indexOf(word) < 0) { list.push(word); return true; }
+    return false;
+  }
+
+  function enablePack(name) {
+    var pack = packData[name];
+    if (!pack || loaded[name]) return false;
+    var took = { nouns: [], verbs: [], forms: [], synonyms: [], compounds: [], wall: [], grades: [], colours: [], replaced: [] };
+    var packNouns = pack.nouns || {}, packVerbs = pack.verbs || {}, packForms = pack.irregularVerbs || {};
+    var packSyn = pack.synonyms || {};
+
+    function takeCompound(key) {
+      if (key.indexOf(" ") < 0) return;
+      var already = compounds.some(function (parts) { return parts.join(" ") === key; });
+      if (already) return;
+      var parts = key.split(" ");
+      compounds.push(parts);
+      took.compounds.push(parts);
+    }
+    function takeGrade(word, grade) {
+      if (!data.grades) return;
+      var list = data.grades[grade] || data.grades["2"];
+      var had = Object.keys(data.grades).some(function (level) { return data.grades[level].indexOf(word) >= 0; });
+      if (!had && pushWord(list, word)) took.grades.push([grade, word]);
+    }
+    // a word the core only knows as a stand-in (panda for bear) becomes its own word while the pack is on
+    function takeOver(word) {
+      if (synonyms[word]) { took.replaced.push([word, synonyms[word]]); delete synonyms[word]; }
+    }
+    function takeSynonym(word, target) {
+      if (synonyms[word] || index[word]) return;
+      synonyms[word] = target;
+      took.synonyms.push(word);
+      takeCompound(word);
+    }
+
+    Object.keys(packNouns).forEach(function (word) {
+      if (nouns[word] || wordClass(word, "noun")) return;
+      takeOver(word);
+      nouns[word] = packNouns[word];
+      add(word, "noun", packNouns[word]);
+      took.nouns.push(word);
+      takeCompound(word);
+      takeGrade(word, packNouns[word].grade || "2");
+      if (data.wall && pushWord(data.wall.Things, word)) took.wall.push(["Things", word]);
+      (packNouns[word].synonyms || []).forEach(function (syn) { takeSynonym(syn, word); });
+    });
+    Object.keys(packVerbs).forEach(function (word) {
+      if (verbs[word] || wordClass(word, "verb")) return;
+      takeOver(word);
+      verbs[word] = packVerbs[word];
+      add(word, "verb", packVerbs[word]);
+      took.verbs.push(word);
+      takeCompound(word);
+      takeGrade(word, packVerbs[word].grade || "2");
+      if (data.wall && packVerbs[word].kind !== "be" && pushWord(data.wall.Doing, word)) took.wall.push(["Doing", word]);
+    });
+    Object.keys(packForms).forEach(function (form) {
+      if (irregularVerbs[form] || index[form]) return;
+      irregularVerbs[form] = packForms[form];
+      took.forms.push(form);
+      takeCompound(form);
+    });
+    Object.keys(packSyn).forEach(function (word) { takeSynonym(word, packSyn[word]); });
+    if (pack.colours && SM.colours && SM.colours.cartoon) {
+      Object.keys(pack.colours).forEach(function (word) {
+        if (SM.colours.cartoon[word]) return;
+        SM.colours.cartoon[word] = pack.colours[word];
+        took.colours.push(word);
+        if (colourWords.indexOf(word) < 0) { colourWords.push(word); add(word, "colour", word); }
+      });
+    }
+
+    loaded[name] = took;
+    loadOrder.push(name);
+    if (SM.parser && SM.parser.resetCaches) SM.parser.resetCaches();
+    return true;
+  }
+
+  function disablePack(name) {
+    var took = loaded[name];
+    if (!took) return false;
+    function dropClass(word, cls) {
+      var entry = index[word];
+      if (!entry) return;
+      entry.classes = entry.classes.filter(function (c2) { return c2 !== cls; });
+      delete entry.data[cls];
+      if (!entry.classes.length) delete index[word];
+    }
+    function dropFrom(list, word) {
+      var at = list.indexOf(word);
+      if (at >= 0) list.splice(at, 1);
+    }
+    took.nouns.forEach(function (word) { delete nouns[word]; dropClass(word, "noun"); });
+    took.verbs.forEach(function (word) { delete verbs[word]; dropClass(word, "verb"); });
+    took.forms.forEach(function (form) { delete irregularVerbs[form]; });
+    took.synonyms.forEach(function (word) { delete synonyms[word]; });
+    took.replaced.forEach(function (pair) { if (!synonyms[pair[0]]) synonyms[pair[0]] = pair[1]; });
+    took.compounds.forEach(function (parts) { dropFrom(compounds, parts); });
+    took.wall.forEach(function (pair) { if (data.wall) dropFrom(data.wall[pair[0]], pair[1]); });
+    took.grades.forEach(function (pair) { if (data.grades) dropFrom(data.grades[pair[0]], pair[1]); });
+    took.colours.forEach(function (word) {
+      delete SM.colours.cartoon[word];
+      dropFrom(colourWords, word);
+      dropClass(word, "colour");
+    });
+    delete loaded[name];
+    dropFrom(loadOrder, name);
+    if (SM.parser && SM.parser.resetCaches) SM.parser.resetCaches();
+    return true;
+  }
+
+  SM.lexicon.packs = {
+    // every pack that has been registered, in the order the files loaded
+    available: function () { return Object.keys(packData); },
+    titleOf: function (name) { return (packData[name] && packData[name].title) || name; },
+    enabled: function () { return loadOrder.slice(); },
+    isOn: function (name) { return !!loaded[name]; },
+    enable: enablePack,
+    disable: disablePack,
+    // turn on exactly these packs, in the order the files loaded
+    set: function (names) {
+      var want = names || [];
+      Object.keys(packData).forEach(function (name) { if (want.indexOf(name) < 0) disablePack(name); });
+      Object.keys(packData).forEach(function (name) { if (want.indexOf(name) >= 0) enablePack(name); });
+    },
+    // the words a pack has added (for the word wall and tests)
+    wordsOf: function (name) {
+      var took = loaded[name];
+      return took ? took.nouns.concat(took.verbs) : [];
+    }
+  };
 })();

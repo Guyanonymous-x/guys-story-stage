@@ -138,13 +138,14 @@ contract between the parts.
 6. docs/06_tooling.md                     tools used for art and rigs
 7. docs/07_children_interests_k6.md       what children K-6 like to read and write about
 8. docs/08_v1_contract.md                 the build contract between the parts
+9. docs/09_vocabulary_packs.md            the word packs built so far and every word in them
 
 ## What comes next
 
-Word packs in the order children asked for them (docs/04): animals,
-fantasy, adventure, building worlds, friends and school, superheroes,
-dinosaurs, sports, mystery, science, space, scary, crafting, vehicles,
-our planet. Then a build mode, and the open layer.
+Word packs in the order children asked for them (docs/04): animals and
+fantasy are in (docs/09), then adventure, building worlds, friends and
+school, superheroes, dinosaurs, sports, mystery, science, space, scary,
+crafting, vehicles, our planet. Then a build mode, and the open layer.
 
 ## Licence
 

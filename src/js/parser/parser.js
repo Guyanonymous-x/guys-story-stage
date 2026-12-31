@@ -257,6 +257,9 @@
                            "far from": 1, from: 1, "on top of": 1 };
   var TOGETHER_PREP = "with";
   var MORPH_VERBS = { "turn into": 1, become: 1, "change into": 1 };
+  // "gets mad", "becomes sad", "turns red", "gets very big": with a describing word next,
+  // these are a change of feeling, size or colour, not a pick-up or a morph (D46)
+  var CHANGE_WORDS = /^(get|gets|got|getting|gotten|become|becomes|became|becoming|turn|turns|turned|turning|grow|grows|grew|growing|look|looks|looked|looking)$/i;
   var TALK_VERBS = { say: 1, shout: 1, whisper: 1, sing: 1, talk: 1, call: 1, ask: 1, answer: 1, yell: 1, tell: 1, read: 1 };
   // after these, whatever follows is the words said ("says I like you"), unless it starts with the/a
   var PLAIN_SPEECH = { say: 1, shout: 1, whisper: 1, yell: 1, answer: 1, ask: 1 };
@@ -674,6 +677,14 @@
     while ((t = this.at()) && has(t, "adverb") && !isDegree(t)) { vp.advs.push(t.word); this.p++; }
   };
 
+  // is the next word a feeling, size, colour or state word (after any "very" or "light")?
+  Parser.prototype.changeAhead = function () {
+    var i = this.p, t;
+    while ((t = this.at(i)) && (has(t, "shade") || (has(t, "adverb") && isDegree(t)))) i++;
+    return !!(t && (has(t, "feeling") || has(t, "size") || has(t, "colour") || has(t, "state")) &&
+              !(this.at(i + 1) && (has(this.at(i + 1), "noun") || has(this.at(i + 1), "part"))));
+  };
+
   Parser.prototype.collectAdjectives = function (vp) {
     var t, pendingShade = null, degree = false;
     while ((t = this.at()) && isAdjective(t)) {
@@ -701,6 +712,9 @@
                start: this.p, negated: negated, text: null, morph: null };
     this.p++;
     this.collectAdverbs(vp);
+    if (vp.def.kind !== "be" && CHANGE_WORDS.test(t.raw || "") && this.changeAhead()) {
+      vp.verb = "is"; vp.def = L.verbs.is || {}; vp.change = true;
+    }
     if (vp.def.kind === "be" && this.at() && has(this.at(), "verb") && this.at().form === "ing" && vp.verb !== "has") {
       // "is dancing", "was running": the doing word is the verb
       return this.parseVP();
@@ -1047,12 +1061,24 @@
           self.notes.push("What does it " + vp.verb + "? Say what.");
           return;
         }
+        // "makes the girl sad": the girl's feeling changes; nothing is built (D46)
+        var made = vp.verb === "build" && objIds.length ? vp.adjs.filter(function (a) { return a.type === "feeling"; })[0] : null;
+        if (made) {
+          objIds.forEach(function (oid) { items.push({ type: "act", id: oid, verb: "feel", face: made.value, target: id }); });
+          return;
+        }
         var cmd = actCommand(id, target, other, prep);
         if (compIds.length) cmd.with = compIds.slice();
         items.push(cmd);
         if (objIds.length > 1) objIds.slice(1).forEach(function (oid) { items.push(actCommand(id, oid, other, prep)); });
       } else if (def.kind === "be") {
+        // "gets mad at the boy", "is angry with the dog": a feeling aimed at someone is shown to them,
+        // not a walk over to them (D46)
+        var felt = vp.adjs.filter(function (a) { return a.type === "feeling"; })[0];
+        var feltAt = felt && dest && (dest.prep === "at" || dest.prep === "with") &&
+                     creatureKind((self.entityById(dest.target) || {}).kind) ? dest.target : null;
         self.emitSet(id, vp, items);
+        if (felt && (vp.change || feltAt)) items.push({ type: "act", id: id, verb: "feel", face: felt.value, target: feltAt });
         if (vp.verb === "has" && objIds.length) {
           objIds.forEach(function (oid) {
             var oe = self.entityById(oid) || {};
@@ -1061,7 +1087,7 @@
             else items.push({ type: "hold", id: id, target: oid });
           });
         }
-        if (dest) items.push({ type: "move", id: id, gait: "walk", to: { target: dest.target, prep: dest.prep }, speed: 1, instant: def.instant !== false });
+        if (dest && !feltAt) items.push({ type: "move", id: id, gait: "walk", to: { target: dest.target, prep: dest.prep }, speed: 1, instant: def.instant !== false });
       }
     });
     // doing it together: the companions do the same thing
@@ -1192,5 +1218,6 @@
   }
 
   SM.parser = { parse: parse, classify: classify, tokenize: tokenize, lookup: lookup, editDistance: editDistance,
-                NEGATIONS: NEGATIONS, TALK_VERBS: TALK_VERBS, MORPH_VERBS: MORPH_VERBS, JOIN: JOIN };
+                NEGATIONS: NEGATIONS, TALK_VERBS: TALK_VERBS, MORPH_VERBS: MORPH_VERBS, JOIN: JOIN,
+                resetCaches: function () { pluralIndex = null; allWordsCache = null; } };
 })();

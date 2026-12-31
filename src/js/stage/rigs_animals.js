@@ -58,9 +58,14 @@
     return { x: c.x + x * cos(a) - y * sin(a), y: c.y + x * sin(a) + y * cos(a) };
   }
 
+  // a pack creature is rigged like the core species it is drawn as
+  function drawAs(e) {
+    var def = e.def || {};
+    return def.drawAs || (def.look && def.look.base) || e.kind;
+  }
   function shapeOf(e) {
     var family = SHAPES[e.family] ? e.family : "bird";
-    return SHAPES[family][e.kind] || SHAPES[family][FIRST[family]];
+    return SHAPES[family][e.kind] || SHAPES[family][drawAs(e)] || SHAPES[family][FIRST[family]];
   }
   function unit(e, shape) {
     var size = e.def && e.def.size !== undefined ? e.def.size : shape.size;
@@ -174,7 +179,7 @@
   SM.rigs.crawlerJoints = function (e, t) {
     t = t || 0;
     // a crab listed as a crawler still has eight legs and claws
-    if (e.kind === "crab") return SM.rigs.spiderJoints(e, t);
+    if (drawAs(e) === "crab") return SM.rigs.spiderJoints(e, t);
     var s = shapeOf(e), u = unit(e, s);
     var P = posture("crawler", e, t, base({ wave: 0.25, lift: 0, curl: 0, dip: 0, bodyTilt: 0, wingUp: 0 }));
     var moving = e.pose === "walk" || e.pose === "run" || e.pose === "swim" || e.pose === "crawl" || e.pose === "climb" || e.pose === "dance";
@@ -249,7 +254,7 @@
     var P = posture("spider", e, t, base({ bodyTilt: 0, headTurn: 0, raiseF: 0, raiseB: 0, stride: 0, cycle: 0, tuck: 0, reach: 0 }));
     var drop = 6 * (P.tuck || 0);
     // a crab on its back needs lifting so its eye stalks stay above ground
-    if (e.kind === "crab" && P.rot === 180) P.rise += 8;
+    if (drawAs(e) === "crab" && P.rot === 180) P.rise += 8;
     var cy = -(11 - drop * 0.7) * u;
     var centre = pt(0, cy);
     function tilt(p) { return about(p, centre, P.bodyTilt); }
@@ -302,7 +307,7 @@
   SM.rigs.animalSize = function (e) {
     var s = shapeOf(e), u = unit(e, s), box;
     if (e.family === "bird") box = [s.rx + 6, s.leg + s.ry * 1.7 + s.neck + s.headR * 1.4];
-    else box = BOX[e.kind] || BOX[FIRST[e.family]] || [20, 30];
+    else box = BOX[e.kind] || BOX[drawAs(e)] || BOX[FIRST[e.family]] || [20, 30];
     return { hw: box[0] * u, h: box[1] * u };
   };
   SM.rigs.ANIMAL_SHAPES = SHAPES;

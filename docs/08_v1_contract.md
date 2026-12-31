@@ -281,7 +281,8 @@ from app.js by one call SM.ui.start(app) where app is SM.app:
     settings.js  parent and teacher page: strict mode (only the word wall words), grade band for the
                  word wall (K-2, 3-5, all), read-aloud on/off, voice input on/off, sound on/off,
                  big text, high contrast, allow cartoon gulp (off by default), which packs are on
-                 (version 1 has only the core). Saved in localStorage under
+                 (version 1 had only the core; since 2026-12-30 the Animals and Fantasy packs,
+                 on by default, saved as packsOff). Saved in localStorage under
                  guyanonymous_story_machine_settings.
     speech.js    read-aloud with window.speechSynthesis (each committed line and each speech bubble),
                  voice input with webkitSpeechRecognition where it exists (a microphone button).

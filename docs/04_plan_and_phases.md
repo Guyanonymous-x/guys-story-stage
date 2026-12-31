@@ -63,11 +63,12 @@ Done when: the whole version 1 vocabulary is functional.
 
 ## Vocabulary packs (versions after 1)
 
-Each pack is its own word table (assets/lexicon/packs/<name>.tsv), its own
-parts and props, and where needed its own rigs, loaded on top of the core.
-A pack never changes a core word; it can add synonyms to core words. The
-lexicon loader merges packs in order, so a classroom can turn packs on and
-off.
+Each pack is its own word file (src/js/data/packs/<name>.js, written with
+the helpers in pack.js), its own parts and props, and where needed its
+own rigs and sprites, loaded on top of the core. A pack never changes a
+core word; it can add synonyms to core words. The lexicon loader merges
+packs in order, so a classroom can turn packs on and off. Packs 1 and 2
+are built (2026-12-30); docs/09_vocabulary_packs.md lists their words.
 
 Order of building, set from the children's interests research in
 docs/07_children_interests_k6.md (Dave, 2026-12-30: "Use this ranking").

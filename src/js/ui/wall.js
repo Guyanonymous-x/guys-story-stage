@@ -372,7 +372,7 @@
         toggle.focus();
       }
     });
-    if (SM.ui.settings) SM.ui.settings.onChange(function (values, key) { if (key === "band") render(); });
+    if (SM.ui.settings) SM.ui.settings.onChange(function (values, key) { if (key === "band" || key === "packsOff") render(); });
     if (SM.settings && SM.settings.wallHidden) setHidden(true);
     render();
   }

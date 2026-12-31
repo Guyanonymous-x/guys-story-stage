@@ -7,7 +7,7 @@
   var KEY = "guyanonymous_story_machine_settings";
   var DEFAULTS = {
     strict: false, band: "all", readAloud: false, voiceInput: false, sound: true,
-    bigText: false, highContrast: false, cartoonGulp: false, wallHidden: false, packs: ["core"]
+    bigText: false, highContrast: false, cartoonGulp: false, wallHidden: false, packsOff: []
   };
   var listeners = [];
   var app = null;
@@ -27,10 +27,18 @@
     } catch (err) { /* no storage or a bad save: keep the defaults */ }
   }
 
+  // the word packs that are on: every registered pack except those turned off
+  function packsOn() {
+    var off = SM.settings.packsOff || [];
+    if (!SM.lexicon || !SM.lexicon.packs) return [];
+    return SM.lexicon.packs.available().filter(function (name) { return off.indexOf(name) < 0; });
+  }
+
   function apply() {
     var body = document.body;
     body.classList.toggle("bigText", !!SM.settings.bigText);
     body.classList.toggle("highContrast", !!SM.settings.highContrast);
+    if (SM.lexicon && SM.lexicon.packs) SM.lexicon.packs.set(packsOn());
     if (app && app.setStrict) app.setStrict(SM.settings.strict && SM.lexicon ? SM.lexicon.allWords() : null);
   }
 
@@ -167,6 +175,20 @@
     core.checked = true;
     core.disabled = true;
     row(packs, "Core words", core);
+    // one switch per pack the page loaded; a pack is on unless turned off here
+    var packList = SM.lexicon && SM.lexicon.packs ? SM.lexicon.packs.available() : [];
+    packList.forEach(function (name) {
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.id = "set_pack_" + name;
+      box.checked = (SM.settings.packsOff || []).indexOf(name) < 0;
+      box.addEventListener("change", function () {
+        var off = (SM.settings.packsOff || []).filter(function (other) { return other !== name; });
+        if (!box.checked) off.push(name);
+        set("packsOff", off);
+      });
+      row(packs, SM.lexicon.packs.titleOf(name), box);
+    });
     body.appendChild(packs);
 
     var done = document.createElement("div");

@@ -2193,4 +2193,14 @@
     p.line([-9, -42, 9, -42], 2, GOLD);
     p.disc(0, -42, 3.5, GOLD);
   });
+
+  // the kit a word pack's drawing file builds its own things with (draw_packs.js)
+  SM.spriteKit = {
+    Pen: Pen, register: register, thing: thing, food: food, scenery: scenery, wearShape: wearShape, ride: ride, sky: sky,
+    mix: mix, dark: dark, light: light, dome: dome, blob: blob, leaf: leaf, curve: curve, starPoints: starPoints,
+    steam: steam, water: water, ripples: ripples, doorway: doorway, win: win, teeth: teeth, bolt: bolt, flake: flake,
+    colours: { RED: RED, ORANGE: ORANGE, YELLOW: YELLOW, GREEN: GREEN, BLUE: BLUE, PURPLE: PURPLE, PINK: PINK, BROWN: BROWN,
+               BLACK: BLACK, WHITE: WHITE, GREY: GREY, GOLD: GOLD, TAN: TAN, NAVY: NAVY, CREAM: CREAM, SKY: SKY,
+               SILVER: SILVER, LEAF: LEAF, WOOD: WOOD, DOUGH: DOUGH, WATER: WATER, SOIL: SOIL }
+  };
 })();

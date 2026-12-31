@@ -239,3 +239,47 @@ test("rude words are starred in the program's messages, never in the story", fun
   assert.ok(r.notes.join(" ").indexOf("s**t") >= 0, "the strict note stars it: " + r.notes.join(" "));
   assert.ok(r.notes.join(" ").indexOf("shit") < 0);
 });
+
+test("gets mad at the boy is a feeling shown to him, not a pick-up (D46)", function () {
+  var c = ctx([{ id: "boy_1", kind: "boy", gender: "m", person: true, scale: 1 },
+               { id: "girl_2", kind: "girl", gender: "f", person: true, scale: 1 }]);
+  var r = parse("The girl gets mad at the boy.", c);
+  var items = r.actions[0].type === "parallel" ? r.actions[0].items : r.actions;
+  var verbs = items.map(function (i) { return i.verb || i.type; });
+  assert.ok(verbs.indexOf("pick up") < 0, "nobody is picked up: " + verbs.join(","));
+  assert.ok(verbs.indexOf("move") < 0, "nobody walks over: " + verbs.join(","));
+  var set = items.filter(function (i) { return i.type === "set"; })[0];
+  assert.strictEqual(set.face, "angry");
+  var feel = items.filter(function (i) { return i.verb === "feel"; })[0];
+  assert.strictEqual(feel.id, "girl_2");
+  assert.strictEqual(feel.target, "boy_1");
+});
+
+test("makes the girl sad changes her face; nothing is built (D46)", function () {
+  var c = ctx([{ id: "boy_1", kind: "boy", gender: "m", person: true, scale: 1 },
+               { id: "girl_2", kind: "girl", gender: "f", person: true, scale: 1 }]);
+  var r = parse("The boy makes the girl sad.", c);
+  assert.strictEqual(r.actions.length, 1);
+  assert.strictEqual(r.actions[0].verb, "feel");
+  assert.strictEqual(r.actions[0].id, "girl_2");
+  assert.strictEqual(r.actions[0].face, "sad");
+  assert.strictEqual(r.actions[0].target, "boy_1");
+  // a thing is still made
+  var r2 = parse("The boy makes a cake.", c);
+  assert.strictEqual(r2.actions[0].verb, "build");
+});
+
+test("becomes sad, gets very big, turns red: changes, while gets the rock still picks it up (D46)", function () {
+  var c = ctx([{ id: "boy_1", kind: "boy", gender: "m", person: true, scale: 1 }]);
+  var r = parse("The boy becomes sad.", c);
+  var items = r.actions[0].type === "parallel" ? r.actions[0].items : r.actions;
+  assert.strictEqual(items.filter(function (i) { return i.type === "set"; })[0].face, "sad");
+  assert.deepStrictEqual(r.notes, []);
+  var r2 = parse("The boy gets very big.", c);
+  assert.strictEqual(r2.actions[0].type, "set");
+  assert.ok(r2.actions[0].scale > 1.5);
+  var r3 = parse("The boy turns red.", c);
+  assert.strictEqual(r3.actions[0].type, "set");
+  var r4 = parse("The boy gets the rock.", c);
+  assert.strictEqual(r4.actions[0].verb, "pick up");
+});

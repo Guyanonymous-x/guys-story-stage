@@ -6,6 +6,32 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: The first two word packs, Animals and creatures (96 nouns,
+  61 verbs) and Fantasy and magic (78 nouns, 35 verbs), in
+  src/js/data/packs/, loaded on top of the core by the new pack loader
+  in lexicon.js (SM.lexicon.packs). A pack never changes a core word; it
+  can add synonyms to core words and can take over a word the core only
+  knew as a synonym (puppy, kitten, bunny). Packs are on by default and
+  are turned off per pack under "Word packs" in the settings dialog; the
+  word wall follows. Pack creatures draw through the core rigs with
+  size and feature changes (draw_animals.js, rigs_animals.js) or through
+  new sprites in draw_packs.js (kraken, phoenix, sphinx, griffin and the
+  rest); mermaids and mermen draw a tail instead of legs. Spell verbs
+  (cast a spell, enchant, bewitch) glow and sparkle instead of zapping
+  the target away; hex, curse and zap still zot. docs/09 lists every
+  word. tests/packs.test.js. (Dave: "ok, create 1 and 2 and integrate
+  them into the app.")
+- 2026-12-30: Fixed "the girl gets mad at the boy." picking the boy up
+  and "the boy makes the girl sad." building something. gets, becomes,
+  turns, grows and looks followed by a feeling, size or colour word are
+  now a change ("gets mad", "becomes sad", "gets very big", "turns red"),
+  "makes <someone> <feeling>" changes that person's face, and a feeling
+  aimed at someone ("is angry at the girl") turns the two to face each
+  other with a new feel effect (a cry with tears for sad, a Grr! for
+  angry, a shiver for scared, a wave for happy) instead of a walk over.
+  "gets the rock" still picks it up and "makes a cake" still builds.
+  (Dave: "why would she pick him up?", "same with things like the boy
+  makes the girl sad.")
 - 2026-12-30: Fixed printing the word bank. The print came out as one
   blank page (and the print preview was empty) because the rules that
   show the poster sheets and hide the rest of the page while printing

@@ -157,3 +157,20 @@ test("everything: prop poses give numbers for every pose", function () {
     if (pose === "sleep") assert.strictEqual(P.lie, 1);
   });
 });
+
+test("everything: the angry girl faces the boy and does not pick him up (D46)", function () {
+  var w = makeWorld();
+  w.say("The boy throws the rock at the girl.");
+  w.run(6);
+  w.say("The girl gets mad at the boy.");
+  w.run(3);
+  var boy = w.entities.filter(function (e) { return e.kind === "boy"; })[0];
+  var girl = w.entities.filter(function (e) { return e.kind === "girl"; })[0];
+  assert.strictEqual(boy.heldBy, null);
+  assert.strictEqual(girl.face, "angry");
+  assert.strictEqual(girl.facing, boy.x >= girl.x ? 1 : -1);
+  w.say("The boy makes the girl happy.");
+  w.run(3);
+  assert.strictEqual(girl.face, "happy");
+  assert.ok(!w.busy());
+});

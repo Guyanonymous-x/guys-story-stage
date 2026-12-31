@@ -89,7 +89,13 @@
   var RIG_SIZE = { biped: [24, 135], quadruped: [40, 72], bird: [18, 40], swimmer: [28, 30],
                    crawler: [40, 14], octopus: [30, 50], spider: [24, 20] };
   var ANIMAL_RIGS = { bird: 1, swimmer: 1, crawler: 1, octopus: 1, spider: 1 };
-  function spriteDims(kind) { return SM.spriteDims && SM.spriteDims[kind]; }
+  // a thing's drawn size: its own sprite's, or that of the core thing a pack thing is drawn as
+  function spriteDims(kind) {
+    if (!SM.spriteDims) return null;
+    if (SM.spriteDims[kind]) return SM.spriteDims[kind];
+    var def = L.nouns[kind];
+    return def && def.drawAs ? SM.spriteDims[def.drawAs] : null;
+  }
   function sizeMul(e) { return (e.def && e.def.size && e.family !== "prop" && e.family !== "scenery" && e.family !== "vehicle" && e.family !== "sky") ? e.def.size : 1; }
   World.prototype.halfWidth = function (e) {
     if (ANIMAL_RIGS[e.family] && SM.rigs && SM.rigs.animalSize) {
@@ -952,6 +958,22 @@
     update: function (c, el) { if (el > 1.2) { c.e.lookUp = false; c.self.setPose(c.e, "stand"); return true; } return false; }
   };
   EFFECTS["look at"] = EFFECTS.look;
+  // a change of feeling: the face changes, turned to whoever caused it, with a small show for the strong ones (D46)
+  EFFECTS.feel = {
+    begin: function (c) {
+      var e = c.e, self = c.self, face = c.cmd.face || "happy";
+      var other = c.target && c.target !== c.e ? c.target : null;
+      if (other) { e.facing = other.x >= e.x ? 1 : -1; if (!other.heldBy) other.facing = e.x >= other.x ? 1 : -1; }
+      e.face = face;
+      if (face === "sad") { self.setPose(e, "cry"); self.spray("tear", e.x, G - self.height(e) * 0.8, 4, 10, -20); }
+      else if (face === "angry" || face === "grumpy") { self.setPose(e, "stop"); self.bubble(e, face === "angry" ? "Grr!" : "Hmph!", 1.0, "small"); }
+      else if (face === "scared") self.setPose(e, "shiver");
+      else if (face === "happy" || face === "excited" || face === "proud") self.setPose(e, "wave");
+      else if (face === "sleepy") self.setPose(e, "sit");
+      else self.setPose(e, "stand");
+    },
+    update: function (c, el) { if (el > 1.2) { c.self.setPose(c.e, "stand"); return true; } return false; }
+  };
   EFFECTS.hide = {
     begin: function (c) {
       var t = c.target || c.self.nearest(c.e, function (o) { return o.family === "scenery" || o.def.container || o.family === "vehicle" || (o.family === "prop" && c.self.height(o) > c.self.height(c.e) * 0.5); });

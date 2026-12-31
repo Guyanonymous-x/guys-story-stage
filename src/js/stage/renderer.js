@@ -44,8 +44,16 @@
 
   // ---------- characters ----------
 
+  // the sprite for a thing: its own, or the core thing a pack thing is drawn as
+  function spriteOf(e) {
+    if (!SM.sprites) return null;
+    return SM.sprites[e.kind] || (e.def && e.def.drawAs ? SM.sprites[e.def.drawAs] : null) || null;
+  }
+
   Renderer.prototype.biped = function (ctx, e, J, time) {
     var col = e.colours, present = e.present;
+    var feats = e.def.features || [];
+    function has(name) { return feats.indexOf(name) >= 0; }
     var u = J.u;
     var skin = col.skin || "#e8b996";
     var shirt = present.shirt && col.shirt ? col.shirt : null;
@@ -72,13 +80,27 @@
     var waist = { x: J.shoulder.x + (J.pelvis.x - J.shoulder.x) * 0.7, y: J.shoulder.y + (J.pelvis.y - J.shoulder.y) * 0.7 };
     var halfBody = (monster ? 18 : 13.5) * u;
 
+    // wings behind the body: worn ones in their colour (the fairy), pale
+    // ones for a creature born with them
+    if (present.wings || has("wings")) {
+      var wingCol = (present.wings && col.wings) || "#e8f3ff";
+      var ws = J.shoulder, flap = Math.sin((time || 0) * 9) * 4 * u;
+      for (var wi = -1; wi <= 1; wi += 2) {
+        poly(ctx, [{ x: ws.x, y: ws.y + 2 * u }, { x: ws.x + wi * 26 * u, y: ws.y - 24 * u - flap },
+                   { x: ws.x + wi * 32 * u, y: ws.y + 2 * u }, { x: ws.x + wi * 16 * u, y: ws.y + 24 * u + flap }], wingCol);
+      }
+    }
     // back arm
     limb(ctx, J.shoulder, J.elbowB, armW, dk(upperArmCol));
     limb(ctx, J.elbowB, J.handB, armW, dk(skin));
+    // a fish tail (the mermaid) takes the place of both legs and the shoes
+    var fishTail = has("tail");
     // back leg
-    limb(ctx, J.hipB, J.kneeB, legW, dk(thighCol));
-    limb(ctx, J.kneeB, J.ankleB, legW, dk(shinCol));
-    if (shoes) disc(ctx, J.ankleB.x + 2 * u, J.ankleB.y + 2 * u, 6 * u, dk(shoes));
+    if (!fishTail) {
+      limb(ctx, J.hipB, J.kneeB, legW, dk(thighCol));
+      limb(ctx, J.kneeB, J.ankleB, legW, dk(shinCol));
+      if (shoes) disc(ctx, J.ankleB.x + 2 * u, J.ankleB.y + 2 * u, 6 * u, dk(shoes));
+    }
     // torso down to the waist, then the hips in the colour of what is worn below
     limb(ctx, waist, J.shoulder, (monster ? 36 : 27) * u, torsoCol);
     poly(ctx, [
@@ -86,9 +108,27 @@
       { x: J.pelvis.x + halfBody, y: J.pelvis.y + 7 * u }, { x: J.pelvis.x - halfBody, y: J.pelvis.y + 7 * u }
     ], hipsCol);
     // front leg
-    limb(ctx, J.hipF, J.kneeF, legW, thighCol);
-    limb(ctx, J.kneeF, J.ankleF, legW, shinCol);
-    if (shoes) disc(ctx, J.ankleF.x + 2 * u, J.ankleF.y + 2 * u, 6 * u, shoes);
+    if (!fishTail) {
+      limb(ctx, J.hipF, J.kneeF, legW, thighCol);
+      limb(ctx, J.kneeF, J.ankleF, legW, shinCol);
+      if (shoes) disc(ctx, J.ankleF.x + 2 * u, J.ankleF.y + 2 * u, 6 * u, shoes);
+    }
+    // the fish tail runs from the waist down and ends in flukes where the
+    // feet would be; it takes the skirt's place
+    if (fishTail) {
+      var tailCol = dress || pants || "#3cb4a4";
+      var tipY = Math.max(J.ankleF.y, J.ankleB.y), tipX = (J.ankleF.x + J.ankleB.x) / 2;
+      poly(ctx, [{ x: waist.x - halfBody - u, y: waist.y - 2 * u }, { x: waist.x + halfBody + u, y: waist.y - 2 * u },
+                 { x: tipX + 5 * u, y: tipY - 8 * u }, { x: tipX - 5 * u, y: tipY - 8 * u }], tailCol);
+      poly(ctx, [{ x: tipX, y: tipY - 11 * u }, { x: tipX + 24 * u, y: tipY + 3 * u }, { x: tipX + 10 * u, y: tipY - 3 * u },
+                 { x: tipX, y: tipY + 1 * u }, { x: tipX - 10 * u, y: tipY - 3 * u }, { x: tipX - 24 * u, y: tipY + 3 * u }], tailCol);
+      for (var sy = 0; sy < 3; sy++) {
+        var scaleY = waist.y + (tipY - waist.y) * (0.25 + sy * 0.22), scaleW = halfBody * (1 - sy * 0.25);
+        ctx.strokeStyle = C.darker(tailCol); ctx.lineWidth = 1.5; ctx.beginPath();
+        ctx.arc(waist.x, scaleY - scaleW * 0.6, scaleW, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      }
+      dress = null;
+    }
     // a skirt, or the skirt of a dress, hangs over the legs to just above
     // the knee: the legs show below the hem, never through it
     if (dress) {
@@ -119,7 +159,6 @@
     // bob on both sides for the child (kid). The fringe in front always
     // stops above the eyes (Dave, 2026-12-30: "the girls covers her eyes").
     var gender = e.def.gender;
-    var feats = e.def.features || [];
     var bald = feats.indexOf("bald") >= 0;
     if (!monster && gender === "f") {
       disc(ctx, hc.x - r * 0.85, hc.y + r * 0.45, r * 0.34, hair);
@@ -128,7 +167,17 @@
       disc(ctx, hc.x - r * 0.82, hc.y + r * 0.3, r * 0.36, hair);
       disc(ctx, hc.x + r * 0.78, hc.y + r * 0.3, r * 0.3, hair);
     }
+    // pointed ears (elves, goblins, imps) stick out before the head goes on
+    if (has("pointyEars")) {
+      poly(ctx, [{ x: hc.x - r * 0.8, y: hc.y - r * 0.05 }, { x: hc.x - r * 1.75, y: hc.y - r * 0.75 }, { x: hc.x - r * 0.65, y: hc.y + r * 0.45 }], skin);
+      poly(ctx, [{ x: hc.x + r * 0.8, y: hc.y - r * 0.05 }, { x: hc.x + r * 1.75, y: hc.y - r * 0.75 }, { x: hc.x + r * 0.65, y: hc.y + r * 0.45 }], skin);
+    }
     disc(ctx, hc.x, hc.y, r, skin);
+    // a beard hangs from the jaw in the hair colour; the mouth sits in it
+    if (has("beard") && !monster) {
+      poly(ctx, [{ x: hc.x - r * 0.8, y: hc.y + r * 0.2 }, { x: hc.x + r * 0.8, y: hc.y + r * 0.2 }, { x: hc.x + r * 0.5, y: hc.y + r * 1.3 },
+                 { x: hc.x, y: hc.y + r * 1.6 }, { x: hc.x - r * 0.5, y: hc.y + r * 1.3 }], hair);
+    }
     // hair cap: the fringe line sits at fringeY, well above the eyes at -0.12 r
     var fringeY = hc.y - r * 0.45;
     if (!monster && !bald) {
@@ -161,6 +210,10 @@
       poly(ctx, [{ x: hc.x + r * 0.2, y: hc.y + r * 0.55 }, { x: hc.x + r * 0.3, y: hc.y + r * 0.85 }, { x: hc.x + r * 0.4, y: hc.y + r * 0.55 }], "#ffffff", true);
     } else {
       faceOn(ctx, hc.x, hc.y, r, e, J, time);
+      if (has("fangs")) {
+        poly(ctx, [{ x: hc.x + r * 0.15, y: hc.y + r * 0.5 }, { x: hc.x + r * 0.3, y: hc.y + r * 0.5 }, { x: hc.x + r * 0.22, y: hc.y + r * 0.78 }], "#ffffff");
+        poly(ctx, [{ x: hc.x + r * 0.5, y: hc.y + r * 0.5 }, { x: hc.x + r * 0.65, y: hc.y + r * 0.5 }, { x: hc.x + r * 0.57, y: hc.y + r * 0.78 }], "#ffffff");
+      }
     }
     // front arm
     limb(ctx, J.shoulder, J.elbowF, armW, upperArmCol);
@@ -230,7 +283,8 @@
     var col = e.colours;
     var body = col.body || "#999";
     // sprites.js draws everything (with its states); the table below is the phase 1 fallback
-    if (SM.sprites && SM.sprites[e.kind]) { SM.sprites[e.kind](ctx, e, k, time); return; }
+    var sprite = spriteOf(e);
+    if (sprite) { sprite(ctx, e, k, time); return; }
     switch (e.kind) {
       case "apple":
         disc(ctx, 0, -13 * k, 13 * k, body);
@@ -302,8 +356,7 @@
         disc(ctx, -22 * k, 4 * k, 18 * k, body); disc(ctx, 22 * k, 6 * k, 16 * k, body); disc(ctx, 0, -6 * k, 24 * k, body);
         break;
       default:
-        if (SM.sprites && SM.sprites[e.kind]) SM.sprites[e.kind](ctx, e, k, time);
-        else disc(ctx, 0, -14 * k, 14 * k, body);
+        disc(ctx, 0, -14 * k, 14 * k, body);
     }
   };
 

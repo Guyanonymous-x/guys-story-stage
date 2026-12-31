@@ -108,7 +108,27 @@
     dog: { fur: "#8d6748", ears: "flop", tail: "long", muzzle: "big", features: [] }
   };
 
-  function beastOf(e) { return BEASTS[e.kind] || BEASTS.dog; }
+  // The species a creature is drawn as. A core kind is its own; a pack
+  // creature names the core species it is built on (def.drawAs, or the
+  // base of its look), and its look overrides that species entry by entry.
+  function kindOf(e) {
+    if (BEASTS[e.kind] || !e.def) return e.kind;
+    var look = e.def.look;
+    return (look && look.base) || e.def.drawAs || e.kind;
+  }
+  var packBeasts = {};
+  function beastOf(e) {
+    if (BEASTS[e.kind]) return BEASTS[e.kind];
+    var def = e.def || {};
+    if (!def.look) return BEASTS[def.drawAs] || BEASTS.dog;
+    if (!packBeasts[e.kind]) {
+      var base = BEASTS[def.look.base || def.drawAs] || BEASTS.dog, merged = {}, key;
+      for (key in base) merged[key] = base[key];
+      for (key in def.look) if (key !== "base") merged[key] = def.look[key];
+      packBeasts[e.kind] = merged;
+    }
+    return packBeasts[e.kind];
+  }
 
   // The skeleton of one species, built from the posture of the shared rig.
   function skeleton(e, Q) {
@@ -234,7 +254,7 @@
         pts = path(b, -70 + wag, 10, 26, 3);
         chain(ctx, pts, 4 * u, 3 * u, fur);
         end = pts[pts.length - 1];
-        disc(ctx, end.x, end.y, 5 * u, has(e, sp, "mane") && e.kind === "lion" ? dark(fur, 0.35) : dark(fur, 0.55));
+        disc(ctx, end.x, end.y, 5 * u, has(e, sp, "mane") && kindOf(e) === "lion" ? dark(fur, 0.35) : dark(fur, 0.55));
         return;
       case "flowing": {
         var hairs = has(e, sp, "rainbow") ? ["#8e4bb8", "#2f80ed", "#ef6fa0"] : [dark(fur, 0.45), dark(fur, 0.4), dark(fur, 0.5)];
@@ -284,8 +304,8 @@
     p = at(0, hh * 0.52);
     if (!has(e, sp, "fluffy") && !has(e, sp, "shell")) oval(ctx, p.x, p.y, hl * 0.66 * u, hh * 0.36 * u, S.tilt, belly, true);
     if (has(e, sp, "patches")) {
-      var patch = e.kind === "giraffe" ? "#8a5427" : (lum(fur) < 0.4 ? WHITE : "#3a3a3a");
-      if (e.kind === "giraffe") {
+      var patch = kindOf(e) === "giraffe" ? "#8a5427" : (lum(fur) < 0.4 ? WHITE : "#3a3a3a");
+      if (kindOf(e) === "giraffe") {
         [[-0.6, -0.3], [-0.2, 0.2], [0.2, -0.4], [0.55, 0.15], [-0.62, 0.45], [0.02, -0.55]].forEach(function (s) { spot(s[0], s[1], 6.5, 5.5, patch); });
       } else {
         spot(-0.45, -0.35, 13, 10, patch); spot(0.3, -0.05, 10, 12, patch); spot(0.62, -0.5, 6, 6, patch);
@@ -391,7 +411,7 @@
       line(ctx, [pt(hc.x + r * 0.25, hc.y - r * 1.05), pt(hc.x + r * 0.62, hc.y - r * 0.98)], 1.2 * u, "#c99a1e");
       line(ctx, [pt(hc.x + r * 0.48, hc.y - r * 1.4), pt(hc.x + r * 0.74, hc.y - r * 1.34)], 1.2 * u, "#c99a1e");
     } else if (has(e, sp, "horns")) {
-      if (e.kind === "goat" || e.kind === "dragon") {
+      if (kindOf(e) === "goat" || kindOf(e) === "dragon") {
         chain(ctx, [pt(x, y), pt(x - r * 0.45, y - r * 0.65), pt(x - r * 1.05, y - r * 0.65)], 4.5 * u, 3 * u, col);
       } else {
         chain(ctx, [pt(x, y), pt(x + r * 0.15, y - r * 0.5), pt(x + r * 0.5, y - r * 0.65)], 4.5 * u, 3 * u, col);
@@ -402,7 +422,7 @@
   function mane(ctx, e, S, fur, behind) {
     var sp = S.sp, r = S.headR, hc = S.headC, u = S.u, i;
     if (!has(e, sp, "mane")) return;
-    if (e.kind === "lion") {
+    if (kindOf(e) === "lion") {
       if (!behind) return;
       var m = dark(fur, 0.3);
       for (i = 0; i < 11; i++) {
@@ -414,13 +434,13 @@
     }
     if (behind) return;
     var rainbow = ["#e0453a", "#f28c28", "#f5d033", "#4caf50", "#2f80ed", "#8e4bb8"];
-    var hair = e.kind === "zebra" ? "#2b2420" : dark(fur, 0.45);
+    var hair = kindOf(e) === "zebra" ? "#2b2420" : dark(fur, 0.45);
     var top = pt(hc.x - r * 0.35, hc.y - r * 0.8), low = pt(S.neckBase.x - 9 * u, S.neckBase.y - 4 * u);
     for (i = 5; i >= 0; i--) {
       var k = i / 5;
       var p = pt(top.x + (low.x - top.x) * k, top.y + (low.y - top.y) * k);
       var col = has(e, sp, "rainbow") ? rainbow[i] : hair;
-      if (e.kind === "zebra") limb(ctx, p, pt(p.x - 7 * u, p.y - 4 * u), 5 * u, i % 2 ? hair : WHITE);
+      if (kindOf(e) === "zebra") limb(ctx, p, pt(p.x - 7 * u, p.y - 4 * u), 5 * u, i % 2 ? hair : WHITE);
       else limb(ctx, p, pt(p.x - (7 + 2 * sin(k * 3)) * u, p.y + 7 * u), 8 * u, col);
     }
     limb(ctx, top, pt(top.x + r * 0.75, top.y + r * 0.05), 7 * u, has(e, sp, "rainbow") ? rainbow[0] : hair);
@@ -428,7 +448,7 @@
 
   function muzzle(ctx, e, S, fur, belly) {
     var sp = S.sp, r = S.headR, hc = S.headC;
-    var soft = e.kind === "cow" ? "#f2b8ad" : light(fur, 0.4);
+    var soft = kindOf(e) === "cow" ? "#f2b8ad" : light(fur, 0.4);
     var nose = null;
     switch (sp.muzzle) {
       case "wide": oval(ctx, hc.x + r * 0.72, hc.y + r * 0.45, r * 0.72, r * 0.52, 0, soft); nose = [1.02, 0.3, 0.1]; break;
@@ -439,7 +459,7 @@
         break;
       case "long":
         limb(ctx, pt(hc.x + r * 0.2, hc.y + r * 0.15), pt(hc.x + r * 1.2, hc.y + r * 0.55), r * 0.95, fur);
-        oval(ctx, hc.x + r * 1.22, hc.y + r * 0.56, r * 0.46, r * 0.42, 22, e.kind === "zebra" ? "#3a3a3a" : soft);
+        oval(ctx, hc.x + r * 1.22, hc.y + r * 0.56, r * 0.46, r * 0.42, 22, kindOf(e) === "zebra" ? "#3a3a3a" : soft);
         nose = [1.45, 0.42, 0.11];
         break;
       case "small": disc(ctx, hc.x + r * 0.72, hc.y + r * 0.35, r * 0.48, soft); nose = [1.1, 0.22, 0.14]; break;
@@ -449,7 +469,7 @@
         break;
       case "big": disc(ctx, hc.x + r * 0.78, hc.y + r * 0.35, r * 0.55, soft); nose = [1.2, 0.15, 0.2]; break;
       case "huge":
-        oval(ctx, hc.x + r * 0.85, hc.y + r * 0.45, r * 0.92, r * 0.68, 0, e.kind === "moose" ? light(fur, 0.18) : light(fur, 0.16));
+        oval(ctx, hc.x + r * 0.85, hc.y + r * 0.45, r * 0.92, r * 0.68, 0, kindOf(e) === "moose" ? light(fur, 0.18) : light(fur, 0.16));
         nose = [1.45, 0.12, 0.13];
         break;
       case "monkey": oval(ctx, hc.x + r * 0.42, hc.y + r * 0.2, r * 0.68, r * 0.74, 0, "#e8b996"); nose = [0.85, 0.2, 0.09]; break;
@@ -480,7 +500,7 @@
       tri(ctx, pt(hc.x + r * 0.65, hc.y + r * 0.95), pt(hc.x + r * 0.8, hc.y + r * 1.3), pt(hc.x + r * 0.95, hc.y + r * 0.98), WHITE);
       tri(ctx, pt(hc.x + r * 1.15, hc.y + r * 0.95), pt(hc.x + r * 1.28, hc.y + r * 1.25), pt(hc.x + r * 1.42, hc.y + r * 0.92), WHITE);
     }
-    if (has(e, sp, "beard")) tri(ctx, pt(hc.x + r * 0.25, hc.y + r * 0.8), pt(hc.x + r * 0.9, hc.y + r * 0.8), pt(hc.x + r * 0.4, hc.y + r * 1.75), e.kind === "moose" ? dark(fur, 0.3) : light(fur, 0.3));
+    if (has(e, sp, "beard")) tri(ctx, pt(hc.x + r * 0.25, hc.y + r * 0.8), pt(hc.x + r * 0.9, hc.y + r * 0.8), pt(hc.x + r * 0.4, hc.y + r * 1.75), kindOf(e) === "moose" ? dark(fur, 0.3) : light(fur, 0.3));
     if (has(e, sp, "nosehorn")) {
       tri(ctx, pt(hc.x + r * 1.05, hc.y + r * 0.05), pt(hc.x + r * 1.75, hc.y - r * 0.9), pt(hc.x + r * 1.55, hc.y + r * 0.18), HORN);
       tri(ctx, pt(hc.x + r * 0.7, hc.y - r * 0.15), pt(hc.x + r * 0.95, hc.y - r * 0.75), pt(hc.x + r * 1.1, hc.y - r * 0.1), HORN);
@@ -539,11 +559,11 @@
     }
     limb(ctx, leg.hip, leg.knee, w, colour);
     limb(ctx, leg.knee, paw, w * (has(e, sp, "hooves") ? 0.85 : 1), colour);
-    if (has(e, sp, "hooves")) disc(ctx, paw.x + u, paw.y - u, w * 0.52, e.kind === "unicorn" ? "#d4a93a" : HOOF);
+    if (has(e, sp, "hooves")) disc(ctx, paw.x + u, paw.y - u, w * 0.52, kindOf(e) === "unicorn" ? "#d4a93a" : HOOF);
     else if (has(e, sp, "bigBack") && back) limb(ctx, paw, pt(paw.x + 18 * u, paw.y), w * 0.55, colour);
     else oval(ctx, paw.x + 3 * u, paw.y - w * 0.08, w * 0.62, w * 0.4, 0, colour);
     if (has(e, sp, "stripes") && e.kind !== "raccoon") {
-      var s = e.kind === "zebra" || lum(colour) > 0.25 ? "#2b2420" : WHITE;
+      var s = kindOf(e) === "zebra" || lum(colour) > 0.25 ? "#2b2420" : WHITE;
       var mx = (leg.knee.x + paw.x) / 2, my = (leg.knee.y + paw.y) / 2;
       line(ctx, [pt(mx - w * 0.45, my), pt(mx + w * 0.45, my)], 2.4 * u, s);
       line(ctx, [pt(leg.knee.x - w * 0.45, leg.knee.y), pt(leg.knee.x + w * 0.45, leg.knee.y)], 2.4 * u, s);
@@ -569,7 +589,7 @@
 
     // back spines sit behind the body
     if (has(e, sp, "spines")) {
-      var spine = e.kind === "dragon" ? "#f28c28" : dark(fur, 0.3);
+      var spine = kindOf(e) === "dragon" ? "#f28c28" : dark(fur, 0.3);
       for (i = 0; i < 5; i++) {
         var x = -S.bodyLen / u * 0.38 + i * S.bodyLen / u * 0.17;
         var y = -S.bodyH / u / 2 + 3;
@@ -609,39 +629,39 @@
 
     // neck
     mane(ctx, e, S, fur, true);
-    var neckW = (has(e, sp, "longNeck") ? (e.kind === "giraffe" ? 13 : 16) : 15 * (sp.head || 1)) * u;
+    var neckW = (has(e, sp, "longNeck") ? (kindOf(e) === "giraffe" ? 13 : 16) : 15 * (sp.head || 1)) * u;
     if (has(e, sp, "uNeck")) {
       var low = pt(S.neckBase.x + 13 * u, S.neckBase.y + 4 * u);
       limb(ctx, S.neckBase, low, 13 * u, fur); limb(ctx, low, hc, 11 * u, fur);
     } else {
       limb(ctx, S.neckBase, hc, neckW, fur);
     }
-    if (e.kind === "giraffe") {
+    if (kindOf(e) === "giraffe") {
       for (i = 1; i <= 4; i++) {
         var k = i / 5;
         disc(ctx, S.neckBase.x + (hc.x - S.neckBase.x) * k + (i % 2 ? -2 : 2) * u, S.neckBase.y + (hc.y - S.neckBase.y) * k, 3.6 * u, "#8a5427", true);
       }
     }
-    if (e.kind === "dinosaur" || e.kind === "dragon") {
+    if (kindOf(e) === "dinosaur" || kindOf(e) === "dragon") {
       for (i = 1; i <= 3; i++) {
         var kk = i / 4;
         var bx = S.neckBase.x + (hc.x - S.neckBase.x) * kk - neckW * 0.4, by = S.neckBase.y + (hc.y - S.neckBase.y) * kk - 2 * u;
-        tri(ctx, pt(bx + 2 * u, by - 6 * u), pt(bx - 9 * u, by - 3 * u), pt(bx + 1 * u, by + 5 * u), e.kind === "dragon" ? "#f28c28" : dark(fur, 0.3));
+        tri(ctx, pt(bx + 2 * u, by - 6 * u), pt(bx - 9 * u, by - 3 * u), pt(bx + 1 * u, by + 5 * u), kindOf(e) === "dragon" ? "#f28c28" : dark(fur, 0.3));
       }
     }
     mane(ctx, e, S, fur, false);
 
     // head
-    var head = e.kind === "raccoon" || e.kind === "fox" ? fur : (e.kind === "sheep" ? "#5b4f4a" : fur);
+    var head = kindOf(e) === "raccoon" || kindOf(e) === "fox" ? fur : (kindOf(e) === "sheep" ? "#5b4f4a" : fur);
     disc(ctx, hc.x, hc.y, S.headR, head);
-    if (e.kind === "sheep") {
+    if (kindOf(e) === "sheep") {
       disc(ctx, hc.x - S.headR * 0.35, hc.y - S.headR * 0.85, S.headR * 0.5, light(fur, 0.12));
       disc(ctx, hc.x + S.headR * 0.2, hc.y - S.headR * 0.95, S.headR * 0.42, light(fur, 0.12));
     }
-    ears(ctx, e, S, e.kind === "sheep" ? head : fur, true);
+    ears(ctx, e, S, kindOf(e) === "sheep" ? head : fur, true);
     horns(ctx, e, S, fur, true);
     muzzle(ctx, e, S, head, belly);
-    if (e.kind === "frog") line(ctx, [pt(hc.x + S.headR * 0.1, hc.y + S.headR * 0.45), pt(hc.x + S.headR * 0.95, hc.y + S.headR * 0.35)], 1.4 * u, dark(fur, 0.4));
+    if (kindOf(e) === "frog") line(ctx, [pt(hc.x + S.headR * 0.1, hc.y + S.headR * 0.45), pt(hc.x + S.headR * 0.95, hc.y + S.headR * 0.35)], 1.4 * u, dark(fur, 0.4));
     extras(ctx, e, S, head, time);
     if (has(e, sp, "wings")) wing(ctx, S, fur, true, time);
     hat(ctx, e, hc.x, hc.y, S.headR);
@@ -654,7 +674,7 @@
     var G = (SM.STAGE && SM.STAGE.GROUND) || 330;
     var Q = SM.rigs.quadJoints(e, t);
     var p;
-    if (e.kind === "dog" || e.kind === "cat" || !BEASTS[e.kind]) p = pt(Q.headC.x + Q.headR * 0.9, Q.headC.y + Q.headR * 0.4);
+    if (kindOf(e) === "dog" || kindOf(e) === "cat" || !BEASTS[kindOf(e)]) p = pt(Q.headC.x + Q.headR * 0.9, Q.headC.y + Q.headR * 0.4);
     else {
       var S = skeleton(e, Q);
       if (has(e, S.sp, "trunk")) p = trunkPoints(e, S, t || 0)[4];
@@ -701,7 +721,7 @@
 
   SM.drawCharacter.bird = function (ctx, e, J, time) {
     time = time || 0;
-    var kind = BIRD_COLOURS[e.kind] ? e.kind : "bird";
+    var kind = BIRD_COLOURS[kindOf(e)] ? kindOf(e) : "bird";
     var fur = colourOf(e, BIRD_COLOURS[kind]);
     var belly = (e.colours && e.colours.belly) || (kind === "penguin" ? WHITE : light(fur, 0.4));
     var u = J.u;
@@ -855,7 +875,7 @@
 
   SM.drawCharacter.swimmer = function (ctx, e, J, time) {
     time = time || 0;
-    var kind = SWIM_COLOURS[e.kind] ? e.kind : "fish";
+    var kind = SWIM_COLOURS[kindOf(e)] ? kindOf(e) : "fish";
     var fur = colourOf(e, SWIM_COLOURS[kind]);
     var belly = (e.colours && e.colours.belly) || light(fur, 0.55);
     var u = J.u, len = J.len, high = J.high;
@@ -953,8 +973,8 @@
 
   SM.drawCharacter.crawler = function (ctx, e, J, time) {
     time = time || 0;
-    if (e.kind === "crab") { SM.drawCharacter.spider(ctx, e, J, time); return; }
-    var kind = CRAWL_COLOURS[e.kind] ? e.kind : "snake";
+    if (kindOf(e) === "crab") { SM.drawCharacter.spider(ctx, e, J, time); return; }
+    var kind = CRAWL_COLOURS[kindOf(e)] ? kindOf(e) : "snake";
     var fur = colourOf(e, CRAWL_COLOURS[kind]);
     var u = J.u, th = J.thick, r = J.headR;
     framed(ctx, J, function (L) {
@@ -1137,7 +1157,7 @@
 
   SM.drawCharacter.spider = function (ctx, e, J, time) {
     time = time || 0;
-    var crab = e.kind === "crab";
+    var crab = kindOf(e) === "crab";
     var fur = colourOf(e, crab ? "#e0573a" : "#3f3548");
     var u = J.u;
     framed(ctx, J, function (L) {

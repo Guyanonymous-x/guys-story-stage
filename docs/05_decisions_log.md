@@ -215,6 +215,42 @@ bottom of each day. Nothing here is undone without a newer entry.
   ground line until it fits, and eases back when it no longer needs to
   (2026-12-30: "reduce the size of the images and scene so that
   everything fits in the window.").
+- D44. The first two word packs are built and in the app: Animals and
+  creatures, then Fantasy and magic, in the order from the children's
+  interests research (2026-12-30: "ok, create 1 and 2 and integrate them
+  into the app."). A pack never changes a core word, may add synonyms to
+  core words, and may take over a word the core only knew as a synonym
+  (puppy, kitten, bunny become their own small animals). Packs are on by
+  default and parents and teachers turn each off in the settings dialog.
+  Spell verbs glow and sparkle on their target rather than zapping it
+  away; hex, curse and zap keep the zot. Humour runs through both packs.
+- D45. Word reading, after the packs (2026-12-30: "an feature to add
+  after the packs. For completed sentences, clicking on a word reads the
+  word aloud. For a sentence in progress, click on the word for 1 second
+  before releasing and it's read aloud."). The reader is the browser's
+  own voice, which reads anything put in front of it "to the best of its
+  ability. like children's names.", on any device with a web browser
+  ("What if it's not opened on a windows computer?"). Users may change
+  the voice: a pick from the voices on the device (which also changes
+  the gender), pitch up or down and speed, and nothing more ("Can the
+  voice be changed by users? pitch increased, gender changed?", "pitch
+  decreased.", "just a few choices.", "As well as speed.").
+- D46. Feelings are changes, not pick-ups (2026-12-30: "why would she
+  pick him up?", "same with things like the boy makes the girl sad.").
+  "gets mad", "becomes sad", "gets very big", "turns red" change the
+  thing; "makes the girl sad" changes the girl's face and builds nothing;
+  a feeling aimed at someone ("gets mad at the boy") turns the two to
+  face each other and shows the feeling. "gets the rock" still picks it
+  up and "makes a cake" still builds.
+- D47. Speech practice and character voices, after the packs
+  (2026-12-30: "And let users practice typing what someone says. The
+  girl says to the boy, "That was not nice." for example would see her
+  face him and say that sentence in a speech bubble and have it read
+  outloud in a different voice than the narators.", "figure out default
+  voices for the characters with each different."). A spoken line is
+  read in the speaker's own voice, not the narrator's; every character
+  kind gets a default voice from the device's voices, with pitch and
+  speed set so that no two sound the same.
 
 ## Standing rules carried in from Dave's global rules
 
