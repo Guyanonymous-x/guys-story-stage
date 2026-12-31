@@ -39,6 +39,7 @@
     var mask = SM.lexicon.maskRude || function (w) { return w; };
     (res.corrections || []).forEach(function (c) { lines.push("I read '" + mask(c.from) + "' as '" + mask(c.to) + "'."); });
     (res.unknown || []).forEach(function (w) { lines.push("I don't know the word '" + mask(w) + "' yet."); });
+    (res.turnedOff || []).forEach(function (w) { lines.push("The word '" + mask(w) + "' is turned off in Settings."); });
     (res.notes || []).forEach(function (n) { lines.push(n); });
     hint.textContent = lines.join("  ");
   }

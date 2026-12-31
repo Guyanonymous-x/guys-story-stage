@@ -208,6 +208,8 @@
         }
       }
     }
+    // a word turned off in Settings is not understood, in any of its forms
+    if (e && !e.unknown && L.isOff && (L.isOff(w) || L.isOff(e.word))) e = { word: w, classes: [], unknown: true, off: true };
     if (!e) e = { word: w, classes: [], unknown: true };
     e.raw = raw;
     e.possessive = possessive;
@@ -282,6 +284,7 @@
     this.local = [];      // entities touched in this sentence, most recent first
     this.npCount = 0;
     this.strictMissing = [];
+    this.turnedOff = [];  // words typed that are turned off in Settings
   }
 
   Parser.prototype.at = function (k) { return this.T[k === undefined ? this.p : k] || null; };
@@ -1235,10 +1238,11 @@
       this.p++;
     }
     this.T.forEach(function (t) {
-      if (t.unknown && !t.spoken && self.unknown.indexOf(t.raw) < 0 && !self.names.some(function (n) { return n.name === t.raw; })) self.unknown.push(t.raw);
+      if (t.unknown && t.off && !t.spoken) { if (self.turnedOff.indexOf(t.raw) < 0) self.turnedOff.push(t.raw); }
+      else if (t.unknown && !t.spoken && self.unknown.indexOf(t.raw) < 0 && !self.names.some(function (n) { return n.name === t.raw; })) self.unknown.push(t.raw);
       if (t.corrected) self.corrections.push(t.corrected);
     });
-    if (!this.partial && leftover.length && !this.unknown.length) {
+    if (!this.partial && leftover.length && !this.unknown.length && !this.turnedOff.length) {
       this.notes.push("I did not understand: " + leftover.map(L.maskRude).join(" "));
     }
     // strict mode: only the allowed words play
@@ -1260,7 +1264,7 @@
     return {
       spawns: this.spawns, actions: this.actions, notes: this.notes, unknown: this.unknown,
       corrections: this.corrections, provisional: this.provisional, names: this.names,
-      strictMissing: this.strictMissing,
+      strictMissing: this.strictMissing, turnedOff: this.turnedOff,
       complete: sentence.clauses.length > 0 || sentence.subjects.length > 0
     };
   };

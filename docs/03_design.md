@@ -52,6 +52,15 @@ a second producer of the same commands.
    six lines, 18 to twelve, 14 to twenty, then 11).
 9. Settings for parents and teachers: strict grammar on or off, the OUCH
    rule, word wall by grade, open layer on or off (later).
+   Words in play (D57): a checklist of every word the stage understands,
+   core words by wall group and then each pack that is on, one tick box
+   per word. A word ticked off is kept in SM.settings.wordsOff; the
+   lexicon's setOff list makes the parser treat it, its other forms and
+   its synonyms as turned off (reported in result.turnedOff, never
+   corrected to a neighbour, quoted words untouched), the wall hides it
+   and strict mode's list leaves it out. Save to file writes
+   { kind: "guys-story-stage-words", version, saved, packsOff, wordsOff }
+   as .json under a name the teacher types; Load from file reads it back.
 
 ## 3. The parser, tier 1
 

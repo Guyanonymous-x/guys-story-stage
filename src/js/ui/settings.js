@@ -7,7 +7,7 @@
   var KEY = "guyanonymous_story_machine_settings";
   var DEFAULTS = {
     strict: false, band: "all", readAloud: false, voiceInput: false, sound: true,
-    bigText: false, highContrast: false, cartoonGulp: false, surprises: true, wallHidden: false, packsOff: [],
+    bigText: false, highContrast: false, cartoonGulp: false, surprises: true, wallHidden: false, packsOff: [], wordsOff: [],
     voiceName: "", voicePitch: "normal", voiceSpeed: "normal"
   };
   var listeners = [];
@@ -40,6 +40,7 @@
     body.classList.toggle("bigText", !!SM.settings.bigText);
     body.classList.toggle("highContrast", !!SM.settings.highContrast);
     if (SM.lexicon && SM.lexicon.packs) SM.lexicon.packs.set(packsOn());
+    if (SM.lexicon && SM.lexicon.setOff) SM.lexicon.setOff(SM.settings.wordsOff || []);
     if (app && app.setStrict) app.setStrict(SM.settings.strict && SM.lexicon ? SM.lexicon.allWords() : null);
   }
 
@@ -251,6 +252,24 @@
       row(packs, SM.lexicon.packs.titleOf(name), box);
     });
     body.appendChild(packs);
+
+    // the words in play: a checklist of every word, saved and loaded from a file (D57)
+    var wordsRow = document.createElement("div");
+    wordsRow.className = "uiRow";
+    var wordsNote = document.createElement("span");
+    wordsNote.id = "set_wordsNote";
+    function wordsCount() {
+      if (!SM.ui.words) return;
+      var total = SM.ui.words.counts();
+      wordsNote.textContent = total.on + " of " + total.total + " words are on";
+    }
+    var wordsBtn = SM.ui.button("Words in play...", wordsRow, function () { if (SM.ui.words) SM.ui.words.open(); },
+      "Choose which words the children may use, and save or load the choices");
+    wordsBtn.id = "set_words";
+    wordsRow.appendChild(wordsNote);
+    body.appendChild(wordsRow);
+    wordsCount();
+    listeners.push(function (values, key) { if (key === "wordsOff" || key === "packsOff") wordsCount(); });
 
     var done = document.createElement("div");
     done.className = "uiActions";

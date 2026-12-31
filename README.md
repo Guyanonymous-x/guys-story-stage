@@ -43,7 +43,10 @@ public settings. Version 1.1.0, released 2026-12-31. See CHANGELOG.md.
   Print the word bank on two letter sheets or one tabloid sheet.
 - Settings for parents and teachers: strict mode (only the words on the
   wall), grade band, read-aloud, microphone, sounds, big text, high
-  contrast, and whether the cartoon gulp is allowed.
+  contrast, and whether the cartoon gulp is allowed. Words in play: a
+  checklist of every word the stage understands, by group and by pack,
+  to turn words off and on, saved to a file of your own name and loaded
+  back, so a class can start with just ten words.
 - Stories stay in the browser between visits. Nothing is sent anywhere.
 
 ## Sentences it understands

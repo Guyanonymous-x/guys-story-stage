@@ -44,6 +44,7 @@
       var words = wallData[name].filter(function (word) {
         if (seen[word]) return false;
         seen[word] = true;
+        if (L.isOff && L.isOff(word)) return false;
         return inBand(word, band) && (!want || word.toLowerCase().indexOf(want) >= 0);
       });
       if (band === "3-5") {
@@ -372,7 +373,7 @@
         toggle.focus();
       }
     });
-    if (SM.ui.settings) SM.ui.settings.onChange(function (values, key) { if (key === "band" || key === "packsOff") render(); });
+    if (SM.ui.settings) SM.ui.settings.onChange(function (values, key) { if (key === "band" || key === "packsOff" || key === "wordsOff") render(); });
     if (SM.settings && SM.settings.wallHidden) setHidden(true);
     render();
   }

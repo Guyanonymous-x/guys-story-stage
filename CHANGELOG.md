@@ -6,6 +6,26 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- 2026-12-30: Words in play: Settings gets a "Words in play..." button
+  that opens a checklist of every word the stage understands right now,
+  the core words by wall group (Things, Doing, Looks, Feelings, How,
+  Where, Small, and More for the words not on the wall), then each word
+  pack that is on, with a tick box per word, All on / All off, All / None
+  per group and a find box. A word ticked off is not understood in any
+  form (runs, ran and its synonyms all follow "run"), is not corrected to
+  a neighbour, leaves the word wall, and the hint says "The word 'ran' is
+  turned off in Settings" instead of calling it unknown. Strict mode
+  follows the list. The choices stay in the browser with the other
+  settings, and Save to file writes them (with the packs that are off)
+  to a .json file whose name the teacher types; Load from file reads one
+  back, so a class can start with ten words or a chosen set. New page
+  piece src/js/ui/words.js, lexicon setOff/isOff/offWords, parser
+  turnedOff, wall and settings hooks, styles in ui.css, tests in
+  tests/words.test.js (D57). (Dave: "And a way for users in settings to
+  view an organized checklist of every word currently active (base, and
+  the packs) and turn word functionality off and on and save their
+  choices (in a file with choosable filename) that can be reloaded.")
+
 - 2026-12-30: Print button in the header: one sheet with the stage
   picture as it is at that moment, the story under it in big letters
   (smaller in steps as the story gets longer) and a line for the child's

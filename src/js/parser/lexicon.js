@@ -166,6 +166,9 @@
   var amounts = data.amounts || {};
   var manners = data.manners || {};
 
+  // the words turned off in Settings (words.js): not understood, not on the wall
+  var off = {};
+
   // build the word index
   var index = {};
   function add(word, cls, data) {
@@ -199,7 +202,17 @@
     synonyms: synonyms, compounds: compounds, index: index,
     patterns: patterns, states: states, amounts: amounts, manners: manners,
     colourWords: colourWords, data: data,
-    allWords: function () { return Object.keys(index).concat(Object.keys(synonyms)); },
+    allWords: function () {
+      return Object.keys(index).concat(Object.keys(synonyms)).filter(function (word) { return !off[word]; });
+    },
+    // the words turned off in Settings: a word in this list is not understood
+    setOff: function (list) {
+      off = {};
+      (list || []).forEach(function (word) { off[String(word).trim().toLowerCase()] = true; });
+      if (SM.parser && SM.parser.resetCaches) SM.parser.resetCaches();
+    },
+    isOff: function (word) { return !!off[word]; },
+    offWords: function () { return Object.keys(off); },
     grades: data.grades || null,
     negations: data.negations || null,
     rude: data.rude || [],

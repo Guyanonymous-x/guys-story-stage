@@ -26,6 +26,7 @@ require(path.join(__dirname, "fakeCanvas.js"));
   "stage/renderer.js",
   "ui/wall.js",
   "ui/settings.js",
+  "ui/words.js",
   "ui/voices.js",
   "ui/speech.js",
   "ui/sound.js",

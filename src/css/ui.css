@@ -146,6 +146,25 @@ body.highContrast select:focus-visible { outline: 4px solid #b30000; }
   body.printingWall #printWall { display: block !important; position: static; left: auto; top: auto; }
 }
 
+/* the words in play checklist (words.js) */
+.uiDialog.wordsDialog { width: min(860px, 96vw); }
+.wordsIntro { margin: 0 0 8px 0; }
+.wordsTop { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px 0; }
+.wordsCount { font-weight: bold; margin-right: auto; }
+.wordsFind { font-size: 17px; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 10px; min-width: 160px; }
+.wordsList { max-height: 46vh; overflow-y: auto; border: 2px solid var(--edge); border-radius: 10px; padding: 4px 10px; }
+.wordsSection { margin: 6px 0; }
+.wordsGroupHead { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px 0; }
+.wordsGroupHead h4 { margin: 0; font-size: 17px; }
+.wordsGroupCount { color: #555555; margin-right: auto; }
+button.wordsSmall { font-size: 14px; padding: 4px 10px; min-height: 32px; min-width: 32px; }
+.wordsFlow { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+.wordsItem { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 8px; min-height: 36px; }
+.wordsItem input { width: 22px; height: 22px; margin: 0; }
+.wordsItem:hover { background: rgba(0, 0, 0, 0.05); }
+.wordsFileRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
+.wordsFileRow input[type="text"] { font-size: 17px; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 10px; width: 180px; }
+
 /* printing the story and the stage picture: one sheet, built by printer.js */
 #printStory { display: none; }
 #printStory, #printStory * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
