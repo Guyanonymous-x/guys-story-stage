@@ -30,6 +30,7 @@
   // shapes the words. The narrator reads text as it is.
   function say(text, kind) {
     if (!synth() || !globalThis.SpeechSynthesisUtterance || !text) return null;
+    text = clean(text);
     var voices = SM.ui.voices;
     var def = kind ? defOf(kind) : null;
     var who = kind ? voices.character(kind, def, refreshVoices(), SM.settings)
@@ -43,6 +44,30 @@
     if (who.voice) utter.voice = who.voice;
     synth().speak(utter);
     return utter;
+  }
+
+  // ---------- swear words (D61) ----------
+
+  // Words the stage never says out loud. A child who types one hears
+  // "bleep" in its place, from the narrator, a character or a word click;
+  // the typed text on screen is left as it is. Whole words only, with the
+  // usual endings (shits, fucking, bitches, asshole), so grass, class,
+  // hello, assess and Dickens are read as they are. One list, kept here.
+  var SWEAR_STEMS = [
+    "fuck", "fuk", "fck", "motherfuck", "shit", "shite", "bullshit", "bitch",
+    "ass", "arse", "jackass", "dumbass", "badass", "smartass", "damn", "dammit",
+    "damnit", "goddamn", "goddam", "hell", "crap", "piss", "dick", "cock", "pussy",
+    "cunt", "bastard", "whore", "slut", "fag", "faggot", "nigger", "nigga",
+    "retard", "twat", "wanker", "bollocks", "bugger", "douche", "prick", "tit",
+    "titty", "boob", "wtf", "stfu"
+  ];
+  var SWEAR_ENDINGS = "(?:s|es|ed|er|ers|ing|in|y|ty|ier|iest|head|heads|hole|holes|face|faces|bag|bags|wad|wads)?";
+  var SWEAR_RE = new RegExp("\\b(?:" + SWEAR_STEMS.join("|") + ")" + SWEAR_ENDINGS + "\\b", "gi");
+
+  // The text with every swear word replaced by "bleep".
+  function clean(text) {
+    SWEAR_RE.lastIndex = 0;
+    return String(text).replace(SWEAR_RE, "bleep");
   }
 
   // Shouted bubbles are written in capitals; read them as words, not letters.
@@ -319,6 +344,7 @@
     indexAtX: indexAtX,
     splitSpoken: splitSpoken,
     spoken: spoken,
+    clean: clean,
     kindOf: kindOf,
     voices: function () { return refreshVoices(); }
   };

@@ -6,6 +6,13 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+- Swear words are never read aloud (D61). A child who types one hears "bleep" in its
+  place, from the narrator, from a character's bubble or from a word click; the typed text
+  on screen is left as it is. Whole words with their usual endings are caught (shit,
+  fucking, bitches, asshole), and words that only hold one inside (grass, class, hello,
+  assess, Dickens) are read as they are. One list in src/js/ui/speech.js; a test checks
+  that no word the stage understands is on it. tests/speech.test.js.
+
 ## 1.2.0 - 2026-12-31
 
 Chaining with "and", the Surprises (eating again and again, idle habits,

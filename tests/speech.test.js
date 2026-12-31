@@ -197,6 +197,28 @@ test("a line with a quote is split between the narrator and the speaker", functi
 
 test("shouted capitals are read as words", function () {
   assert.strictEqual(S.spoken("HEY!"), "hey!");
+});
+
+test("swear words are read as bleep, whatever their case or ending (D61)", function () {
+  assert.strictEqual(S.clean("The dog said shit."), "The dog said bleep.");
+  assert.strictEqual(S.clean("Fucking hell!"), "bleep bleep!");
+  assert.strictEqual(S.clean("SHIT!"), "bleep!");
+  assert.strictEqual(S.clean("bitches, an asshole, a motherfucker, bullshit, dumbass"),
+    "bleep, an bleep, a bleep, bleep, bleep");
+  assert.strictEqual(S.clean("damn it, you pissed me off"), "bleep it, you bleep me off");
+});
+
+test("ordinary words that hold a swear word inside are read as they are (D61)", function () {
+  var plain = "The class sat on the grass and passed the ball. Hello Dickens, assess the shell, a cocktail, a title.";
+  assert.strictEqual(S.clean(plain), plain);
+});
+
+test("no word the stage understands is bleeped (D61)", function () {
+  var words = Object.keys(nouns);
+  if (SM.lexicon.verbs) words = words.concat(Object.keys(SM.lexicon.verbs));
+  words.forEach(function (word) {
+    assert.strictEqual(S.clean(word), word, word + " would be bleeped");
+  });
   assert.strictEqual(S.spoken("I am OK."), "I am ok.");
   assert.strictEqual(S.spoken("BOING!"), "boing!");
 });

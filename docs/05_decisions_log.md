@@ -375,6 +375,11 @@ bottom of each day. Nothing here is undone without a newer entry.
   (D49 to D59) goes out as 1.2.0, the same evening, with the release
   files in Releases/v1.2. "no more new word packs today."
 
+- D61. Swear words are censored when read aloud (2026-12-31: "we need to censor
+  swear words that are read aloud."). Every spoken line goes through one filter
+  that says "bleep" for a swear word, whole words with their endings; the words
+  on screen stay as the child typed them. The list lives in src/js/ui/speech.js.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,
