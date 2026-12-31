@@ -1,0 +1,269 @@
+# Changelog
+
+All notable changes to Guy's Story Stage (Guyanonymous' Story Machine). Newest first. Versions
+follow major.minor.patch. A released version has a matching folder under
+Releases/ (Releases/v1, Releases/v1.1, ...).
+
+## Unreleased
+
+## 1.1.0 - 2026-12-31
+
+Words read aloud on a click, a Voice section in the settings, speech
+practice in each character's own voice, the first two word packs (Animals
+and creatures, Fantasy and magic) and the feelings fix. Live page:
+https://guyanonymous-x.github.io/guys-story-stage/
+
+- 2026-12-30: Word reading. In a finished line, clicking a word reads it
+  aloud; in the sentence being typed, pressing a word for one second
+  before letting go reads it (a plain click still places the caret).
+  Mouse and touch. Names are read as the voice best can. Works whether
+  or not "Read the story aloud" is on, since a child asks for one word
+  on purpose. (Dave: "For completed sentences, clicking on a word reads
+  the word aloud. For a sentence in progress, click on the word for 1
+  second before releasing and it's read aloud.", "to the best of its
+  ability. like children's names.")
+- 2026-12-30: A Voice section in the settings dialog, shown where the
+  device can speak: who reads (a picker of the voices installed on this
+  device, which is also how the gender changes), pitch low / normal /
+  high and speed slow / normal / fast. Saved with the other settings;
+  changing one says hello in the new voice. A device with no voices
+  says so and reads with the browser's default. (Dave: "Can the voice
+  be changed by users? pitch increased, gender changed?", "pitch
+  decreased.", "just a few choices.", "As well as speed.", "What if
+  it's not opened on a windows computer?")
+- 2026-12-30: Speech practice. When a character says something ("The
+  girl says to the boy, "That was not nice.""), the narrator reads the
+  line up to the quote and the quoted words are read in the speaker's
+  own voice as the speech bubble appears, while the two face each
+  other. Character voices follow "Read the story aloud" so parents and
+  teachers keep one switch for sound. (Dave: "have it read outloud in a
+  different voice than the narators.")
+- 2026-12-30: Default character voices in the new src/js/ui/voices.js.
+  Every kind gets a pitch and speed offset from the narrator (a table
+  for about sixty kinds, a grid rule for the rest, pack creatures
+  included) so no two kinds sound the same and none sounds like the
+  narrator, and a voice from the installed ones that matches the kind's
+  gender where the voice names tell and is never the narrator's own
+  when there is another. One installed voice still gives every kind
+  its own pitch and speed. Documented in docs/08 under voices.js.
+  tests/speech.test.js. (Dave: "figure out default voices for the
+  characters with each different.")
+- 2026-12-30: Fixes found on the way: a comma before the quote ("The
+  girl says to the boy, "That was not nice."") lost the quote; a full
+  stop inside a quote sent the sentence before the closing quote was
+  typed and split a pasted line in two; a line ending with a closing
+  quote got a second full stop. Sentences now end only outside a quote
+  (SM.parser.splitSentences).
+
+- 2026-12-30: The first two word packs, Animals and creatures (96 nouns,
+  61 verbs) and Fantasy and magic (78 nouns, 35 verbs), in
+  src/js/data/packs/, loaded on top of the core by the new pack loader
+  in lexicon.js (SM.lexicon.packs). A pack never changes a core word; it
+  can add synonyms to core words and can take over a word the core only
+  knew as a synonym (puppy, kitten, bunny). Packs are on by default and
+  are turned off per pack under "Word packs" in the settings dialog; the
+  word wall follows. Pack creatures draw through the core rigs with
+  size and feature changes (draw_animals.js, rigs_animals.js) or through
+  new sprites in draw_packs.js (kraken, phoenix, sphinx, griffin and the
+  rest); mermaids and mermen draw a tail instead of legs. Spell verbs
+  (cast a spell, enchant, bewitch) glow and sparkle instead of zapping
+  the target away; hex, curse and zap still zot. docs/09 lists every
+  word. tests/packs.test.js. (Dave: "ok, create 1 and 2 and integrate
+  them into the app.")
+- 2026-12-30: Fixed "the girl gets mad at the boy." picking the boy up
+  and "the boy makes the girl sad." building something. gets, becomes,
+  turns, grows and looks followed by a feeling, size or colour word are
+  now a change ("gets mad", "becomes sad", "gets very big", "turns red"),
+  "makes <someone> <feeling>" changes that person's face, and a feeling
+  aimed at someone ("is angry at the girl") turns the two to face each
+  other with a new feel effect (a cry with tears for sad, a Grr! for
+  angry, a shiver for scared, a wave for happy) instead of a walk over.
+  "gets the rock" still picks it up and "makes a cake" still builds.
+  (Dave: "why would she pick him up?", "same with things like the boy
+  makes the girl sad.")
+- 2026-12-30: Fixed printing the word bank. The print came out as one
+  blank page (and the print preview was empty) because the rules that
+  show the poster sheets and hide the rest of the page while printing
+  were lost when the posters were restyled. A test now checks they are
+  there. (Dave: "printing doesn't work. no preview, and a single white
+  page comes out of the printer.")
+- 2026-12-30: The word posters as PDFs to download: All, K-2 and 3-5,
+  each on Letter and Tabloid, in Releases/v1, inside the zip under
+  posters/, and attached to the release. tools/make_word_posters.js
+  makes them with a headless Chrome through the app's own Print path.
+  (Dave: "Include the PDFs as well for users to download.")
+
+## 1.0.0 - 2026-12-30
+
+The first release: the full version 1 of docs/04 phases 2-4. Live page:
+https://guyanonymous-x.github.io/guys-story-stage/
+
+### Added
+- 2026-12-30: Version 1 build.
+  - The app is now Guy's Story Stage (D29).
+  - Full vocabulary: 274 nouns, 145 verbs, and the sizes, feelings,
+    shades, patterns, states, amounts, adverbs, prepositions, pronouns
+    and 977 synonyms of docs/02, in src/js/data/.
+  - Full grammar in the parser: names (D34), I/me/we/you/they, plurals
+    and "all the dogs", "no dogs", negation, adjectives after the object
+    ("paints the fence red"), "with a kite" (held) and "with the girl"
+    (together), part phrases with and ("a blue shirt and green shorts"),
+    "is wearing", "is dancing", quotes and plain speech ("says I like
+    cake"), then/and/while/when/if/because/before, "Dog, run!",
+    imperatives, "Again.", turn into, scene sentences (It rains), strict
+    word-wall mode, spoken words never count as unknown.
+  - New engine: every verb has a behaviour (gaits with their own poses
+    and speeds, fly for things with wings, swim in water or get wet,
+    climb onto, ride, follow, chase and run away, tag, race, give, take,
+    throw and catch, push, pull, open, close, dig, plant, water, build,
+    break, fix, paint, wash, cut, cook, eat, drink, bite, lick, faces,
+    say/shout/whisper/sing/talk/call, animal sounds, hug, wave, point,
+    tickle, scare, help, play, share, high five, fist bump, shake hands,
+    greet, thank, meet, visit, tease, copy, lead, feed, read, show, grow,
+    shrink, appear, disappear, turn into, change, melt, freeze, glow,
+    explode as confetti with nothing lost, zot, boing, wiggle), weather
+    and night, wind that blows hats off, "when" rules, "again",
+    cartoon-gulp setting, fights only with pillows, hurt verbs met with
+    OUCH lines or the stop hand.
+  - Five rig families drawn: bipeds, four-legged animals (30 species),
+    birds, swimmers, crawlers, octopus and spider; 163 sprites with
+    states (open, broken, lit, cut); weather, night, glow, speech bubble
+    sizes and thought bubbles; more particle kinds.
+  - The page: modes (Write your own, Take turns, Watch a story), word
+    wall with search and grade bands, settings for parents and teachers,
+    read-aloud and voice input, sounds, save as picture, GIF, video and
+    PDF, "Play again".
+  - Hair never covers the eyes (D30); the child who is neither boy nor
+    girl (D31); garments that change (D32); random natural skin tones,
+    kept with the story (D33).
+  - The word wall folds away: a Hide button on the wall, and a Words
+    button in the header to bring it back; the stage and the story then
+    fill the window. Remembered between visits.
+  - Licence: Guy's Story Stage Personal and Classroom Licence 1.0, the
+    same terms as Guy's Atelier (free for personal use and a teacher's
+    own class; organisations and commercial use need a paid licence;
+    what children make is theirs).
+  - Published: https://github.com/Guyanonymous-x/guys-story-stage, with
+    the live page at https://guyanonymous-x.github.io/guys-story-stage/
+    and the release zip, notes and printable word list attached to the
+    v1.0.0 release.
+  - Print the word bank: a Print button on the word wall prints every
+    word of the current grade band as landscape posters, one tinted
+    panel per group, Things on the first letter sheet and the other six
+    groups on the second, or everything on one tabloid sheet. The long
+    lists are sorted into areas (people, animals, monsters and magic,
+    food and drink, toys and things, clothes, vehicles, places and
+    buildings, plants, sky and weather; moving, with others, talking
+    and sounds, faces, changing, weather; sizes, colours, light and
+    dark, patterns, states). The words shrink only as far as each panel
+    needs to fit.
+  - A clear sans-serif font for children (Century Gothic, Trebuchet MS,
+    Verdana, Segoe UI, Arial, in that order) on the page and the posters.
+  - Swear words and words for private parts are starred in the program's
+    messages ("I read 's**t' as 'ship'."); the child's own text is never
+    changed.
+  - Clothes drawn as worn: the shirt stops at the waist, the hips and
+    legs below take the pants or shorts colour, and skirts and dresses
+    hang over the legs so the legs show only below the hem.
+  - The scene shrinks to fit: when a giant, a grown tree or something
+    held overhead would pass the top of the window, the whole stage
+    scales down about the ground line, and eases back afterwards.
+  - Tests: data, animals, sprites, ui, parser, world, world_v1 and the
+    everything suite (every noun through every verb): 95 tests.
+- 2026-12-30: Phase 1, version 0.1.0 of the program in src/. Open
+  src/index.html in a browser (or serve the src folder).
+  - The stage: a side-on paper-cutout scene on a canvas. Every piece has
+    a thin dark outline and its own light drop shadow, so layered parts
+    read as stacked paper; ground shadows, sky, hills and a wooden stage
+    front.
+  - Fifteen nouns: boy, girl, monster, dog, cat, apple, ball, box, rock,
+    flower, tree, house, fence, sun, cloud. Things appear as soon as the
+    word is typed, before the sentence is finished.
+  - Verbs: walk, run, hop, go, come, jump, dance, sit, stand, sleep, wake,
+    eat, hug, pick up, put down, wave, is, are, has. Actions play when the
+    period is typed.
+  - Jointed paper-doll rigs for two-legged and four-legged characters,
+    with walk, run, hop, sit, sleep, jump, dance, eat, hug, bend and wave
+    poses, soft blending between poses, and held things that follow the
+    hand.
+  - World rules: walk to a thing before acting on it, eat removes a thing
+    but people and animals only say OUCH, pick up and put down, sit on,
+    size words, feelings on faces, plural groups, the four-legged and
+    two-legged rigs do every verb.
+  - Adjectives bind to parts: a boy in a green shirt, a green boy, a girl
+    with blonde hair, the girl's blue dress; light, dark, pale, bright,
+    deep and dull shade the colour they precede; natural hair and skin
+    palettes.
+  - Synonyms (puppy, sprint, munch ...), verb forms (ran, ate, hopping,
+    danced), plurals, and near-spelling correction shown as a soft hint
+    while the child's text is left as typed.
+  - Pronouns he, she, it, they, her; group subjects (the boy and the dog);
+    two clauses (the boy walks and the dog runs); adverbs quickly, slowly,
+    happily, again.
+  - Story list, word wall, Watch the story (replay), New story, saving in
+    the browser between visits.
+  - Tests: 34 parser and world tests, run with node tests/run.js.
+- 2026-12-30: Anything can do anything the grammar allows. Every noun now
+  plays every verb: a rock dances, a house eats an apple, a flower picks
+  up a ball, a boy lifts a house overhead, a cloud carries a boy, the sun
+  sleeps. Things without limbs act with their whole body (rock along to
+  walk, sway to dance, lie down to sleep, lean in to hug), and once a
+  thing has acted or has a feeling it shows a small face. The "Too big"
+  and "Too heavy" refusals are gone: a thing bigger than its holder is
+  lifted overhead. People, animals and the monster are creatures: nobody
+  eats them, they say OUCH. Things walk up and stand under sky things.
+  Tests: every noun through every verb (tests/everything.test.js).
+- 2026-12-30: Things sitting on top ride along when their base moves
+  (they used to be left in the air); they drop to the ground if the base
+  is eaten or carried off.
+- 2026-12-30: Each story line has edit and x controls. Editing puts the
+  line back in the box (Enter or Go sends it, Escape cancels); taking a
+  line out or changing it parses every line again in order and plays the
+  story from the start, so the stage always matches the text.
+- 2026-12-30: A thing being carried that is told to move wriggles free
+  first, lands beside its carrier, then goes (it used to run for ever on
+  the carrier's head).
+- 2026-12-30: "put down X" only works when X is what the thing is holding;
+  otherwise it says so ("I am not holding the boy!", "My hands are empty.")
+  rather than doing nothing.
+- 2026-12-30: Two or more sentences typed or pasted at once become
+  separate story lines.
+- 2026-12-30: kiss is out; hug is in. The hugger walks up, both turn to
+  each other and wrap their arms round (four-legged ones rear up), hearts
+  rise. cuddle, embrace and squeeze mean hug.
+- 2026-12-30: Half the time a creature about to be hurt stops it first:
+  it turns, holds up a hand (four-legged ones rear up with a paw out),
+  says "Do not do that!" or "STOP.", and the attacker halts short and
+  looks sorry. New stop pose for all rigs.
+- 2026-12-30: When something tries to hurt a creature it now says one of
+  OUCH!, That is not nice., That hurts., STOP. instead of always OUCH.
+- 2026-12-30: The monster's default colour is teal green, so it shares
+  nothing with the 1982 bumpus (a squat purple blob). New colour words
+  teal, lime, silver, with turquoise, aqua and cyan as synonyms of teal.
+- 2026-12-30: docs/07_children_interests_k6.md: research on the themes
+  and interests of children from kindergarten to grade 6, grade by grade,
+  with a ranked list of eighteen candidate vocabulary packs and about
+  ninety sources. Written by a research helper, checked for plain
+  characters.
+- 2026-12-30: Repository created. Research on the 1982 original, the
+  proposed functional vocabulary (version 1), three art style test renders
+  (flat cutout, retro pixel, painted storybook), design document, build
+  plan, decisions log, tooling notes, release rules.
+
+### Decided
+- Audience: children K-5; family, classroom and public use.
+- Art: flat paper cutout, with jointed characters (arms, legs, heads bend
+  and move at joints).
+- Vocabulary: closed and hand-finished first, much expanded over 1982,
+  designed so an open layer can be added later. Adjectives bind to the
+  right part (a green boy in a shirt vs a boy in a green shirt), close
+  synonyms work, light and dark shade words work per part.
+- Vocabulary packs planned for future versions, each adding its own
+  nouns, verbs and rigs on top of the core, now in the order set by the
+  children's interests research (decision D26): animals and creatures,
+  fantasy and magic, adventure, Minecraft-style building, friends and
+  family and school and cooperation, superheroes, dinosaurs, sports and
+  playground games, mystery, science, space, scary and spooky, crafting
+  and collecting, vehicles, planet and fairness. Humour runs through all.
+- Still open: where the language model for the later open layer runs
+  (cloud or local).

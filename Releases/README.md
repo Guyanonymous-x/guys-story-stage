@@ -6,3 +6,6 @@ release notes for that version. See ../RELEASE_RULES.md.
 
 - v1/  version 1.0.0, 2026-12-30. Also at
   https://github.com/Guyanonymous-x/guys-story-stage/releases/tag/v1.0.0
+- v1.1/ version 1.1.0, 2026-12-31. Word reading, Voice settings, speech
+  practice in character voices, word packs 1 and 2. Also at
+  https://github.com/Guyanonymous-x/guys-story-stage/releases/tag/v1.1.0

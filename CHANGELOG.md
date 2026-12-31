@@ -6,6 +6,13 @@ Releases/ (Releases/v1, Releases/v1.1, ...).
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-31
+
+Words read aloud on a click, a Voice section in the settings, speech
+practice in each character's own voice, the first two word packs (Animals
+and creatures, Fantasy and magic) and the feelings fix. Live page:
+https://guyanonymous-x.github.io/guys-story-stage/
+
 - 2026-12-30: Word reading. In a finished line, clicking a word reads it
   aloud; in the sentence being typed, pressing a word for one second
   before letting go reads it (a plain click still places the caret).

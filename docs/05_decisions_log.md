@@ -252,6 +252,15 @@ bottom of each day. Nothing here is undone without a newer entry.
   kind gets a default voice from the device's voices, with pitch and
   speed set so that no two sound the same.
 
+## 2026-12-31
+
+- D48. Release 1.1.0 (2026-12-31: "ok, finish the current jobs, including
+  the voice, and then push publish release etc."). The voice work (D45,
+  D47), the word packs (D44) and the feelings fix (D46) go out as version
+  1.1.0, pushed to GitHub with the release files in Releases/v1.1. Dave
+  had answered "Not yet" to pushing the packs commit on its own earlier
+  the same day; this order replaces that.
+
 ## Standing rules carried in from Dave's global rules
 
 - Plain characters only in every file: straight quotes, plain hyphens,
